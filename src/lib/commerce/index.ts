@@ -97,7 +97,14 @@ async function ownedPreview(tx: Tx, userId: string, id: string) {
   if (+prev.expiresAt <= Date.now()) fail("CONFIRMATION_EXPIRED");
   return prev;
 }
-async function checkout(tx: Tx, p: Profile, tool: string, raw: unknown) {
+type Approval = "fallback" | "prompt" | "accepted";
+async function checkout(
+  tx: Tx,
+  p: Profile,
+  tool: string,
+  raw: unknown,
+  approval: Approval,
+) {
   const userId = p.userId;
   const place =
     tool === "place_order" ? inputs.place_order.parse(raw) : undefined;
@@ -225,10 +232,12 @@ async function checkout(tx: Tx, p: Profile, tool: string, raw: unknown) {
   const codes = [...new Set([...flags, ...prev.requiredConfirmations])];
   if (
     codes.length &&
-    (!prev.ackRequestedAt ||
+    approval !== "accepted" &&
+    (approval === "prompt" ||
+      !prev.ackRequestedAt ||
       !codes.every((code) => place.acknowledge?.some((a) => a === code)))
   ) {
-    if (!prev.ackRequestedAt)
+    if (approval === "fallback" && !prev.ackRequestedAt)
       await tx
         .update(orderPreview)
         .set({ ackRequestedAt: new Date() })
@@ -279,7 +288,29 @@ async function checkout(tx: Tx, p: Profile, tool: string, raw: unknown) {
   return { order: status(placed, r.name) };
 }
 
-export async function commerce(userId: string, tool: string, raw: unknown) {
+export async function commerce(
+  userId: string,
+  tool: string,
+  raw: unknown,
+  ask?: (warning: string) => Promise<boolean>,
+) {
+  if (!ask || tool !== "place_order")
+    return execute(userId, tool, raw, "fallback");
+  try {
+    return await execute(userId, tool, raw, "prompt");
+  } catch (e) {
+    if (!(e instanceof Problem) || e.code !== "CONFIRMATION_REQUIRED") throw e;
+    // Prompt outside the transaction, then repeat all authorization and snapshot checks.
+    if (!(await ask(e.message))) fail("CONFIRMATION_DECLINED");
+    return execute(userId, tool, raw, "accepted");
+  }
+}
+async function execute(
+  userId: string,
+  tool: string,
+  raw: unknown,
+  approval: Approval,
+) {
   if (!Object.hasOwn(inputs, tool)) fail("NOT_FOUND");
   const resultInput = inputs[tool as keyof typeof inputs].safeParse(raw);
   if (!resultInput.success) fail("VALIDATION_ERROR");
@@ -301,6 +332,7 @@ export async function commerce(userId: string, tool: string, raw: unknown) {
       effective(p, parsed as Parameters<typeof effective>[1]),
       tool,
       raw,
+      approval,
     );
   });
   if (result instanceof Problem) throw result;

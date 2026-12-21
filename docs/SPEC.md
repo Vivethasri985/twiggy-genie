@@ -357,3 +357,9 @@ Also: one Playwright test for sign-up → chat → confirm → tracked order, an
 - Authorize cart lines through the locked owner's cart ID. Serialize checkout and profile edits on the same profile row. Never hold a transaction open during a human prompt.
 - The HTTP commerce adapter uses POST /api/commerce/{tool} with strict JSON input. The MCP adapter and elicitation are the next milestone. Client acknowledgements prove protocol sequencing only.
 - Use fixed minute rate windows in Postgres. Treat a failed or unavailable checkout separately from a successful high-value confirmation in evals.
+
+## 16. MCP implementation notes [DEC]
+
+Each POST uses a fresh SDK transport. For clients advertising form elicitation (including legacy empty elicitation capabilities), initialization returns a random Mcp-Session-Id prefixed with form-. This header signals capability only. Every request still needs bearer authentication. Clients without form support use the two-stage fallback. Standalone GET streams and DELETE are unsupported (405).
+
+For form clients, place_order ignores client acknowledgements. On an extra warning, the transaction ends and the server sends elicitation/create on the tool response stream. A second authenticated POST can reach any instance. The mcp_prompt table accepts one reply for that user, correlation header and random request ID within 45 seconds. Only explicit acceptance with confirm true allows checkout to revalidate the bearer and repeat the transaction checks. A decline, invalid answer or timeout cannot place an order. Form requests do not prime the fallback acknowledgement flag.

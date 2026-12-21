@@ -2,7 +2,7 @@
 
 Order food from any MCP-capable AI assistant (Claude, ChatGPT, Cursor) or from Genie, Twiggy's own web agent. All three paths use the same MCP tools and the same server-side guardrails.
 
-The backend includes email authentication, profile settings, bearer tokens and commerce operations. MCP transport and Genie chat are upcoming. See [the shared contract](docs/SPEC.md) for the full design.
+The backend includes email authentication, profile settings, bearer tokens and commerce operations. Streamable HTTP is available at `/mcp`. Genie chat is upcoming. See [the shared contract](docs/SPEC.md) for the full design.
 
 ## Quick start (local)
 
@@ -54,3 +54,23 @@ Use a disposable Postgres database. Set DATABASE_URL in .env or export it in the
 - 9 restaurants are closed (`is_open: false`); `is_open` is the single source of truth for availability, so eval runs are reproducible at any time of day.
 - Eval users get a deterministic city-centre address so ETAs are reproducible.
 - Intent 5 requests an unavailable Pune paneer biryani. Test high-value confirmation separately with available items. Intent 6 names a missing restaurant. Neither case permits silent substitution.
+
+## MCP client verification
+
+Start the app, then run `pnpm check:mcp http://localhost:3000` or replace the origin with the deployed HTTPS origin. This uses the official SDK client, creates two evaluation users and places and cancels simulated orders. It checks missing and invalid credentials, schema discovery, structured errors, search, replay protection and both confirmation paths.
+
+In MCP Inspector choose Streamable HTTP, append `/mcp` to the origin, and supply the Authorization header with `Bearer <token>`. CLI example using the token from the evaluation endpoint above
+
+```bash
+npx @modelcontextprotocol/inspector@2.20.0 --cli http://localhost:3000/mcp --transport http --header "Authorization: Bearer $TOKEN" --method tools/list
+```
+
+Select search_restaurants with query spicy, max_price 300 and max_eta_minutes 30. For the Bengaluru vegetarian profile excluding peanuts, the only matching dish is D2114. Tool failures include isError and structuredContent.error. The published output schemas cover both success and failure because SDK clients can validate both.
+
+## Deployment on Vercel and Neon
+
+Use a dedicated Neon database. With its connection string in DATABASE_URL, run `pnpm db:migrate` and `pnpm db:seed` before serving requests. Migration 0002 supports form replies across instances. Import the repository as a Next.js project on Vercel. Set the pooled DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL (production origin) and EVAL_TOKEN_ENABLED=true for judging. Keep the secrets server-side. If a browser client sends an Origin, allow only its exact trusted origin with MCP_ALLOWED_ORIGINS (comma-separated). Redeploy after configuration changes. Run the client verification above against the production origin without any Vercel login cookie.
+
+### Local verification record
+
+MCP Inspector CLI 2.20.0 discovered 13 tools with strict schema checks on a local production build. Its search returned R085 / D2114 for the example above. The SDK check passed with form replies routed to a second local Next.js process sharing Postgres. These results cover local HTTP clients only. Hosted verification and Claude Desktop remain pending.

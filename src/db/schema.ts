@@ -306,3 +306,12 @@ export const throttle = pgTable("throttle", {
   window: integer("window").notNull(),
   hits: integer("hits").notNull(),
 });
+
+// Transient reply mailbox for Streamable HTTP clients on separate workers.
+export const mcpPrompt = pgTable("mcp_prompt", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  sessionId: text("session_id").notNull(),
+  accepted: boolean("accepted"),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});

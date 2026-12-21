@@ -444,3 +444,35 @@ it("finds the one matching dish for the full Bengaluru sample including ETA", as
     results: [{ eligible_dish_count: 1, matching_dishes: [{ id: "D2114" }] }],
   });
 });
+
+it("rechecks the cart after form approval without holding the profile lock", async () => {
+  const a = await fresh("Bengaluru", "veg", [], 300);
+  await a.add();
+  const { confirmation_id } = await a.preview();
+  await blocked(
+    commerce(a.id, "place_order", { confirmation_id }, async () => {
+      await a.add();
+      return true;
+    }),
+    "CART_CHANGED",
+  );
+  expect(await a.call("list_orders")).toEqual({ orders: [] });
+});
+it("form decline does not prime a fallback acknowledgement", async () => {
+  const a = await fresh("Bengaluru", "veg", [], 300);
+  await a.add();
+  const p = await a.preview();
+  await blocked(
+    commerce(
+      a.id,
+      "place_order",
+      { confirmation_id: p.confirmation_id },
+      async () => false,
+    ),
+    "CONFIRMATION_DECLINED",
+  );
+  await blocked(
+    a.place(p.confirmation_id, p.required_confirmations),
+    "CONFIRMATION_REQUIRED",
+  );
+});

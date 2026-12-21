@@ -5,8 +5,8 @@ export default function Home() {
       <div className="max-w-xl text-center space-y-3">
         <h1 className="text-4xl font-semibold tracking-tight">Twiggy Genie</h1>
         <p className="text-neutral-500">
-          Order food from any AI assistant over MCP. The commerce API is ready
-          for testing. Genie chat and MCP are in development.
+          Order food from any AI assistant over MCP. The commerce API and MCP server are ready
+          for testing. Genie chat is in development.
         </p>
         <Link className="underline" href="/settings/tokens">
           Sign in or create an account
