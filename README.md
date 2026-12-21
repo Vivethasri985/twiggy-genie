@@ -25,7 +25,7 @@ curl -X POST http://localhost:3000/api/eval/token \
 # → {"token":"..."}  use as: Authorization: Bearer <token> on the commerce API
 ```
 
-Enable EVAL_TOKEN_ENABLED only for testing and judging. Tokens expire in 24 hours. The deployment uses the Vercel forwarding header for the 60 requests per minute limit. Local requests share one bucket. All commerce operations share a limit of 120 calls per user per minute.
+Enable EVAL_TOKEN_ENABLED only for testing and judging. Tokens expire in 24 hours. The deployment uses the Vercel forwarding header for the 300 requests per minute (falling back to x-forwarded-for on Vercel) limit. Local requests share one bucket. All commerce operations share a limit of 120 calls per user per minute.
 
 ## Account and checkout
 
@@ -44,7 +44,7 @@ The simulator advances from placement to acceptance after 20 seconds and prepara
 
 ## Backend verification
 
-Use a disposable Postgres database. Export DATABASE_URL in the shell, migrate and seed as above, then run `pnpm test`, `pnpm lint`, `pnpm typecheck` and `pnpm build`. The integration suite creates temporary users and exercises live transactions. These tests do not measure LLM accuracy or MCP compatibility.
+Use a disposable Postgres database. Set DATABASE_URL in .env or export it in the shell, migrate and seed as above, then run `pnpm test`, `pnpm lint`, `pnpm typecheck` and `pnpm build`. The integration suite creates temporary users and exercises live transactions. These tests do not measure LLM accuracy or MCP compatibility.
 
 ## Dataset notes
 

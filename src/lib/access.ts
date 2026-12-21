@@ -30,27 +30,23 @@ export async function rate(key: string, max: number) {
 }
 export async function mint(tx: Tx, userId: string, evalUser = false) {
   const token = "tg_" + randomBytes(32).toString("base64url");
-  await tx
-    .insert(apiToken)
-    .values({
-      id: nanoid(),
-      userId,
-      tokenHash: digest(token),
-      expiresAt: evalUser ? new Date(Date.now() + 86400000) : null,
-    });
+  await tx.insert(apiToken).values({
+    id: nanoid(),
+    userId,
+    tokenHash: digest(token),
+    expiresAt: evalUser ? new Date(Date.now() + 86400000) : null,
+  });
   return { token };
 }
 export async function evaluation(body: unknown) {
   const v = credentials.parse(body);
   return db.transaction(async (tx) => {
     const id = nanoid();
-    await tx
-      .insert(user)
-      .values({
-        id,
-        email: "eval-" + id + "@eval.twiggy.local",
-        name: "Evaluator",
-      });
+    await tx.insert(user).values({
+      id,
+      email: "eval-" + id + "@eval.twiggy.local",
+      name: "Evaluator",
+    });
     await tx.insert(profile).values(profileData(id, v));
     return mint(tx, id, true);
   });
@@ -113,7 +109,14 @@ export async function respond(fn: () => Promise<unknown>) {
         } as Record<string, number>
       )[p.code] ?? 400;
     return Response.json(
-      { error: { code: p.code, message: p.message, details: p.details } },
+      {
+        error: {
+          code: p.code,
+          message: p.message,
+          details: p.details,
+          suggestion: p.suggestion,
+        },
+      },
       {
         status,
         headers: status === 401 ? { "WWW-Authenticate": "Bearer" } : {},

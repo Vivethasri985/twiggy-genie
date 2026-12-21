@@ -1,3 +1,4 @@
+import { suggestions } from "./suggestions";
 import { z } from "zod";
 import {
   allergenValues,
@@ -15,6 +16,7 @@ export class Problem extends Error {
     public code: string,
     message: string = code.replaceAll("_", " ").toLowerCase(),
     public details?: unknown,
+    public suggestion = suggestions[code] ?? suggestions.INTERNAL_ERROR,
   ) {
     super(message);
   }
@@ -106,23 +108,34 @@ const id = z.string().min(1).max(128),
   quantity = z.number(),
   limit = z.int().min(1).max(25);
 const ack = z.enum(["OVER_BUDGET", "HIGH_VALUE"]);
+const spice = z.int().min(0).max(5).optional();
+const range = { min_spice: spice, max_spice: spice };
+function ordered(v: { min_spice?: number; max_spice?: number }) {
+  return (v.min_spice ?? 0) <= (v.max_spice ?? 5);
+}
 export const inputs = {
-  search_restaurants: z.strictObject({
-    ...extra,
-    query: z.string().trim().max(200).optional(),
-    cuisine: id.optional(),
-    veg_only: z.boolean().optional(),
-    max_price: money.optional(),
-    min_rating: z.number().min(0).max(5).optional(),
-    max_eta_minutes: money.optional(),
-    include_closed: z.boolean().optional(),
-    limit: limit.default(10),
-  }),
-  get_menu: z.strictObject({
-    ...extra,
-    restaurant_id: id,
-    include_ineligible: z.boolean().optional(),
-  }),
+  search_restaurants: z
+    .strictObject({
+      ...range,
+      ...extra,
+      query: z.string().trim().max(200).optional(),
+      cuisine: id.optional(),
+      veg_only: z.boolean().optional(),
+      max_price: money.optional(),
+      min_rating: z.number().min(0).max(5).optional(),
+      max_eta_minutes: money.optional(),
+      include_closed: z.boolean().optional(),
+      limit: limit.default(10),
+    })
+    .refine(ordered),
+  get_menu: z
+    .strictObject({
+      ...range,
+      ...extra,
+      restaurant_id: id,
+      include_ineligible: z.boolean().optional(),
+    })
+    .refine(ordered),
   add_to_cart: z.strictObject({
     ...extra,
     dish_id: id,

@@ -32,15 +32,13 @@ export async function save(
 ) {
   await tx.delete(cartItem).where(eq(cartItem.cartId, c.id));
   if (lines.size)
-    await tx
-      .insert(cartItem)
-      .values(
-        [...lines].map(([dishId, quantity]) => ({
-          cartId: c.id,
-          dishId,
-          quantity,
-        })),
-      );
+    await tx.insert(cartItem).values(
+      [...lines].map(([dishId, quantity]) => ({
+        cartId: c.id,
+        dishId,
+        quantity,
+      })),
+    );
   await tx
     .update(cart)
     .set({ version: c.version + 1, restaurantId, updatedAt: new Date() })
@@ -205,20 +203,18 @@ async function checkout(tx: Tx, p: Profile, tool: string, raw: unknown) {
       required_confirmations: flags,
       message: `₹${total} from ${r.name}, ~${eta} min to ${p.addressLine}. Ask the user to confirm before placing.`,
     };
-    await tx
-      .insert(orderPreview)
-      .values({
-        id,
-        userId,
-        cartId: c.id,
-        cartVersion: c.version,
-        cartHash: hash,
-        restaurantId: r.id,
-        snapshot: result,
-        total,
-        expiresAt,
-        requiredConfirmations: flags,
-      });
+    await tx.insert(orderPreview).values({
+      id,
+      userId,
+      cartId: c.id,
+      cartVersion: c.version,
+      cartHash: hash,
+      restaurantId: r.id,
+      snapshot: result,
+      total,
+      expiresAt,
+      requiredConfirmations: flags,
+    });
     return result;
   }
   if (!prev || !place) fail("CONFIRMATION_INVALID");
@@ -242,6 +238,7 @@ async function checkout(tx: Tx, p: Profile, tool: string, raw: unknown) {
       "CONFIRMATION_REQUIRED",
       `Confirm ₹${total} again. ${codes.includes("OVER_BUDGET") ? "Above your ₹" + p.budget + " budget. " : ""}${codes.includes("HIGH_VALUE") ? "Above ₹2,000." : ""}`,
       { required: codes, total },
+      `Relay the warning and ask “Do you still want to place this ₹${total} order?” Wait for a new explicit yes. Only then call place_order again with the same confirmation_id and acknowledge set to ${JSON.stringify(codes)}. Otherwise stop.`,
     );
   }
   const now = new Date();
@@ -284,17 +281,19 @@ async function checkout(tx: Tx, p: Profile, tool: string, raw: unknown) {
 
 export async function commerce(userId: string, tool: string, raw: unknown) {
   if (!Object.hasOwn(inputs, tool)) fail("NOT_FOUND");
-  const parsed = inputs[tool as keyof typeof inputs].parse(raw);
+  const resultInput = inputs[tool as keyof typeof inputs].safeParse(raw);
+  if (!resultInput.success) fail("VALIDATION_ERROR");
+  const parsed = resultInput.data;
+  const reading = tool === "get_menu" || tool === "search_restaurants";
   const result = await db.transaction(async (tx) => {
     // The profile exists before the first cart. Use it as the per-user mutex.
     const [p] = await tx
       .select()
       .from(profile)
       .where(eq(profile.userId, userId))
-      .for("update");
+      .for(reading ? "share" : "update");
     if (!p) fail("UNAUTHENTICATED");
-    if (tool === "get_menu" || tool === "search_restaurants")
-      return catalog(tx, p, tool, raw);
+    if (reading) return catalog(tx, p, tool, raw);
     if (["list_orders", "track_order", "cancel_order"].includes(tool))
       return history(tx, userId, tool, raw);
     return checkout(

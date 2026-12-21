@@ -56,6 +56,21 @@ function summary(p: Profile, r: Restaurant) {
     },
   };
 }
+const filler = new Set([
+  "order",
+  "food",
+  "please",
+  "spicy",
+  "me",
+  "some",
+  "something",
+  "get",
+  "a",
+  "an",
+  "the",
+  "for",
+  "from",
+]);
 export async function catalog(
   tx: Tx,
   user: Profile,
@@ -77,6 +92,11 @@ export async function catalog(
       .orderBy(dish.id);
     const hidden_reasons = { diet: 0, allergen: 0 };
     const dishes = rows.flatMap((d) => {
+      if (
+        d.spiceLevel < (v.min_spice ?? 0) ||
+        d.spiceLevel > (v.max_spice ?? 5)
+      )
+        return [];
       const reason = blocked(p, d);
       if (reason && !v.include_ineligible) {
         hidden_reasons[reason === "DIET_CONFLICT" ? "diet" : "allergen"]++;
@@ -89,14 +109,18 @@ export async function catalog(
     return {
       restaurant: summary(p, r),
       dishes,
-      hidden_count: rows.length - dishes.length,
+      hidden_count: hidden_reasons.diet + hidden_reasons.allergen,
       hidden_reasons,
     };
   }
   const v = inputs.search_restaurants.parse(raw);
   const p = effective(user, v);
   if (v.veg_only && p.diet !== "jain") p.diet = "veg";
-  const q = v.query?.toLowerCase() ?? "";
+  const words: string[] = v.query?.toLowerCase().match(/[\p{L}\p{N}\p{M}]+/gu) ?? [];
+  const terms = words.filter((word) => !filler.has(word));
+  const min =
+    v.min_spice ??
+    (v.max_spice === undefined && words.includes("spicy") ? 4 : 0);
   const rows = await tx
     .select()
     .from(restaurant)
@@ -104,7 +128,7 @@ export async function catalog(
     .where(eq(restaurant.city, p.city));
   const matches = new Map<
     string,
-    { r: Restaurant; count: number; eta: number }
+    { r: Restaurant; dishes: ReturnType<typeof output>[]; eta: number }
   >();
   for (const { restaurant: r, dish: d } of rows) {
     if (
@@ -113,17 +137,20 @@ export async function catalog(
       (v.cuisine &&
         r.cuisine.toLowerCase() !== v.cuisine.trim().toLowerCase()) ||
       blocked(p, d) ||
+      d.spiceLevel < min ||
+      d.spiceLevel > (v.max_spice ?? 5) ||
       d.price > (v.max_price ?? Infinity)
     )
       continue;
-    if (![r.name, r.cuisine, d.name].some((s) => s.toLowerCase().includes(q)))
-      continue;
-    const eta = output(p, r, d).eta_minutes;
+    const text = [r.name, r.cuisine, d.name].join(" ").toLowerCase();
+    if (!terms.every((word) => text.includes(word))) continue;
+    const match = output(p, r, d);
+    const eta = match.eta_minutes;
     if (eta > (v.max_eta_minutes ?? Infinity)) continue;
     const prev = matches.get(r.id);
     matches.set(r.id, {
       r,
-      count: (prev?.count ?? 0) + 1,
+      dishes: [...(prev?.dishes ?? []), match],
       eta: Math.min(eta, prev?.eta ?? Infinity),
     });
   }
@@ -131,15 +158,24 @@ export async function catalog(
     .sort(
       (a, b) =>
         Number(b.r.isOpen) - Number(a.r.isOpen) ||
-        (q ? b.count - a.count : 0) ||
+        (words.length ? b.dishes.length - a.dishes.length : 0) ||
         b.r.rating - a.r.rating ||
         a.eta - b.eta ||
         a.r.id.localeCompare(b.r.id),
     )
     .slice(0, v.limit)
-    .map(({ r, count, eta }) => ({
+    .map(({ r, dishes, eta }) => ({
       ...summary(p, r),
-      eligible_dish_count: count,
+      eligible_dish_count: dishes.length,
+      matching_dishes: dishes
+        .sort(
+          (a, b) =>
+            b.rating - a.rating ||
+            a.eta_minutes - b.eta_minutes ||
+            a.price - b.price ||
+            a.id.localeCompare(b.id),
+        )
+        .slice(0, 3),
       eta_minutes: eta,
     }));
   return {

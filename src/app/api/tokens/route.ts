@@ -1,4 +1,4 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, or, gt } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { apiToken as t } from "@/db/schema";
@@ -8,7 +8,13 @@ export function GET(req: Request) {
     db
       .select({ id: t.id, created: t.createdAt, lastUsed: t.lastUsedAt })
       .from(t)
-      .where(and(eq(t.userId, await session(req)), isNull(t.revokedAt))),
+      .where(
+        and(
+          eq(t.userId, await session(req)),
+          isNull(t.revokedAt),
+          or(isNull(t.expiresAt), gt(t.expiresAt, new Date())),
+        ),
+      ),
   );
 }
 export function POST(req: Request) {

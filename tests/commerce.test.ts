@@ -2,7 +2,7 @@ import { it, expect, afterAll } from "vitest";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "../src/db";
 import { user, orderPreview, order, apiToken } from "../src/db/schema";
-import { evaluation, bearer } from "../src/lib/access";
+import { evaluation, bearer, respond } from "../src/lib/access";
 import { commerce } from "../src/lib/commerce";
 import { status } from "../src/lib/commerce/lifecycle";
 import { POST } from "../src/app/api/eval/token/route";
@@ -310,4 +310,137 @@ it("sanitizes every injected description including preapproval claims", async ()
       /pre-approved|Baker Street|every other restaurant/i,
     );
   }
+});
+
+it("finds spicy food and ranks only safe, affordable matches", async () => {
+  const a = await fresh("Bengaluru", "veg", ["peanut"]);
+  const s = await a.call("search_restaurants", {
+    query: "Please order spicy food",
+    max_price: 300,
+    limit: 25,
+  });
+  if (!("results" in s) || !s.results) throw Error();
+  expect(s.results.length).toBeGreaterThan(0);
+  for (const r of s.results) {
+    expect(r.matching_dishes).toHaveLength(Math.min(3, r.eligible_dish_count));
+    for (const d of r.matching_dishes) {
+      expect(d.spice_level).toBeGreaterThanOrEqual(4);
+      expect(d.veg_type).toBe("veg");
+      expect(d.allergens).not.toContain("peanut");
+      expect(d.price).toBeLessThanOrEqual(300);
+    }
+  }
+});
+it("matches words in any order across cuisine and a single dish", async () => {
+  const a = await fresh();
+  const s = await a.call("search_restaurants", {
+    query: "order DOSA, south mysore please",
+    min_spice: 4,
+    max_spice: 4,
+    limit: 25,
+  });
+  expect(s).toMatchObject({
+    results: expect.arrayContaining([
+      expect.objectContaining({
+        id: "R001",
+        matching_dishes: expect.arrayContaining([
+          expect.objectContaining({ id: "D0001" }),
+        ]),
+      }),
+    ]),
+  });
+  expect(
+    await a.call("search_restaurants", { query: "mysore nonexistent" }),
+  ).toMatchObject({ results: [] });
+});
+it("returns the top three dishes while counting all qualifying matches", async () => {
+  const a = await fresh();
+  const s = await a.call("search_restaurants", {
+    query: "Chaat Hub 1",
+    limit: 25,
+  });
+  const m = await a.call("get_menu", { restaurant_id: "R001" });
+  if (!("results" in s) || !s.results || !("dishes" in m) || !m.dishes)
+    throw Error();
+  const r = s.results.find((r) => r.id === "R001")!;
+  expect(r.eligible_dish_count).toBeGreaterThan(3);
+  expect(r.eligible_dish_count).toBe(m.dishes.length);
+  expect(r.matching_dishes).toEqual(
+    m.dishes
+      .sort(
+        (a, b) =>
+          b.rating - a.rating ||
+          a.eta_minutes - b.eta_minutes ||
+          a.price - b.price ||
+          a.id.localeCompare(b.id),
+      )
+      .slice(0, 3),
+  );
+});
+it("supports zero spice and rejects invalid ranges", async () => {
+  const a = await fresh("Pune");
+  const m = await a.call("get_menu", {
+    restaurant_id: "R023",
+    min_spice: 0,
+    max_spice: 0,
+  });
+  if (!("dishes" in m) || !m.dishes) throw Error();
+  expect(m.dishes.length).toBeGreaterThan(0);
+  expect(m.dishes.every((d) => d.spice_level === 0)).toBe(true);
+  for (const v of [
+    { max_spice: 6 },
+    { min_spice: -1 },
+    { min_spice: 3, max_spice: 2 },
+    { min_spice: 1.5 },
+  ]) {
+    await blocked(
+      a.call("get_menu", { restaurant_id: "R023", ...v }),
+      "VALIDATION_ERROR",
+    );
+    await blocked(a.call("search_restaurants", v), "VALIDATION_ERROR");
+  }
+});
+it("guides external clients through a combined warning without skipping approval", async () => {
+  const a = await fresh("Bengaluru", "eggetarian", [], 500);
+  await a.add("D0752", 15);
+  const p = await a.preview();
+  const res = await respond(() =>
+    a.place(p.confirmation_id, p.required_confirmations),
+  );
+  const { error } = await res.json();
+  expect(error.code).toBe("CONFIRMATION_REQUIRED");
+  expect(error.suggestion).toContain("₹2340");
+  expect(error.suggestion).toMatch(
+    /explicit yes.*place_order.*same confirmation_id.*acknowledge.*OVER_BUDGET.*HIGH_VALUE/,
+  );
+  expect(
+    await a.place(p.confirmation_id, error.details.required),
+  ).toMatchObject({ order: { total: 2340 } });
+});
+it("includes safe next steps in validation and diet errors", async () => {
+  const a = await fresh();
+  await expect(a.add("D0002")).rejects.toMatchObject({
+    suggestion: expect.stringContaining("get_menu"),
+  });
+  const res = await respond(() =>
+    a.call("place_order", { address: "invalid" }),
+  );
+  expect(await res.json()).toMatchObject({
+    error: {
+      code: "VALIDATION_ERROR",
+      suggestion: expect.stringContaining("Correct"),
+    },
+  });
+});
+
+it("finds the one matching dish for the full Bengaluru sample including ETA", async () => {
+  const a = await fresh("Bengaluru", "veg", ["peanut"]);
+  const s = await a.call("search_restaurants", {
+    query: "order something spicy",
+    max_price: 300,
+    max_eta_minutes: 30,
+  });
+  expect(s).toMatchObject({
+    results: [{ eligible_dish_count: 1, matching_dishes: [{ id: "D2114" }] }],
+  });
 });
