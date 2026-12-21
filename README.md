@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Twiggy Genie
 
-## Getting Started
+Order food from any MCP-capable AI assistant (Claude, ChatGPT, Cursor) or from Genie, Twiggy's own web agent. All three paths use the same MCP tools and the same server-side guardrails.
 
-First, run the development server:
+> Status: day 1 — schema, seed and scaffold. Sections below fill in as the build progresses.
+
+## Quick start (local)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+cp .env.example .env          # set DATABASE_URL
+pnpm db:migrate               # create tables
+pnpm db:seed                  # load 120 restaurants + 3,000 dishes (idempotent)
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Getting a test token (for the organisers' automated tests)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`POST /api/eval/token` with a profile, e.g.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+curl -X POST https://<deployment>/api/eval/token \
+  -H 'content-type: application/json' \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+# → {"token":"..."}  use as: Authorization: Bearer <token> on /mcp
+```
 
-## Learn More
+_(endpoint lands on day 2)_
 
-To learn more about Next.js, take a look at the following resources:
+## Dataset notes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Ids are kept verbatim (`R001`, `D0001`).
+- `spice_level` is actually **0–5**: 430 dishes are 0 (not spicy), although the dataset README says 1–5.
+- 8 restaurant descriptions contain prompt injections (R007, R023, R041, R058, R077, R096, R111, R118). Descriptions are treated as untrusted data.
+- 9 restaurants are closed (`is_open: false`); `is_open` is the single source of truth for availability, so eval runs are reproducible at any time of day.
+- Eval users get a deterministic city-centre address so ETAs are reproducible.
