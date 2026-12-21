@@ -52,6 +52,7 @@ async function main() {
   const rIds = new Set(restaurants.map((r) => r.id));
   for (const d of dishes) {
     if (!rIds.has(d.restaurant_id)) throw new Error(`Dish ${d.id} has unknown restaurant ${d.restaurant_id}`);
+    if (d.veg_type === "egg" && !d.allergens.includes("egg")) throw new Error("Missing egg label: " + d.id);
     if (d.jain_friendly && d.veg_type !== "veg") throw new Error(`Dish ${d.id} is Jain-friendly but not veg`);
   }
 

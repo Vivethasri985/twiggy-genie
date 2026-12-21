@@ -18,6 +18,7 @@
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@neondatabase/serverless": "^1.2.2",
     "ai": "^7.1.16",
+    "better-auth": "^1.7.31",
     "drizzle-orm": "^0.45.4",
     "geist": "^1.10.0",
     "nanoid": "^6.0.2",

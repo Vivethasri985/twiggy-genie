@@ -256,8 +256,9 @@ export const orderPreview = pgTable(
       .references(() => restaurant.id),
     snapshot: jsonb("snapshot").notNull(), // items, prices, fees, ETA, address — what the user saw
     total: integer("total").notNull(),
-    requiresHighValueConfirmation: boolean("requires_high_value_confirmation").notNull(),
-    highValueConfirmedAt: timestamp("high_value_confirmed_at", { withTimezone: true }),
+    requiredConfirmations: text("required_confirmations").array().notNull().default([]),
+    ackRequestedAt: timestamp("ack_requested_at", { withTimezone: true }),
+    confirmationsSatisfiedAt: timestamp("confirmations_satisfied_at", { withTimezone: true }),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     consumedAt: timestamp("consumed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -295,6 +296,13 @@ export const order = pgTable(
     placedAt: timestamp("placed_at", { withTimezone: true }).notNull().defaultNow(),
     cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
     cancelReason: text("cancel_reason"),
+    statusOverride: text("status_override"),
   },
   (t) => [index("order_user_idx").on(t.userId)],
 );
+
+export const throttle = pgTable("throttle", {
+  key: text("key").primaryKey(),
+  window: integer("window").notNull(),
+  hits: integer("hits").notNull(),
+});

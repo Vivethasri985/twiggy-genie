@@ -1,7 +1,7 @@
 /**
  * City-centre coordinates. Users created through /api/eval/token only give a city,
  * so they get a deterministic address at the centre — which makes ETAs reproducible
- * across eval runs. Every seeded restaurant is within ~10 km of its centre.
+ * across eval runs. Every seeded restaurant is within ~13 km of its centre.
  */
 export const CITY_CENTRES = {
   Bengaluru: { lat: 12.9716, lng: 77.5946, address: "MG Road, Bengaluru 560001" },
@@ -26,5 +26,5 @@ export function normaliseCity(input: string): City | null {
     chennai: "Chennai", madras: "Chennai",
     pune: "Pune",
   };
-  return aliases[s] ?? null;
+  return Object.hasOwn(aliases, s) ? aliases[s] : null;
 }

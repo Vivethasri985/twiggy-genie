@@ -8,6 +8,13 @@
       "when": 1797861120679,
       "tag": "0000_aromatic_jamie_braddock",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797875034637,
+      "tag": "0001_checkout",
+      "breakpoints": true
     }
   ]
 }
