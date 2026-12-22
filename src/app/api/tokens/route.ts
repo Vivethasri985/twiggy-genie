@@ -1,4 +1,4 @@
-import { and, eq, isNull, or, gt } from "drizzle-orm";
+import { and, eq, isNull, or, gt, ne } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { apiToken as t } from "@/db/schema";
@@ -12,6 +12,7 @@ export function GET(req: Request) {
         and(
           eq(t.userId, await session(req)),
           isNull(t.revokedAt),
+          ne(t.label, "genie-internal"),
           or(isNull(t.expiresAt), gt(t.expiresAt, new Date())),
         ),
       ),

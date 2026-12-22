@@ -315,3 +315,10 @@ export const mcpPrompt = pgTable("mcp_prompt", {
   accepted: boolean("accepted"),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
+
+// A single outstanding approval per user. Browser history never grants authority.
+export const genieState = pgTable("genie_state", {
+ userId: text("user_id").primaryKey().references(()=>user.id,{onDelete:"cascade"}),
+ state: jsonb("state").notNull(),
+ revision: text("revision").notNull(),
+});

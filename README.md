@@ -2,7 +2,7 @@
 
 Order food from any MCP-capable AI assistant (Claude, ChatGPT, Cursor) or from Genie, Twiggy's own web agent. All three paths use the same MCP tools and the same server-side guardrails.
 
-The backend includes email authentication, profile settings, bearer tokens and commerce operations. Streamable HTTP is available at `/mcp`. Genie chat is upcoming. See [the shared contract](docs/SPEC.md) for the full design.
+The backend includes email authentication, profile settings, bearer tokens and commerce operations. Streamable HTTP is available at `/mcp`. Genie chat is on the home page. See [the shared contract](docs/SPEC.md) for the full design.
 
 ## Quick start (local)
 
@@ -74,3 +74,11 @@ Use a dedicated Neon database. With its connection string in DATABASE_URL, run `
 ### Local verification record
 
 MCP Inspector CLI 2.20.0 discovered 13 tools with strict schema checks on a local production build. Its search returned R085 / D2114 for the example above. The SDK check passed with form replies routed to a second local Next.js process sharing Postgres. These results cover local HTTP clients only. Hosted verification and Claude Desktop remain pending.
+
+## Genie web chat
+
+Run migrations through 0003. Sign in at /settings/tokens, then follow Back to Genie. Try “Something spicy under ₹300 in 30 minutes” with a Bengaluru vegetarian profile excluding peanuts. A default budget of ₹200 triggers the additional confirmation. Use “make it two” to check that the ₹300 request cap survives the edit.
+
+Set GOOGLE_GENERATIVE_AI_API_KEY on the server to enable structured Gemini intent extraction. GENIE_MODEL selects the model. If no key is present, a limited local parser handles common dish searches, quantities and swaps. This mode supports offline tests and does not measure LLM quality. A configured model receives the current user message only. Neither mode gives the model access to order placement.
+
+The authenticated /api/genie route streams newline-delimited JSON events including tool timings, cart snapshots, text and approval requests. The SDK client calls the actual /mcp handler using an in-process fetch adapter and a per-turn token. It avoids a public network round trip and server-side forwarding to an untrusted host. Cart limits and approval state persist per account. The displayed transcript lives in the browser tab. After a reload use Review cart to issue a fresh preview. Order status is refreshed on request.

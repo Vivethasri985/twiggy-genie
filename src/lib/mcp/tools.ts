@@ -64,7 +64,7 @@ const order = z.object({
   timeline: z.array(z.object({ status: state, at: text })),
 });
 const single = z.object({ order });
-const outputs = {
+export const outputs = {
   search_restaurants: z.object({
     results: z.array(
       info.extend({

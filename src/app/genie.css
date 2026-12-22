@@ -1,0 +1,368 @@
+.genie {
+  --ink: #193c32;
+  --rule: #dce2d8;
+  color: var(--ink);
+  background: #fafaf4;
+  font-family: var(--font-geist-sans), sans-serif;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.genie button,
+.genie summary {
+  cursor: pointer;
+}
+.genie button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.genie header,
+.topActions,
+.brand,
+.cartTitle,
+.genie form,
+.items > div,
+.approve {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.genie header {
+  justify-content: space-between;
+  padding: 18px 5%;
+  border-bottom: 1px solid var(--rule);
+}
+.brand {
+  font-weight: 800;
+  letter-spacing: -1.6px;
+  font-size: 25px;
+  gap: 7px;
+}
+.brand span {
+  font-weight: 450;
+}
+.topActions a,
+.mobileCart {
+  font-size: 14px;
+  font-weight: 550;
+  border-radius: 99px;
+  border: 1px solid #bdc9ba;
+  padding: 9px 17px;
+  background: #fff;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  width: min(100%, 1450px);
+  margin: auto;
+  min-height: 0;
+  flex: 1;
+  padding: 25px 4%;
+  gap: 4%;
+}
+.dialogue,
+.genie aside {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.intro,
+.composer,
+.history {
+  width: min(100%, 750px);
+  margin: 0 auto;
+}
+.intro {
+  margin: auto;
+  text-align: center;
+  overflow: auto;
+  padding: 10px;
+}
+.intro svg {
+  margin: auto;
+}
+.genie h1 {
+  font-size: clamp(42px, 4.8vw, 74px);
+  letter-spacing: -0.065em;
+  font-weight: 600;
+  line-height: 1.01;
+  margin: 12px auto 18px;
+}
+.genie em {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  color: #bd4923;
+  letter-spacing: -0.055em;
+}
+.intro > p,
+.empty p,
+.genie footer p,
+.composer small,
+.genie details,
+.address small {
+  color: #63746c;
+}
+.prompts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 36px;
+}
+.prompts button,
+.genie aside,
+.genie form {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 22px;
+}
+.prompts button {
+  text-align: left;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  transition: 0.2s;
+}
+.prompts span {
+  font-size: 26px;
+  margin-bottom: 10px;
+}
+.prompts small {
+  color: #63746c;
+  margin-top: 4px;
+}
+.prompts button:hover {
+  transform: translateY(-3px);
+  border-color: #83a187;
+}
+.genie form {
+  padding: 10px 12px 10px 22px;
+  box-shadow: 0 5px 22px #193c3210;
+  border-color: #bac9bb;
+}
+.genie form:focus-within {
+  outline: 2px solid #699781;
+}
+.genie input {
+  flex: 1;
+  min-width: 0;
+  outline: 0;
+}
+.genie form button,
+.approve button:first-child,
+.items button:first-of-type {
+  background: var(--ink);
+  color: white;
+  border-radius: 30px;
+  padding: 12px 20px;
+  font-weight: 600;
+}
+.genie form button {
+  font-size: 26px;
+  line-height: 1;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+}
+.composer small {
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  margin: 10px 0;
+}
+.genie aside {
+  padding: 25px;
+  overflow: auto;
+}
+.cartTitle {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.cartTitle span {
+  background: #edf3e1;
+  padding: 3px 10px;
+  border-radius: 15px;
+  font-weight: 600;
+}
+.genie h2 {
+  font-size: 23px;
+  letter-spacing: -0.05em;
+  font-weight: 650;
+}
+.empty {
+  margin: auto;
+  text-align: center;
+  padding: 32px 12px;
+}
+.empty svg {
+  margin: auto auto 20px;
+}
+.genie h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.empty p,
+.genie footer,
+.address,
+.items {
+  font-size: 14px;
+}
+.genie footer {
+  background: #f4f6ed;
+  border-radius: 15px;
+  padding: 18px;
+  margin-top: auto;
+}
+.genie footer p {
+  margin: 5px 0 10px;
+}
+.genie footer a,
+.track {
+  text-decoration: underline;
+  font-weight: 550;
+}
+.address,
+.items {
+  padding: 18px 0;
+}
+.items > div {
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.sum {
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+.items button {
+  width: 100%;
+  margin-top: 15px;
+}
+.history {
+  overflow: auto;
+  flex: 1;
+  padding: 10px;
+}
+.bubble {
+  margin: 8px 0 18px auto;
+  background: #e6f0d8;
+  border-radius: 20px 20px 3px 20px;
+  padding: 12px 17px;
+  max-width: 85%;
+  width: fit-content;
+  overflow-wrap: anywhere;
+}
+.answer {
+  display: flex;
+  gap: 12px;
+  line-height: 1.65;
+  margin-bottom: 24px;
+  overflow-wrap: anywhere;
+}
+.answer > div {
+  min-width: 0;
+}
+.answer svg {
+  flex: none;
+  align-self: flex-start;
+}
+.answer p {
+  white-space: pre-line;
+}
+.genie details {
+  font-size: 13px;
+  margin: 4px 0 8px;
+}
+.step {
+  padding: 7px 12px;
+  border-left: 2px solid #bacebd;
+}
+.step code {
+  display: block;
+  font-size: 12px;
+}
+.approve,
+.track {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.mobileCart {
+  display: none;
+}
+@media (max-width: 900px) {
+  .workspace {
+    display: flex;
+    padding: 12px 4%;
+    width: 100%;
+  }
+  .dialogue {
+    width: 100%;
+  }
+  .genie aside {
+    display: none;
+  }
+  .genie aside.opened {
+    display: flex;
+    position: fixed;
+    inset: 8px;
+    z-index: 4;
+    box-shadow: 0 0 0 100vw #193c3266;
+  }
+  .mobileCart {
+    display: block;
+    margin-left: auto;
+  }
+  .genie header {
+    padding: 12px 4%;
+  }
+  .brand {
+    font-size: 21px;
+    gap: 4px;
+  }
+  .topActions {
+    gap: 5px;
+  }
+  .topActions a,
+  .mobileCart {
+    font-size: 12px;
+    padding: 8px;
+  }
+}
+@media (max-width: 560px) {
+  .prompts {
+    grid-template-columns: 1fr;
+    gap: 7px;
+    margin-top: 20px;
+  }
+  .prompts button {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 16px;
+  }
+  .prompts span {
+    margin: 0;
+    font-size: 20px;
+  }
+  .prompts strong {
+    display: none;
+  }
+  .prompts small {
+    margin: 0;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .intro svg {
+    width: 80px;
+  }
+  .intro > p {
+    font-size: 14px;
+  }
+  .genie input {
+    font-size: 16px;
+  }
+  .composer small {
+    font-size: 11px;
+  }
+}

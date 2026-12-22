@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { CITIES } from "@/lib/cities";
 type Token = { id: string; created: string };
 type Profile = {
@@ -75,7 +76,7 @@ export default function Account() {
     <main className="min-h-screen bg-[#f6f5ef] text-stone-900 px-5 py-12">
       <div className="max-w-xl mx-auto space-y-6">
         <p className="text-sm font-bold tracking-widest text-emerald-900">
-          TWIGGY / GENIE
+          <Link href="/">← Back to Genie</Link>
         </p>
         <h1 className="text-4xl font-semibold tracking-tight">
           {profile

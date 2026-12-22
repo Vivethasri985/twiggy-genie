@@ -28,13 +28,23 @@ export async function rate(key: string, max: number) {
     .returning();
   if (row.hits > max) fail("RATE_LIMITED");
 }
-export async function mint(tx: Tx, userId: string, evalUser = false) {
+export async function mint(
+  tx: Tx,
+  userId: string,
+  evalUser = false,
+  internal = false,
+) {
   const token = "tg_" + randomBytes(32).toString("base64url");
   await tx.insert(apiToken).values({
     id: nanoid(),
     userId,
     tokenHash: digest(token),
-    expiresAt: evalUser ? new Date(Date.now() + 86400000) : null,
+    label: internal ? "genie-internal" : "mcp",
+    expiresAt: internal
+      ? new Date(Date.now() + 90000)
+      : evalUser
+        ? new Date(Date.now() + 86400000)
+        : null,
   });
   return { token };
 }
