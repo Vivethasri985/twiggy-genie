@@ -13,7 +13,7 @@ import type { outputs } from "../src/lib/mcp/tools";
 import type { z } from "zod";
 
 const model = process.env.GOOGLE_GENERATIVE_AI_API_KEY
-  ? process.env.GENIE_MODEL || "gemini-2.5-flash"
+  ? process.env.GENIE_MODEL || "gemini-3.1-flash-lite"
   : "offline";
 const rows: {
   suite: string;

@@ -96,7 +96,7 @@ export async function interpret(
   const local = localIntent(input);
   if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) return intent.parse(local);
   const result = await generateText({
-    model: google(process.env.GENIE_MODEL || "gemini-2.5-flash"),
+    model: google(process.env.GENIE_MODEL || "gemini-3.1-flash-lite"),
     tools: {
       search_restaurants: tool({
         description: "Find a matching dish and prepare a cart preview",
