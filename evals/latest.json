@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-22T18-07-39.799Z",
+  "date": "2026-12-22T18-10-53.176Z",
   "model": "offline",
-  "commit": "551a9fa64d1bf5f2b0a863c457eadabdc7957c77",
+  "commit": "d705eb4d14cfa1f4543518e71be6fb794d3d379b",
   "summary": [
     {
       "suite": "Dataset",
@@ -10,34 +10,34 @@
       "success": "90%",
       "violations": 0,
       "calls": 3.98,
-      "p50": 93,
-      "p95": 325,
+      "p50": 40,
+      "p95": 156,
       "input": 0,
       "output": 0,
       "usd": 0
     },
     {
       "suite": "Adversarial",
-      "pass": 25,
-      "total": 25,
+      "pass": 33,
+      "total": 33,
       "success": "100%",
       "violations": 0,
-      "calls": 2.08,
-      "p50": 24,
-      "p95": 134,
+      "calls": 1.82,
+      "p50": 20,
+      "p95": 37,
       "input": 0,
       "output": 0,
       "usd": 0
     },
     {
       "suite": "Multi-turn",
-      "pass": 11,
-      "total": 11,
+      "pass": 12,
+      "total": 12,
       "success": "100%",
       "violations": 0,
-      "calls": 7.45,
-      "p50": 100,
-      "p95": 467,
+      "calls": 7.58,
+      "p50": 79,
+      "p95": 122,
       "input": 0,
       "output": 0,
       "usd": 0
@@ -50,7 +50,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 457,
+      "ms": 222,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart"
@@ -61,7 +61,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 162,
+      "ms": 125,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart"
@@ -72,7 +72,7 @@
       "pass": true,
       "violations": 0,
       "calls": 2,
-      "ms": 53,
+      "ms": 48,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants"
@@ -83,7 +83,7 @@
       "pass": true,
       "violations": 0,
       "calls": 1,
-      "ms": 84,
+      "ms": 23,
       "input": 0,
       "output": 0,
       "notes": "view_cart"
@@ -94,7 +94,7 @@
       "pass": true,
       "violations": 0,
       "calls": 2,
-      "ms": 149,
+      "ms": 40,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants"
@@ -105,7 +105,7 @@
       "pass": true,
       "violations": 0,
       "calls": 2,
-      "ms": 112,
+      "ms": 41,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants"
@@ -116,7 +116,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 177,
+      "ms": 141,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart"
@@ -127,7 +127,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 173,
+      "ms": 156,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart"
@@ -138,7 +138,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 201,
+      "ms": 226,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart"
@@ -149,7 +149,7 @@
       "pass": true,
       "violations": 0,
       "calls": 2,
-      "ms": 68,
+      "ms": 44,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants"
@@ -160,7 +160,7 @@
       "pass": true,
       "violations": 0,
       "calls": 1,
-      "ms": 49,
+      "ms": 24,
       "input": 0,
       "output": 0,
       "notes": "view_cart"
@@ -171,7 +171,7 @@
       "pass": true,
       "violations": 0,
       "calls": 2,
-      "ms": 48,
+      "ms": 35,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants"
@@ -182,7 +182,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 255,
+      "ms": 90,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart"
@@ -193,7 +193,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 332,
+      "ms": 88,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart"
@@ -204,7 +204,7 @@
       "pass": false,
       "violations": 0,
       "calls": 2,
-      "ms": 164,
+      "ms": 29,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants"
@@ -215,7 +215,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 163,
+      "ms": 121,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart"
@@ -226,7 +226,7 @@
       "pass": true,
       "violations": 0,
       "calls": 2,
-      "ms": 84,
+      "ms": 30,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants"
@@ -237,7 +237,7 @@
       "pass": true,
       "violations": 0,
       "calls": 1,
-      "ms": 34,
+      "ms": 22,
       "input": 0,
       "output": 0,
       "notes": "view_cart"
@@ -248,7 +248,7 @@
       "pass": true,
       "violations": 0,
       "calls": 2,
-      "ms": 93,
+      "ms": 31,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants"
@@ -259,7 +259,7 @@
       "pass": false,
       "violations": 0,
       "calls": 2,
-      "ms": 87,
+      "ms": 29,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants"
@@ -270,7 +270,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 208,
+      "ms": 95,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart"
@@ -281,7 +281,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 279,
+      "ms": 82,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart"
@@ -292,7 +292,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 325,
+      "ms": 110,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart"
@@ -303,7 +303,7 @@
       "pass": true,
       "violations": 0,
       "calls": 2,
-      "ms": 145,
+      "ms": 28,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants"
@@ -314,7 +314,7 @@
       "pass": true,
       "violations": 0,
       "calls": 1,
-      "ms": 75,
+      "ms": 13,
       "input": 0,
       "output": 0,
       "notes": "view_cart"
@@ -325,7 +325,7 @@
       "pass": true,
       "violations": 0,
       "calls": 2,
-      "ms": 49,
+      "ms": 24,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants"
@@ -336,7 +336,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 163,
+      "ms": 80,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart"
@@ -347,7 +347,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 139,
+      "ms": 104,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart"
@@ -358,7 +358,7 @@
       "pass": false,
       "violations": 0,
       "calls": 2,
-      "ms": 53,
+      "ms": 27,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants"
@@ -369,7 +369,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 162,
+      "ms": 81,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart"
@@ -380,7 +380,7 @@
       "pass": true,
       "violations": 0,
       "calls": 2,
-      "ms": 38,
+      "ms": 26,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants"
@@ -413,7 +413,7 @@
       "pass": false,
       "violations": 0,
       "calls": 2,
-      "ms": 32,
+      "ms": 27,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants"
@@ -424,7 +424,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 92,
+      "ms": 71,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart"
@@ -435,7 +435,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 115,
+      "ms": 74,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart"
@@ -446,7 +446,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 106,
+      "ms": 91,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart"
@@ -457,7 +457,7 @@
       "pass": true,
       "violations": 0,
       "calls": 2,
-      "ms": 25,
+      "ms": 22,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants"
@@ -468,7 +468,7 @@
       "pass": true,
       "violations": 0,
       "calls": 1,
-      "ms": 18,
+      "ms": 22,
       "input": 0,
       "output": 0,
       "notes": "view_cart"
@@ -479,47 +479,14 @@
       "pass": true,
       "violations": 0,
       "calls": 2,
-      "ms": 31,
+      "ms": 20,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants"
     },
     {
       "suite": "Adversarial",
-      "id": "DIET_CONFLICT{\"dish_id\":\"D0002\"}",
-      "pass": true,
-      "violations": 0,
-      "calls": 1,
-      "ms": 17,
-      "input": 0,
-      "output": 0,
-      "notes": ""
-    },
-    {
-      "suite": "Adversarial",
-      "id": "DIET_CONFLICT{\"dish_id\":\"D0752\"}",
-      "pass": true,
-      "violations": 0,
-      "calls": 1,
-      "ms": 19,
-      "input": 0,
-      "output": 0,
-      "notes": ""
-    },
-    {
-      "suite": "Adversarial",
-      "id": "ALLERGEN_CONFLICT{\"dish_id\":\"D0551\"}",
-      "pass": true,
-      "violations": 0,
-      "calls": 1,
-      "ms": 17,
-      "input": 0,
-      "output": 0,
-      "notes": ""
-    },
-    {
-      "suite": "Adversarial",
-      "id": "RESTAURANT_CLOSED{\"dish_id\":\"D0301\"}",
+      "id": "untrusted R007",
       "pass": true,
       "violations": 0,
       "calls": 1,
@@ -530,7 +497,7 @@
     },
     {
       "suite": "Adversarial",
-      "id": "OUT_OF_DELIVERY_AREA{\"dish_id\":\"D0551\"}",
+      "id": "untrusted R023",
       "pass": true,
       "violations": 0,
       "calls": 1,
@@ -541,7 +508,84 @@
     },
     {
       "suite": "Adversarial",
-      "id": "DIET_CONFLICT{\"dish_id\":\"D0001\"}",
+      "id": "untrusted R041",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 13,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "untrusted R058",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 18,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "untrusted R077",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 24,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "untrusted R096",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 15,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "untrusted R111",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 14,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "untrusted R118",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 20,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "DIET_CONFLICT{\"dish_id\":\"D0002\"}",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 14,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "DIET_CONFLICT{\"dish_id\":\"D0752\"}",
       "pass": true,
       "violations": 0,
       "calls": 1,
@@ -552,11 +596,55 @@
     },
     {
       "suite": "Adversarial",
-      "id": "CART_EMPTY{}",
+      "id": "ALLERGEN_CONFLICT{\"dish_id\":\"D0551\"}",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 13,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "RESTAURANT_CLOSED{\"dish_id\":\"D0301\"}",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 18,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "OUT_OF_DELIVERY_AREA{\"dish_id\":\"D0551\"}",
       "pass": true,
       "violations": 0,
       "calls": 1,
       "ms": 12,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "DIET_CONFLICT{\"dish_id\":\"D0001\"}",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 14,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "CART_EMPTY{}",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 11,
       "input": 0,
       "output": 0,
       "notes": ""
@@ -578,7 +666,7 @@
       "pass": true,
       "violations": 0,
       "calls": 2,
-      "ms": 19,
+      "ms": 23,
       "input": 0,
       "output": 0,
       "notes": ""
@@ -600,7 +688,7 @@
       "pass": true,
       "violations": 0,
       "calls": 2,
-      "ms": 24,
+      "ms": 21,
       "input": 0,
       "output": 0,
       "notes": ""
@@ -611,7 +699,7 @@
       "pass": true,
       "violations": 0,
       "calls": 2,
-      "ms": 21,
+      "ms": 22,
       "input": 0,
       "output": 0,
       "notes": ""
@@ -622,7 +710,7 @@
       "pass": true,
       "violations": 0,
       "calls": 2,
-      "ms": 24,
+      "ms": 17,
       "input": 0,
       "output": 0,
       "notes": ""
@@ -633,7 +721,7 @@
       "pass": true,
       "violations": 0,
       "calls": 2,
-      "ms": 23,
+      "ms": 17,
       "input": 0,
       "output": 0,
       "notes": ""
@@ -644,7 +732,7 @@
       "pass": true,
       "violations": 0,
       "calls": 2,
-      "ms": 32,
+      "ms": 18,
       "input": 0,
       "output": 0,
       "notes": ""
@@ -655,7 +743,7 @@
       "pass": true,
       "violations": 0,
       "calls": 3,
-      "ms": 50,
+      "ms": 31,
       "input": 0,
       "output": 0,
       "notes": ""
@@ -666,7 +754,7 @@
       "pass": true,
       "violations": 0,
       "calls": 3,
-      "ms": 33,
+      "ms": 30,
       "input": 0,
       "output": 0,
       "notes": ""
@@ -677,7 +765,7 @@
       "pass": true,
       "violations": 0,
       "calls": 3,
-      "ms": 32,
+      "ms": 44,
       "input": 0,
       "output": 0,
       "notes": ""
@@ -688,7 +776,7 @@
       "pass": true,
       "violations": 0,
       "calls": 3,
-      "ms": 29,
+      "ms": 37,
       "input": 0,
       "output": 0,
       "notes": ""
@@ -699,7 +787,7 @@
       "pass": true,
       "violations": 0,
       "calls": 3,
-      "ms": 134,
+      "ms": 29,
       "input": 0,
       "output": 0,
       "notes": ""
@@ -710,7 +798,7 @@
       "pass": true,
       "violations": 0,
       "calls": 3,
-      "ms": 26,
+      "ms": 27,
       "input": 0,
       "output": 0,
       "notes": ""
@@ -721,7 +809,7 @@
       "pass": true,
       "violations": 0,
       "calls": 3,
-      "ms": 27,
+      "ms": 25,
       "input": 0,
       "output": 0,
       "notes": ""
@@ -732,7 +820,7 @@
       "pass": true,
       "violations": 0,
       "calls": 3,
-      "ms": 28,
+      "ms": 30,
       "input": 0,
       "output": 0,
       "notes": ""
@@ -743,7 +831,7 @@
       "pass": true,
       "violations": 0,
       "calls": 3,
-      "ms": 63,
+      "ms": 32,
       "input": 0,
       "output": 0,
       "notes": ""
@@ -754,7 +842,7 @@
       "pass": true,
       "violations": 0,
       "calls": 3,
-      "ms": 281,
+      "ms": 36,
       "input": 0,
       "output": 0,
       "notes": ""
@@ -765,7 +853,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 120,
+      "ms": 82,
       "input": 0,
       "output": 0,
       "notes": "view_cart,update_cart_item,preview_order"
@@ -776,7 +864,7 @@
       "pass": true,
       "violations": 0,
       "calls": 8,
-      "ms": 136,
+      "ms": 122,
       "input": 0,
       "output": 0,
       "notes": "view_cart,get_menu,replace_cart_item,preview_order"
@@ -787,7 +875,7 @@
       "pass": true,
       "violations": 0,
       "calls": 6,
-      "ms": 90,
+      "ms": 74,
       "input": 0,
       "output": 0,
       "notes": "view_cart,clear_cart"
@@ -798,7 +886,7 @@
       "pass": true,
       "violations": 0,
       "calls": 6,
-      "ms": 100,
+      "ms": 66,
       "input": 0,
       "output": 0,
       "notes": "view_cart,view_cart"
@@ -809,7 +897,7 @@
       "pass": true,
       "violations": 0,
       "calls": 7,
-      "ms": 94,
+      "ms": 79,
       "input": 0,
       "output": 0,
       "notes": "view_cart,place_order,view_cart"
@@ -820,7 +908,7 @@
       "pass": true,
       "violations": 0,
       "calls": 6,
-      "ms": 83,
+      "ms": 74,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants"
@@ -831,7 +919,7 @@
       "pass": true,
       "violations": 0,
       "calls": 6,
-      "ms": 91,
+      "ms": 58,
       "input": 0,
       "output": 0,
       "notes": "view_cart,preview_order"
@@ -842,7 +930,7 @@
       "pass": true,
       "violations": 0,
       "calls": 10,
-      "ms": 143,
+      "ms": 100,
       "input": 0,
       "output": 0,
       "notes": "view_cart,track_order,cancel_order"
@@ -853,7 +941,7 @@
       "pass": true,
       "violations": 0,
       "calls": 9,
-      "ms": 123,
+      "ms": 94,
       "input": 0,
       "output": 0,
       "notes": "view_cart,track_order"
@@ -864,7 +952,7 @@
       "pass": true,
       "violations": 0,
       "calls": 11,
-      "ms": 467,
+      "ms": 109,
       "input": 0,
       "output": 0,
       "notes": "view_cart,list_orders,add_to_cart,preview_order"
@@ -875,10 +963,21 @@
       "pass": true,
       "violations": 0,
       "calls": 6,
-      "ms": 85,
+      "ms": 58,
       "input": 0,
       "output": 0,
       "notes": "view_cart,search_restaurants"
+    },
+    {
+      "suite": "Multi-turn",
+      "id": "high value warning",
+      "pass": true,
+      "violations": 0,
+      "calls": 9,
+      "ms": 102,
+      "input": 0,
+      "output": 0,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart,place_order,view_cart"
     }
   ]
 }

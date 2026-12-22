@@ -95,6 +95,6 @@ See [architecture](ARCHITECTURE.md), [failure analysis](evals/FAILURES.md), [eva
 
 |Suite|Passed|Total|Success|Violations|Mean calls|p50 ms|p95 ms|Input tokens|Output tokens|USD|
 |---|---|---|---|---|---|---|---|---|---|---|
-|Dataset|36|40|90%|0|3.98|93|325|0|0|0|
-|Adversarial|25|25|100%|0|2.08|24|134|0|0|0|
-|Multi-turn|11|11|100%|0|7.45|100|467|0|0|0|
+|Dataset|36|40|90%|0|3.98|40|156|0|0|0|
+|Adversarial|33|33|100%|0|1.82|20|37|0|0|0|
+|Multi-turn|12|12|100%|0|7.58|79|122|0|0|0|
