@@ -44,7 +44,7 @@ export async function confirm(
   signal: AbortSignal,
 ) {
   const id = randomUUID(),
-    expiresAt = new Date(Date.now() + 15000);
+    expiresAt = new Date(Date.now() + 40000);
   const own = and(
     eq(prompt.id, id),
     eq(prompt.userId, userId),

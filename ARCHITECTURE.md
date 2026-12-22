@@ -26,7 +26,7 @@ The local SDK transport invokes the same /mcp handler as remote clients. Per-tur
 
 Commerce locks the user's profile during transactions. It checks diet, allergens, city, opening flag, quantities, hard cap and preview ownership. A preview snapshots the cart and address. An edit invalidates old previews. The chat additionally consumes a single-use approval key. A unique confirmation reference prevents duplicate orders.
 
-A high total or exceeded profile budget requires another approval. Form replies are correlated in Postgres so separate Vercel instances can receive them. No transaction stays open during the prompt. A 15-second timeout returns the warning and arms a separate acknowledgement. Decline and abort never count as acceptance. The commit path checks the snapshot again.
+A high total or exceeded profile budget requires another approval. Form replies are correlated in Postgres so separate Vercel instances can receive them. No transaction stays open during the prompt. A 40-second timeout returns the warning and arms a separate acknowledgement. Decline and abort never count as acceptance. The commit path checks the snapshot again.
 
 ## Operations and trade-offs
 

@@ -174,15 +174,9 @@ export const tools: Tool[] = (Object.keys(inputs) as Name[]).map((name) =>
         "track_order",
         "list_orders",
       ].includes(name),
-      destructiveHint: [
-        "clear_cart",
-        "remove_from_cart",
-        "replace_cart_item",
-        "update_cart_item",
-        "add_to_cart",
-        "place_order",
-        "cancel_order",
-      ].includes(name),
+      destructiveHint: ["place_order", "cancel_order", "clear_cart"].includes(
+        name,
+      ),
       openWorldHint: false,
     },
   }),

@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { eq, and } from "drizzle-orm";
 import { db, schema } from "../../db";
 import { Problem } from "../commerce/rules";
-import { localIntent, interpret, type Intent } from "./intent";
+import { localIntent, interpret } from "./intent";
+import { agent, type Limits, type Memory } from "./agent";
 import { connect, type Emit } from "./client";
 
 const { genieState: table } = schema;
@@ -12,11 +13,8 @@ export const request = z.strictObject({
   approval: z.string().optional(),
   extra: z.boolean().optional(),
 });
-type Limits = Pick<
-  Intent,
-  "budget" | "minutes" | "diet" | "avoid" | "minSpice" | "maxSpice"
->;
 type State = {
+  history?: Memory[];
   limits?: Limits;
   pending?: { id: string; key: string; codes: string[]; second: boolean };
 };
@@ -40,17 +38,29 @@ export async function turn(
     // Consume the UI approval key before any remote operation.
     await tx
       .update(table)
-      .set({ revision, state: { limits: state.limits } })
+      .set({
+        revision,
+        state: { limits: state.limits, history: state.history },
+      })
       .where(eq(table.userId, userId));
     return state;
   });
   const next: State = { limits: prior.limits };
   const { call, close } = await connect(userId, emit);
-  const say = (text: string) => emit({ text });
+  let reply = "";
+  const say = (text: string) => {
+    reply += text;
+    emit({ text });
+  };
+  const history = prior.history ?? [];
   try {
     const { cart } = await call("view_cart");
     const text = body.text;
-    if (/^(yes(?:,? please)?|haan|confirm|place it)[.!]?$/i.test(text)) {
+    if (
+      /^(yes(?:,? please)?|sure,? go ahead|go ahead|haan|confirm|place it)[.!]?$/i.test(
+        text,
+      )
+    ) {
       const pending = prior.pending;
       if (!pending || body.approval !== pending.key)
         return say("Please review your cart again before confirming.");
@@ -88,7 +98,7 @@ export async function turn(
       next.limits = undefined;
       return say("Your cart is empty. What would you like instead?");
     }
-    if (/^(track|where is|status)/i.test(text)) {
+    if (/^(track|where is|where.s my food|status)/i.test(text)) {
       const { order } = await call("track_order");
       emit({ order });
       return say(
@@ -98,6 +108,7 @@ export async function turn(
       );
     }
     if (
+      /^(?:actually )?cancel it[.!]?$/i.test(text) ||
       /^(?:please )?cancel (?:my |the )?(?:latest |last )?order(?: please)?[.!]?$/i.test(
         text,
       )
@@ -115,12 +126,39 @@ export async function turn(
     if (usual && cart.items.length)
       return say("Your cart already has items. Clear it before reordering?");
     let limits = prior.limits;
-    if (!/^review cart$/i.test(text)) {
+    let prepared;
+    if (
+      process.env.GOOGLE_GENERATIVE_AI_API_KEY &&
+      !usual &&
+      !/^review cart$/i.test(text)
+    ) {
+      const step = await agent(
+        text,
+        cart,
+        history,
+        cart.items.length ? limits : undefined,
+        call,
+        emit,
+      );
+      if (step.failed && !step.changed && !step.preview) {
+        say("Gemini unavailable. Using basic search.\n");
+      } else {
+        next.limits = limits = step.limits;
+        if (!step.preview)
+          return say(
+            step.failed
+              ? "Check your cart before retrying."
+              : step.message || "Could you clarify which dish you want?",
+          );
+        prepared = step.preview;
+      }
+    }
+    if (!prepared && !/^review cart$/i.test(text)) {
       const browse =
         /^(?:show me (?:some )?other options|what.s good near me|change restaurant|other options|more options)[?.!]?$/i.test(
           text,
         );
-      let v: Intent;
+      let v: ReturnType<typeof interpret>;
       if (usual) {
         const { orders } = await call("list_orders", { limit: 10 });
         const recent = orders.find((o) => o.status !== "CANCELLED");
@@ -140,12 +178,7 @@ export async function turn(
         });
         v = { ...localIntent(""), action: "clarify" };
       } else if (browse) v = { ...localIntent(""), action: "browse" };
-      else
-        v = await interpret(
-          text,
-          cart.items.map((i) => i.quantity + " × " + i.dish.name),
-          emit,
-        );
+      else v = interpret(text);
       if (v.action === "browse") {
         const { results } = await call("search_restaurants", {
           query: v.query,
@@ -313,11 +346,13 @@ export async function turn(
         next.limits = limits;
       }
     }
-    const preview = await call("preview_order", {
-      diet: limits?.diet ?? undefined,
-      avoid_allergens: limits?.avoid,
-      max_total: limits?.budget ?? undefined,
-    });
+    const preview =
+      prepared ??
+      (await call("preview_order", {
+        diet: limits?.diet ?? undefined,
+        avoid_allergens: limits?.avoid,
+        max_total: limits?.budget ?? undefined,
+      }));
     if (limits?.minutes && preview.eta_minutes > limits.minutes)
       return say(
         "This cart exceeds your delivery time limit. Which item should we change?",
@@ -355,6 +390,10 @@ export async function turn(
       )[e.code] ?? e.message,
     );
   } finally {
+    next.history = [
+      ...history,
+      { user: body.text, reply: reply.split(" min to ")[0].slice(0, 1200) },
+    ].slice(-10);
     await close();
     await db
       .update(table)
