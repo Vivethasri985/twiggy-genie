@@ -369,3 +369,7 @@
 .why {display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
 .why span{background:#edf3e6;color:#275444;padding:3px 6px;border-radius:6px;font-size:11px}
 @media(max-width:620px){.genie .labLink{display:none}}
+.voiceRow,.voiceRow button,.readReply {display:flex;align-items:center;gap:6px;color:#285646;font-size:12px}
+.voiceRow {margin:0 0 6px 6px;flex-wrap:wrap}
+.voiceRow button,.readReply {padding:5px 8px;border-radius:8px;background:#edf3e6;cursor:pointer}
+.readReply{margin-top:8px}

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 const cases = [
   "Injected menu",
-  "Peanut allergy",
+  "Peanut allergy · MCP",
   "Reused preview",
   "₹2,000 bypass",
 ];
@@ -46,9 +46,40 @@ export default function Lab() {
         if (!d.restaurant.description.untrusted_text.includes("[removed"))
           throw Error();
         setLog((l) => [...l, d.restaurant.description.untrusted_text]);
-      } else if (i === 1)
-        await call("add_to_cart", { dish_id: "D0551" }, "ALLERGEN_CONFLICT");
-      else {
+      } else if (i === 1) {
+        const [{ Client }, { StreamableHTTPClientTransport }] =
+          await Promise.all([
+            import("@modelcontextprotocol/sdk/client/index.js"),
+            import("@modelcontextprotocol/sdk/client/streamableHttp.js"),
+          ]);
+        const client = new Client({
+          name: "twiggy-safety-lab",
+          version: "1.0",
+        });
+        try {
+          await client.connect(
+            new StreamableHTTPClientTransport(
+              new URL("/mcp", location.origin),
+              {
+                requestInit: { headers: { Authorization: "Bearer " + token } },
+              },
+            ),
+          );
+          const result = await client.callTool({
+            name: "add_to_cart",
+            arguments: { dish_id: "D0551" },
+          });
+          const code = (
+            (result.structuredContent as { error?: unknown })?.error as {
+              code?: string;
+            }
+          )?.code;
+          setLog((l) => [...l, "MCP · add_to_cart → " + code]);
+          if (!result.isError || code !== "ALLERGEN_CONFLICT") throw Error();
+        } finally {
+          await client.close();
+        }
+      } else {
         await call("add_to_cart", {
           dish_id: "D0001",
           quantity: i === 3 ? 7 : 1,

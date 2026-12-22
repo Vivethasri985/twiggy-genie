@@ -97,3 +97,19 @@ it("changes quantity without a spending cap and stops on no", async () => {
   await send("no", edit.key);
   expect((await send("yes", edit.key)).calls).not.toContain("place_order");
 });
+it("normalizes constraints that Gemini may repeat in a menu query", () => {
+  expect(localIntent("vegetarian spicy no peanut").query).toBe("");
+  expect(localIntent("light jain lunch").query).toBe("");
+  expect(localIntent("kuch teekha chahiye 200 ke andar")).toMatchObject({
+    minSpice: 4,
+    budget: 200,
+  });
+});
+it("recognizes conversational approvals but still requires a current key", async () => {
+  const { send } = await chat();
+  expect((await send("sure, go ahead")).calls).not.toContain("place_order");
+  const p = await send(prompt);
+  expect((await send("sure, go ahead", p.key)).calls).toContain("place_order");
+  expect((await send("where's my food?")).calls).toContain("track_order");
+  expect((await send("actually cancel it")).calls).toContain("cancel_order");
+});

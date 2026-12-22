@@ -1,4 +1,5 @@
 "use client";
+import { Dictate, ReadReply } from "./voice";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -245,6 +246,7 @@ export default function Home() {
                         </details>
                       )}
                       <p>{m.reply || "Checking…"}</p>
+                      {m.reply && !busy && <ReadReply text={m.reply} />}
                       {m.order && (
                         <small>
                           {m.order.status} · {m.order.id}
@@ -275,6 +277,7 @@ export default function Home() {
             </div>
           )}
           <div className="composer">
+            <Dictate disabled={busy} onDraft={setInput} />
             <form
               onSubmit={(e) => {
                 e.preventDefault();

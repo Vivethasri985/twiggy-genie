@@ -9,7 +9,7 @@ import { localIntent, type Intent } from "./intent";
 type Call = Awaited<ReturnType<typeof connect>>["call"];
 type Cart = z.output<typeof outputs.view_cart>["cart"];
 type Dish = Cart["items"][number]["dish"];
-export type Memory = { user: string; reply: string; options?: string[] };
+export type Memory = { user: string; reply: string };
 export type Limits = Pick<
   Intent,
   "budget" | "minutes" | "diet" | "avoid" | "minSpice" | "maxSpice"
@@ -70,6 +70,11 @@ export async function agent(
     preview: z.output<typeof outputs.preview_order> | undefined;
   let queue = Promise.resolve();
   let count = 0;
+  const multi = /\b(?:and|aur|plus|with)\b|[+&]/i.test(text);
+  const searches = new Set<string>();
+  let unavailable = false;
+  let failure = "provider";
+
   const readOnly =
     /^(?:is |are |what |how |show |list |can you show |which |do you |tell me )/i.test(
       text,
@@ -166,10 +171,23 @@ export async function agent(
       }),
       execute: (v) =>
         serial(async () => {
+          const query = localIntent(v.query)
+            .query.replace(
+              /\b(?:options|dishes|dish|nearby|popular|any|best|near|snacks?)\b/gi,
+              "",
+            )
+            .trim();
+          const key = JSON.stringify({ ...v, query });
+          if (searches.has(key))
+            return {
+              error: "Already searched. Use existing results or clarify.",
+            };
+          searches.add(key);
           const { results, applied_constraints } = await call(
             "search_restaurants",
             {
               ...v,
+              query,
               ...extra,
               min_spice: limits.minSpice ?? v.min_spice,
               max_spice: limits.maxSpice ?? v.max_spice,
@@ -178,6 +196,7 @@ export async function agent(
               limit: 8,
             },
           );
+          unavailable = !results.length;
           return {
             applied_constraints,
             results: results.map((r) => ({
@@ -251,7 +270,13 @@ export async function agent(
     model: google(process.env.GENIE_MODEL || "gemini-3.1-flash-lite"),
     tools,
     system,
-    stopWhen: [stepCountIs(6), () => !!preview],
+    stopWhen: [
+      stepCountIs(6),
+      () =>
+        !!preview ||
+        (changed && !multi) ||
+        (unavailable && !multi && !changed && !readOnly),
+    ],
     maxRetries: 0,
     abortSignal: AbortSignal.timeout(43000),
     maxOutputTokens: 1200,
@@ -265,7 +290,10 @@ export async function agent(
         content: JSON.stringify({ text, cart: summary(cart), limits }),
       },
     ],
-    onError: () => {
+    onError: ({ error }) => {
+      const code = (error as { statusCode?: number })?.statusCode;
+      if (code === 429) failure = "quota";
+      else if (code === 404) failure = "model unavailable";
       failed = true;
     },
     onStepFinish: ({ usage }) => {
@@ -283,7 +311,10 @@ export async function agent(
     if (part.type === "error" || part.type === "abort") failed = true;
   }
   await queue;
-  if (failed) emit({ fallback: "provider" });
+  if (failed) emit({ fallback: failure });
   if (changed && !preview && cart.items.length && !failed) await review();
+  if (unavailable && !changed && !failed && !message.trim())
+    message =
+      "I couldn’t find a match with your restrictions. Would you like to see available alternatives?";
   return { preview, limits, changed, failed, message: message.trim() };
 }
