@@ -362,7 +362,7 @@ Also: one Playwright test for sign-up → chat → confirm → tracked order, an
 
 Each POST uses a fresh SDK transport. For clients advertising form elicitation (including legacy empty elicitation capabilities), initialization returns a random Mcp-Session-Id prefixed with form-. This header signals capability only. Every request still needs bearer authentication. Clients without form support use the two-stage fallback. Standalone GET streams and DELETE are unsupported (405).
 
-For form clients, place_order ignores client acknowledgements. On an extra warning, the transaction ends and the server sends elicitation/create on the tool response stream. A second authenticated POST can reach any instance. The mcp_prompt table accepts one reply for that user, correlation header and random request ID within 45 seconds. Only explicit acceptance with confirm true allows checkout to revalidate the bearer and repeat the transaction checks. A decline, invalid answer or timeout cannot place an order. Form requests do not prime the fallback acknowledgement flag.
+For form clients, place_order ignores premature acknowledgements. On an extra warning, the transaction ends and the server sends elicitation/create on the tool response stream. A second authenticated POST can reach any instance. The mcp_prompt table accepts one reply for that user, correlation header and random request ID within 15 seconds. Only explicit acceptance with confirm true allows checkout to revalidate the bearer and repeat the transaction checks. A decline, invalid answer or timeout cannot place an order. Only a timeout enables the separate two-stage acknowledgement flow. Decline and invalid replies fail closed.
 
 ## 17. Genie web implementation [DEC]
 

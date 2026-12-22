@@ -366,3 +366,6 @@
     font-size: 11px;
   }
 }
+.why {display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.why span{background:#edf3e6;color:#275444;padding:3px 6px;border-radius:6px;font-size:11px}
+@media(max-width:620px){.genie .labLink{display:none}}

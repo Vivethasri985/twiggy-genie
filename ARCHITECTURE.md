@@ -1,0 +1,35 @@
+# Twiggy Genie
+
+```mermaid
+flowchart LR
+  Web[Next.js browser] -->|session + NDJSON| Genie
+  Web -->|session + SSE| Tracking
+  Web -->|same-origin POST| REST
+  Desktop[External MCP client] -->|bearer| MCP
+  Genie -->|text + cart labels| Gemini
+  Gemini -->|one typed tool choice| Genie
+  Genie -->|SDK + per-turn token| MCP
+  MCP --> Commerce
+  REST --> Commerce
+  Tracking --> Commerce
+  Commerce -->|Drizzle transaction| Neon[(Postgres)]
+  Genie -->|checkout state| Neon
+```
+
+## A turn
+
+The browser streams chat events from /api/genie. Better Auth identifies the user. Genie reads their current cart through the SDK. Gemini selects a search, browse, edit or clarification tool. A server dispatcher validates arguments, combines restrictions and executes MCP calls. The local parser supports basic requests without a provider. Neither the model nor untrusted menu descriptions can approve checkout. The server handles explicit cancellation, tracking and the last eligible single-item reorder. A reorder uses the current catalogue and requires another preview.
+
+The local SDK transport invokes the same /mcp handler as remote clients. Per-turn credentials expire and are removed on close. External clients use revocable bearer tokens stored as hashes. The eval endpoint creates fresh isolated accounts. Disable EVAL_TOKEN_ENABLED outside judging.
+
+## Checkout
+
+Commerce locks the user's profile during transactions. It checks diet, allergens, city, opening flag, quantities, hard cap and preview ownership. A preview snapshots the cart and address. An edit invalidates old previews. The chat additionally consumes a single-use approval key. A unique confirmation reference prevents duplicate orders.
+
+A high total or exceeded profile budget requires another approval. Form replies are correlated in Postgres so separate Vercel instances can receive them. No transaction stays open during the prompt. A 15-second timeout returns the warning and arms a separate acknowledgement. Decline and abort never count as acceptance. The commit path checks the snapshot again.
+
+## Operations and trade-offs
+
+Vercel sin1 and Neon ap-southeast-1 share a region. Order progress is derived from timestamps. A session-authenticated SSE route polls every five seconds for up to 45 seconds per connection. EventSource reconnects until the order becomes terminal. The chat transcript is tab-local. This design avoids a worker but uses a database read per poll.
+
+Use the SDK smoke test for external transport behaviour. The evaluation runner times in-process Genie and MCP with a seeded database. It excludes account creation, cleanup and the public network. See evals/FAILURES.md for the initial regression and remaining limitations.

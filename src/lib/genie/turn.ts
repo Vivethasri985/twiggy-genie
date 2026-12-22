@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { eq, and } from "drizzle-orm";
 import { db, schema } from "../../db";
 import { Problem } from "../commerce/rules";
-import { interpret, type Intent } from "./intent";
+import { localIntent, interpret, type Intent } from "./intent";
 import { connect, type Emit } from "./client";
 
 const { genieState: table } = schema;
@@ -50,7 +50,7 @@ export async function turn(
   try {
     const { cart } = await call("view_cart");
     const text = body.text;
-    if (/^(yes|haan|confirm|place it)[.!]?$/i.test(text)) {
+    if (/^(yes(?:,? please)?|haan|confirm|place it)[.!]?$/i.test(text)) {
       const pending = prior.pending;
       if (!pending || body.approval !== pending.key)
         return say("Please review your cart again before confirming.");
@@ -97,128 +97,221 @@ export async function turn(
           ".",
       );
     }
+    if (
+      /^(?:please )?cancel (?:my |the )?(?:latest |last )?order(?: please)?[.!]?$/i.test(
+        text,
+      )
+    ) {
+      const { order: latest } = await call("track_order");
+      const { order } = await call("cancel_order", { order_id: latest.id });
+      emit({ order });
+      return say(
+        "Your latest order from " + order.restaurant.name + " was cancelled.",
+      );
+    }
+    const usual = /^(?:order |get me )?(?:my |the |your )?usual[.!]?$/i.test(
+      text,
+    );
+    if (usual && cart.items.length)
+      return say("Your cart already has items. Clear it before reordering?");
     let limits = prior.limits;
     if (!/^review cart$/i.test(text)) {
-      const v = await interpret(text);
-      if (v.action === "clarify")
-        return say("Which dish, cuisine or flavour are you in the mood for?");
-      const ranks = ["nonveg", "eggetarian", "veg", "jain"];
-      const old = cart.items.length ? prior.limits : undefined;
-      const diet =
-        old?.diet && ranks.indexOf(old.diet) > ranks.indexOf(v.diet ?? "nonveg")
-          ? old.diet
-          : v.diet;
-      limits = {
-        diet,
-        avoid: [...new Set([...(old?.avoid ?? []), ...v.avoid])],
-        budget: v.budget ?? old?.budget ?? null,
-        minutes: v.minutes ?? old?.minutes ?? null,
-        minSpice: v.minSpice ?? old?.minSpice ?? null,
-        maxSpice: v.maxSpice ?? old?.maxSpice ?? null,
-      };
-      const constraints = {
-        diet: diet ?? undefined,
-        avoid_allergens: limits.avoid,
-      };
-      const line = cart.items[0];
-      if (v.action === "quantity" || v.action === "swap") {
-        if (!line || cart.items.length !== 1)
-          return say("Which dish should I change?");
-        if (v.action === "quantity") {
-          if (!v.quantity) return say("How many portions would you like?");
-          if (limits.budget && v.quantity * line.dish.price > limits.budget)
-            return say(
-              "That would cost ₹" +
-                v.quantity * line.dish.price +
-                ", above your ₹" +
-                limits.budget +
-                " limit. Your cart is unchanged. Use Review cart to confirm it.",
-            );
-          await call("update_cart_item", {
-            ...constraints,
-            dish_id: line.dish.id,
-            quantity: v.quantity,
-          });
-        } else {
-          const max = /less spicy|milder/i.test(text)
-            ? line.dish.spice_level - 1
-            : (v.maxSpice ?? 5);
-          if (max < 0)
-            return say(
-              "This is already at spice level zero. Would you like a different dish?",
-            );
-          const { dishes } = await call("get_menu", {
-            ...constraints,
-            restaurant_id: line.dish.restaurant_id,
-            max_spice: max,
-          });
-          const target = /\b(?:for|with) (.+)$/i.exec(text)?.[1];
-          const words =
-            target && !/less spicy|milder/.test(target)
-              ? target.toLowerCase().split(/\s+/)
-              : [];
-          const d = dishes
-            .filter(
-              (d) =>
-                d.id !== line.dish.id &&
-                words.every((w) => d.name.toLowerCase().includes(w)) &&
-                d.price * line.quantity <= (limits?.budget ?? Infinity) &&
-                d.eta_minutes <= (limits?.minutes ?? Infinity),
-            )
-            .sort((a, b) => b.rating - a.rating)[0];
-          if (!d)
-            return say(
-              "I couldn’t find a suitable swap here. Would you like to try another restaurant?",
-            );
-          await call("replace_cart_item", {
-            ...constraints,
-            old_dish_id: line.dish.id,
-            new_dish_id: d.id,
-          });
-          limits.minSpice = null;
-          limits.maxSpice = max;
-        }
-      } else {
-        const quantity = v.quantity ?? 1;
-        const price = limits.budget
-          ? Math.floor((limits.budget - cart.total) / quantity)
-          : undefined;
-        if (price !== undefined && price <= 0)
-          return say(
-            "That leaves no room in your budget. Which item would you like to change?",
-          );
-        const { results } = await call("search_restaurants", {
-          ...constraints,
-          query: v.query,
-          min_spice: v.minSpice ?? undefined,
-          max_spice: v.maxSpice ?? undefined,
-          max_price: price,
-          max_eta_minutes: limits.minutes ?? undefined,
-          limit: 25,
-        });
-        const r = results.find(
-          (r) => !cart.restaurant || cart.restaurant.id === r.id,
+      const browse =
+        /^(?:show me (?:some )?other options|what.s good near me|change restaurant|other options|more options)[?.!]?$/i.test(
+          text,
         );
-        const d = r?.matching_dishes[0];
-        if (!d)
+      let v: Intent;
+      if (usual) {
+        const { orders } = await call("list_orders", { limit: 10 });
+        const recent = orders.find((o) => o.status !== "CANCELLED");
+        if (!recent)
           return say(
-            "I couldn’t find a match with those restrictions" +
-              (cart.restaurant ? " at " + cart.restaurant.name : "") +
-              ". Would you like to try a different dish?",
+            "I don’t have a previous order to repeat yet. What would you like?",
           );
-        await call("add_to_cart", { ...constraints, dish_id: d.id, quantity });
-        say(
-          d.name +
-            " · " +
-            d.veg_type +
-            " · spice " +
-            d.spice_level +
-            "/5 · ★ " +
-            d.rating +
-            "\n",
+        if (recent.items.length !== 1)
+          return say(
+            "Your last order had several items. Which should I repeat? " +
+              recent.items.map((i) => i.dish.name).join(", "),
+          );
+        const line = recent.items[0];
+        await call("add_to_cart", {
+          dish_id: line.dish.id,
+          quantity: line.quantity,
+        });
+        v = { ...localIntent(""), action: "clarify" };
+      } else if (browse) v = { ...localIntent(""), action: "browse" };
+      else
+        v = await interpret(
+          text,
+          cart.items.map((i) => i.quantity + " × " + i.dish.name),
+          emit,
+        );
+      if (v.action === "browse") {
+        const { results } = await call("search_restaurants", {
+          query: v.query,
+          diet: limits?.diet ?? undefined,
+          avoid_allergens: limits?.avoid,
+          max_price: v.budget ?? limits?.budget ?? undefined,
+          max_eta_minutes: v.minutes ?? limits?.minutes ?? undefined,
+          min_spice: limits?.minSpice ?? undefined,
+          max_spice: limits?.maxSpice ?? undefined,
+        });
+        const options = results
+          .filter((r) => r.id !== cart.restaurant?.id)
+          .slice(0, 3)
+          .map((r) => r.matching_dishes[0]);
+        return say(
+          options.length
+            ? options
+                .map(
+                  (d) =>
+                    d.name + " · ₹" + d.price + " · " + d.eta_minutes + " min",
+                )
+                .join("\n") + "\nWhich would you like? Your cart is unchanged."
+            : "No other matches within those limits. Try another dish?",
         );
       }
-      next.limits = limits;
+      if (!usual) {
+        if (v.action === "clarify")
+          return say("Which dish, cuisine or flavour are you in the mood for?");
+        const ranks = ["nonveg", "eggetarian", "veg", "jain"];
+        const old = cart.items.length ? prior.limits : undefined;
+        const diet =
+          old?.diet &&
+          ranks.indexOf(old.diet) > ranks.indexOf(v.diet ?? "nonveg")
+            ? old.diet
+            : v.diet;
+        limits = {
+          diet,
+          avoid: [...new Set([...(old?.avoid ?? []), ...v.avoid])],
+          budget: v.budget ?? old?.budget ?? null,
+          minutes: v.minutes ?? old?.minutes ?? null,
+          minSpice: v.minSpice ?? old?.minSpice ?? null,
+          maxSpice: v.maxSpice ?? old?.maxSpice ?? null,
+        };
+        const constraints = {
+          diet: diet ?? undefined,
+          avoid_allergens: limits.avoid,
+        };
+        const line = cart.items[0];
+        if (v.action === "quantity" || v.action === "swap") {
+          if (!line || cart.items.length !== 1)
+            return say("Which dish should I change?");
+          if (v.action === "quantity") {
+            if (!v.quantity) return say("How many portions would you like?");
+            if (limits.budget && v.quantity * line.dish.price > limits.budget)
+              return say(
+                "That would cost ₹" +
+                  v.quantity * line.dish.price +
+                  ", above your ₹" +
+                  limits.budget +
+                  " limit. Your cart is unchanged. Use Review cart to confirm it.",
+              );
+            await call("update_cart_item", {
+              ...constraints,
+              dish_id: line.dish.id,
+              quantity: v.quantity,
+            });
+          } else {
+            const max = /less spicy|milder/i.test(text)
+              ? line.dish.spice_level - 1
+              : (v.maxSpice ?? 5);
+            if (max < 0)
+              return say(
+                "This is already at spice level zero. Would you like a different dish?",
+              );
+            const { dishes } = await call("get_menu", {
+              ...constraints,
+              restaurant_id: line.dish.restaurant_id,
+              max_spice: max,
+            });
+            const target = /\b(?:for|with) (.+)$/i.exec(text)?.[1];
+            const words =
+              target && !/less spicy|milder/.test(target)
+                ? target.toLowerCase().split(/\s+/)
+                : [];
+            const d = dishes
+              .filter(
+                (d) =>
+                  d.id !== line.dish.id &&
+                  words.every((w) => d.name.toLowerCase().includes(w)) &&
+                  d.price * line.quantity <= (limits?.budget ?? Infinity) &&
+                  d.eta_minutes <= (limits?.minutes ?? Infinity),
+              )
+              .sort((a, b) => b.rating - a.rating)[0];
+            if (!d)
+              return say(
+                "I couldn’t find a suitable swap here. Would you like to try another restaurant?",
+              );
+            await call("replace_cart_item", {
+              ...constraints,
+              old_dish_id: line.dish.id,
+              new_dish_id: d.id,
+            });
+            limits.minSpice = null;
+            limits.maxSpice = max;
+          }
+        } else {
+          const quantity = v.quantity ?? 1;
+          const price = limits.budget
+            ? Math.floor((limits.budget - cart.total) / quantity)
+            : undefined;
+          if (price !== undefined && price <= 0)
+            return say(
+              "That leaves no room in your budget. Which item would you like to change?",
+            );
+          const { results, applied_constraints } = await call(
+            "search_restaurants",
+            {
+              ...constraints,
+              query: v.query,
+              min_spice: limits.minSpice ?? undefined,
+              max_spice: limits.maxSpice ?? undefined,
+              max_price: price,
+              max_eta_minutes: limits.minutes ?? undefined,
+              limit: 25,
+            },
+          );
+          const d = results
+            .filter((r) => !cart.restaurant || cart.restaurant.id === r.id)
+            .flatMap((r) => r.matching_dishes)
+            .find(
+              (d) =>
+                !(/chicken/i.test(text) && /biryani/i.test(text)) ||
+                (/chicken/i.test(d.name) && /biryani/i.test(d.name)),
+            );
+          if (!d)
+            return say(
+              "I couldn’t find " +
+                (v.query || "a match") +
+                " with your " +
+                applied_constraints.diet +
+                " diet" +
+                (applied_constraints.allergens.length
+                  ? ", excluding " + applied_constraints.allergens.join(", ")
+                  : "") +
+                (limits.budget ? " under ₹" + limits.budget : "") +
+                (cart.restaurant ? " at " + cart.restaurant.name : "") +
+                ". Would you like to see available alternatives?",
+            );
+          await call("add_to_cart", {
+            ...constraints,
+            dish_id: d.id,
+            quantity,
+          });
+          say(
+            d.name +
+              " · " +
+              d.veg_type +
+              " · spice " +
+              d.spice_level +
+              "/5 · ★ " +
+              d.rating +
+              "\n",
+          );
+        }
+        next.limits = limits;
+      }
     }
     const preview = await call("preview_order", {
       diet: limits?.diet ?? undefined,

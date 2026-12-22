@@ -57,7 +57,7 @@ export async function connect(id: string, emit: Emit) {
           error: z.object({
             code: z.string(),
             message: z.string(),
-            details: z.unknown(),
+            details: z.unknown().optional(),
             suggestion: z.string(),
           }),
         })

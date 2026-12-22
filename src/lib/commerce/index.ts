@@ -233,8 +233,7 @@ async function checkout(
   if (
     codes.length &&
     approval !== "accepted" &&
-    (approval === "prompt" ||
-      !prev.ackRequestedAt ||
+    (!prev.ackRequestedAt ||
       !codes.every((code) => place.acknowledge?.some((a) => a === code)))
   ) {
     if (approval === "fallback" && !prev.ackRequestedAt)
@@ -292,7 +291,7 @@ export async function commerce(
   userId: string,
   tool: string,
   raw: unknown,
-  ask?: (warning: string) => Promise<boolean>,
+  ask?: (warning: string) => Promise<boolean | null>,
 ) {
   if (!ask || tool !== "place_order")
     return execute(userId, tool, raw, "fallback");
@@ -301,7 +300,9 @@ export async function commerce(
   } catch (e) {
     if (!(e instanceof Problem) || e.code !== "CONFIRMATION_REQUIRED") throw e;
     // Prompt outside the transaction, then repeat all authorization and snapshot checks.
-    if (!(await ask(e.message))) fail("CONFIRMATION_DECLINED");
+    const answer = await ask(e.message);
+    if (answer === null) return execute(userId, tool, raw, "fallback");
+    if (!answer) fail("CONFIRMATION_DECLINED");
     return execute(userId, tool, raw, "accepted");
   }
 }

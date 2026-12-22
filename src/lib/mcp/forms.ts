@@ -44,7 +44,7 @@ export async function confirm(
   signal: AbortSignal,
 ) {
   const id = randomUUID(),
-    expiresAt = new Date(Date.now() + 45000);
+    expiresAt = new Date(Date.now() + 15000);
   const own = and(
     eq(prompt.id, id),
     eq(prompt.userId, userId),
@@ -74,10 +74,10 @@ export async function confirm(
     while (!signal.aborted && Date.now() < +expiresAt) {
       await delay(450);
       const [row] = await db.select().from(prompt).where(own);
-      if (!row || signal.aborted || Date.now() >= +expiresAt) return false;
+      if (!row || signal.aborted) return false;
       if (row.accepted !== null) return row.accepted;
     }
-    return false;
+    return signal.aborted ? false : null;
   } finally {
     await db.delete(prompt).where(own);
   }

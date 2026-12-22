@@ -476,3 +476,20 @@ it("form decline does not prime a fallback acknowledgement", async () => {
     "CONFIRMATION_REQUIRED",
   );
 });
+it("unanswered form requires a separate acknowledgement even on a form-capable client", async () => {
+  const a = await fresh("Bengaluru", "veg", [], 300);
+  await a.add();
+  const p = await a.preview();
+  const args = {
+    confirmation_id: p.confirmation_id,
+    acknowledge: p.required_confirmations,
+  };
+  await blocked(
+    commerce(a.id, "place_order", args, async () => null),
+    "CONFIRMATION_REQUIRED",
+  );
+  expect(await a.call("list_orders")).toEqual({ orders: [] });
+  expect(
+    await commerce(a.id, "place_order", args, async () => null),
+  ).toHaveProperty("order");
+});

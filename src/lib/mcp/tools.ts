@@ -149,14 +149,41 @@ const failure = z.object({
     suggestion: text,
   }),
 });
+// SDK 1.32 also validates structuredContent when isError is true.
+function resultSchema(name: Name) {
+  const success = schema(outputs[name], "output");
+  return {
+    type: "object" as const,
+    properties: success.properties,
+    if: { required: ["error"] },
+    then: schema(failure, "output"),
+    else: success,
+  };
+}
 export const tools: Tool[] = (Object.keys(inputs) as Name[]).map((name) =>
   ToolSchema.parse({
     name,
     description: help[name],
     inputSchema: schema(inputs[name], "input"),
-    outputSchema: {
-      type: "object",
-      oneOf: [schema(outputs[name], "output"), schema(failure, "output")],
+    outputSchema: resultSchema(name),
+    annotations: {
+      readOnlyHint: [
+        "search_restaurants",
+        "get_menu",
+        "view_cart",
+        "track_order",
+        "list_orders",
+      ].includes(name),
+      destructiveHint: [
+        "clear_cart",
+        "remove_from_cart",
+        "replace_cart_item",
+        "update_cart_item",
+        "add_to_cart",
+        "place_order",
+        "cancel_order",
+      ].includes(name),
+      openWorldHint: false,
     },
   }),
 );
@@ -164,7 +191,7 @@ export async function invoke(
   userId: string,
   name: string,
   args: unknown,
-  ask?: (message: string) => Promise<boolean>,
+  ask?: (message: string) => Promise<boolean | null>,
 ) {
   try {
     await rate("commerce:" + userId, 120);

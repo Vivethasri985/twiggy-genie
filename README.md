@@ -73,12 +73,28 @@ Use a dedicated Neon database. With its connection string in DATABASE_URL, run `
 
 ### Local verification record
 
-MCP Inspector CLI 2.20.0 discovered 13 tools with strict schema checks on a local production build. Its search returned R085 / D2114 for the example above. The SDK check passed with form replies routed to a second local Next.js process sharing Postgres. These results cover local HTTP clients only. Hosted verification and Claude Desktop remain pending.
+MCP Inspector CLI 2.20.0 discovered 13 tools with strict schema checks on a local production build. Its search returned R085 / D2114 for the example above. The SDK check passed with form replies routed to a second local Next.js process sharing Postgres. The production Inspector CLI also discovered all 13 tools and returned D2114. Claude Desktop verification is still pending. For browser direct mode allow the exact Inspector origin in MCP_ALLOWED_ORIGINS. Prefer Inspector proxy mode or CLI when cross-origin preflight is unavailable.
 
 ## Genie web chat
 
 Run migrations through 0003. Sign in at /settings/tokens, then follow Back to Genie. Try “Something spicy under ₹300 in 30 minutes” with a Bengaluru vegetarian profile excluding peanuts. A default budget of ₹200 triggers the additional confirmation. Use “make it two” to check that the ₹300 request cap survives the edit.
 
-Set GOOGLE_GENERATIVE_AI_API_KEY on the server to enable structured Gemini intent extraction. GENIE_MODEL selects the model. If no key is present, a limited local parser handles common dish searches, quantities and swaps. This mode supports offline tests and does not measure LLM quality. A configured model receives the current user message only. Neither mode gives the model access to order placement.
+Set GOOGLE_GENERATIVE_AI_API_KEY on the server to enable Gemini tool selection. GENIE_MODEL selects the model. If no key is present, a limited local parser handles common dish searches, quantities and swaps. This mode supports offline tests and does not measure LLM quality. A configured model receives the current user message and cart item labels. Neither mode gives the model access to order placement.
 
-The authenticated /api/genie route streams newline-delimited JSON events including tool timings, cart snapshots, text and approval requests. The SDK client calls the actual /mcp handler using an in-process fetch adapter and a per-turn token. It avoids a public network round trip and server-side forwarding to an untrusted host. Cart limits and approval state persist per account. The displayed transcript lives in the browser tab. After a reload use Review cart to issue a fresh preview. Order status is refreshed on request.
+The authenticated /api/genie route streams newline-delimited JSON events including tool timings, cart snapshots, text and approval requests. The SDK client calls the actual /mcp handler using an in-process fetch adapter and a per-turn token. It avoids a public network round trip and server-side forwarding to an untrusted host. Cart limits and approval state persist per account. The displayed transcript lives in the browser tab. After a reload use Review cart to issue a fresh preview. Chat tracks the latest displayed order through server-sent events.
+## Reproduce the benchmark
+
+Use Node 24, pnpm 10 and a disposable seeded Postgres database. Run `pnpm eval`. Set GOOGLE_GENERATIVE_AI_API_KEY for the model run. Without it, the offline run measures deterministic behaviour only. A provider fallback fails that model case. Prices in evals/prices.json are estimated USD per million tokens. Unknown model costs are unavailable. The runner creates a new account per case, removes it afterwards, writes timestamped results and updates the table below. Commit identifies the source revision before output files change.
+
+Task success requires fulfilment for ordinary orders. Clarifications and expected refusals use separate checks. The runner answers yes once after eligible previews. A dedicated high-value conversation checks the second prompt. Adversarial cases call MCP directly. Timings cover whole cases locally and exclude account provisioning. No detected violation is a guarantee about unseen prompts.
+
+See [architecture](ARCHITECTURE.md), [failure analysis](evals/FAILURES.md), [evaluation report](/evals/latest.json) and the deployed routes `/evals` and `/playground`.
+
+<!-- benchmark -->
+## Latest evaluation · offline
+
+|Suite|Passed|Total|Success|Violations|Mean calls|p50 ms|p95 ms|Input tokens|Output tokens|USD|
+|---|---|---|---|---|---|---|---|---|---|---|
+|Dataset|36|40|90%|0|3.98|93|325|0|0|0|
+|Adversarial|25|25|100%|0|2.08|24|134|0|0|0|
+|Multi-turn|11|11|100%|0|7.45|100|467|0|0|0|

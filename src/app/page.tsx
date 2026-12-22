@@ -63,6 +63,30 @@ export default function Home() {
   const [notice, setNotice] = useState("");
   const bottom = useRef<HTMLDivElement>(null);
   const last = messages.at(-1);
+  const tracked = messages.findLast((m) => m.order)?.order;
+  const trackingId =
+    tracked && !["DELIVERED", "CANCELLED"].includes(tracked.status)
+      ? tracked.id
+      : null;
+  useEffect(() => {
+    if (!trackingId || busy) return;
+    const stream = new EventSource(
+      "/api/tracking?id=" + encodeURIComponent(trackingId),
+    );
+    stream.onmessage = (e) => {
+      const order = JSON.parse(e.data);
+      if (order.id === trackingId)
+        setMessages((old) =>
+          old.map((m) =>
+            m.order?.id === order.id && m.order?.status !== order.status
+              ? { ...m, order }
+              : m,
+          ),
+        );
+    };
+    stream.addEventListener("unavailable", () => stream.close());
+    return () => stream.close();
+  }, [trackingId, busy]);
   useEffect(() => {
     let active = true;
     async function load() {
@@ -166,6 +190,9 @@ export default function Home() {
           twiggy<span>genie</span>
         </div>
         <div className="topActions">
+          <Link className="labLink" href="/playground">
+            Safety lab
+          </Link>
           <button className="mobileCart" onClick={() => setDrawer(!drawer)}>
             Cart ({cart?.item_count ?? 0})
           </button>
@@ -280,6 +307,9 @@ export default function Home() {
           <div className="cartTitle">
             <h2>Your cart</h2>
             <span>{cart?.item_count ?? 0}</span>
+            <Link className="labLink" href="/playground">
+              Safety lab
+            </Link>
             <button className="mobileCart" onClick={() => setDrawer(false)}>
               Close
             </button>
@@ -297,6 +327,22 @@ export default function Home() {
                 <div key={i.dish.id}>
                   <p>
                     {i.quantity} × {i.dish.name}
+                    <small className="why">
+                      <span>
+                        {i.dish.jain_friendly
+                          ? "Jain friendly"
+                          : i.dish.veg_type}
+                      </span>
+                      <span>{i.dish.eta_minutes} min</span>
+                      {account?.allergens
+                        .filter((a) => !i.dish.allergens.includes(a))
+                        .map((a) => (
+                          <span key={a}>{a} not listed</span>
+                        ))}
+                      {account?.budget && account.budget >= cart.total ? (
+                        <span>₹{account.budget - cart.total} left</span>
+                      ) : null}
+                    </small>
                   </p>
                   <b>₹{i.line_total}</b>
                 </div>
