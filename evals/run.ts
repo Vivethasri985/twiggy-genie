@@ -296,9 +296,9 @@ async function multi() {
     await run("Multi-turn", follow, profile, async (c) => {
       await c.send("order a masala dosa");
       if (!c.approval) return false;
+      const first = c.carts.at(-1)?.items[0];
       if (["cancel_order", "track_order", "list_orders"].includes(tool))
         await c.send("yes");
-      const first = c.carts.at(-1)?.items[0];
       c.calls = [];
       await c.send(follow);
       if (tool === "stop") {
