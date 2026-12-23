@@ -1,4 +1,4 @@
-﻿import {test,expect,type Page} from "@playwright/test";
+import {test,expect,type Page} from "@playwright/test";
 import {randomUUID} from "node:crypto";
 export const intent="Something spicy under ₹300 in 30 minutes";
 async function send(p:Page,text:string){
@@ -21,12 +21,12 @@ async function signup(p:Page){
 test("checkout with an intervening refusal",async({page:p})=>{
  await p.goto("/");
  await expect(p.getByText(/craving today/)).toBeVisible();
- await p.screenshot({path:"docs/qa/before-landing.png"});
+ if(process.env.CAPTURE_BASELINE)await p.screenshot({path:"docs/qa/before-landing.png"});
  await signup(p);
- await expect(p.getByText(/Bengaluru.*Profile/)).toBeVisible();
+ await expect(p.getByLabel("Edit preferences")).toBeVisible();
  await send(p,intent);
  await expect(p.getByRole("button",{name:/Place order/})).toBeVisible();
- await p.screenshot({path:"docs/qa/before-ordering.png"});
+ if(process.env.CAPTURE_BASELINE)await p.screenshot({path:"docs/qa/before-ordering.png"});
  const r=await p.request.post("/api/commerce/add_to_cart",{headers:{Origin:new URL(p.url()).origin},data:{dish_id:"D2103"}});
  expect((await r.json()).error.code).toBe("ALLERGEN_CONFLICT");
  await p.getByRole("button",{name:/Place order/}).click();

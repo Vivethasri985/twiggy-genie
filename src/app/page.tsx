@@ -1,4 +1,5 @@
 "use client";
+import {AppShell} from "@/components/open-kitchen/AppShell";
 import { Dictate, ReadReply } from "./voice";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -185,23 +186,7 @@ export default function Home() {
   }
   return (
     <main className="genie">
-      <header>
-        <div className="brand">
-          <Genie small />
-          twiggy<span>genie</span>
-        </div>
-        <div className="topActions">
-          <Link className="labLink" href="/playground">
-            Safety lab
-          </Link>
-          <button className="mobileCart" onClick={() => setDrawer(!drawer)}>
-            Cart ({cart?.item_count ?? 0})
-          </button>
-          <Link href="/settings/tokens">
-            {account ? account.city + "  ·  Profile" : "Sign in  ↗"}
-          </Link>
-        </div>
-      </header>
+      <AppShell account={account}><button className="mobileCart" onClick={()=>setDrawer(!drawer)}>Cart ({cart?.item_count??0})</button></AppShell>
       <div className="workspace">
         <section className="dialogue">
           {!messages.length ? (

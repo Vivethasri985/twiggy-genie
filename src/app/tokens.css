@@ -1,0 +1,17 @@
+
+:root {
+  --porcelain:#FFFAF3; --cream:#F5EEE3; --line:#E7DED0; --line-strong:#D9CFBF;
+  --ink:#24211E; --ink-2:#4A453F; --muted:#6B655E;
+  --forest:#12382C; --forest-2:#1B4A3B; --on-forest:#FFFAF3; --on-forest-muted:#BFD3C8;
+  --saffron:#C2471A;      /* buttons, small orange text (5.0:1 with white) */
+  --burnt:#E85D24;        /* display italics >= 24px and mascot ONLY */
+  --turmeric:#F2A33A;     /* decoration only, never text */
+  --cardamom:#237653;     /* ok edges, bars, veg mark */
+  --ok-bg:#E7F3EC; --ok-fg:#1E6B4A;
+  --warn-bg:#FBECE9; --warn-fg:#9C2B24; --warn-line:#EBC3BD; --refused:#BD352D;
+  --pending:#8A5A12; --pending-bg:#FDF1DC;  /* awaiting confirmation */
+  --r-chip:8px; --r-btn:16px; --r-card:24px; --r-sheet:28px;
+  --shadow-card:0 1px 2px #24211E14, 0 12px 32px #24211E0D;
+  --shadow-float:0 8px 24px #24211E14;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px; --s12:48px; --s16:64px;
+}

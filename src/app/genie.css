@@ -3,7 +3,7 @@
   --rule: #dce2d8;
   color: var(--ink);
   background: #fafaf4;
-  font-family: var(--font-geist-sans), sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -16,7 +16,7 @@
   opacity: 0.5;
   cursor: default;
 }
-.genie header,
+.genie header.legacy,
 .topActions,
 .brand,
 .cartTitle,
@@ -27,7 +27,7 @@
   align-items: center;
   gap: 12px;
 }
-.genie header {
+.genie header.legacy {
   justify-content: space-between;
   padding: 18px 5%;
   border-bottom: 1px solid var(--rule);
@@ -312,7 +312,7 @@
     display: block;
     margin-left: auto;
   }
-  .genie header {
+  .genie header.legacy {
     padding: 12px 4%;
   }
   .brand {
