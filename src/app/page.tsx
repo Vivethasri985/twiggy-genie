@@ -1,4 +1,5 @@
 "use client";
+import {ConstraintBar} from "@/components/open-kitchen/ConstraintBar";
 import {Pass,ViewToggle} from "@/components/open-kitchen/Pass";
 import {Tray,Sheet} from "@/components/open-kitchen/Tray";
 
@@ -14,7 +15,7 @@ const [xray,setXray]=useState(false);const [sheet,setSheet]=useState<"review"|"p
 const open=()=>setSheet("review");
 const thread=useRef<HTMLDivElement>(null);
 useEffect(()=>{const area=thread.current;if(area)area.scrollTop=area.scrollHeight},[k.messages]);
-return <main className="kitchen"><AppShell account={k.account}>{k.account&&<ViewToggle xray={xray} toggle={setXray}/>}</AppShell>
+return <main className="kitchen"><AppShell account={k.account}>{k.account&&<ViewToggle xray={xray} toggle={setXray}/>}</AppShell><ConstraintBar k={k}/>
 <div className="workspace">
 <section className="dialogue"><div className="thread" ref={thread}>
 {!last?<h1>{k.loading?"Loading…":"What are you craving today?"}</h1>:<Thread k={k}/>}

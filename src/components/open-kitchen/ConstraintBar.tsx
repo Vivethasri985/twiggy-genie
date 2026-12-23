@@ -1,0 +1,18 @@
+import Link from "next/link";
+import {LockKeyhole,X} from "lucide-react";
+import {title} from "./DishRecommendation";
+import type {Clear,Kitchen} from "./useKitchen";
+const diets:Record<string,string>={veg:"Vegetarian",nonveg:"Non-vegetarian",eggetarian:"Eggetarian",jain:"Jain"};
+export function ConstraintBar({k}:{k:Kitchen}){
+const p=k.account,l=k.limits;
+if(!p)return null;
+function locked(label:string,profile=true){return <Link href="/settings/tokens" className="locked" key={label} aria-label={label+(profile?", from your profile. Edit preferences":", chat restriction")}><LockKeyhole size={13}/>{label} · {profile?"profile":"chat"}</Link>}
+function chip(key:Clear,label:string,name:string){return <button disabled={k.busy} aria-busy={k.clearing===key} aria-label={"Remove "+name+" limit"} onClick={()=>k.send("Remove my "+name+" limit",false,key)}>{label}{k.clearing===key?"…":<X size={14}/>}</button>}
+return <div className="prefs"><b>Active preferences</b>{locked(diets[p.diet])}
+{p.allergens.map(a=>locked(title(a)+" excluded"))}
+{l?.diet&&l.diet!==p.diet&&locked(diets[l.diet],false)}
+{l?.avoid.filter(a=>!p.allergens.includes(a)).map(a=>locked(title(a)+" excluded",false))}
+{l?.budget&&chip("budget","₹"+l.budget+" max","₹"+l.budget)}
+{l?.minutes&&chip("minutes","Within "+l.minutes+" min",l.minutes+" minute")}
+{l&&l.minSpice!==null?chip("spice",l.minSpice===4?"Spicy":"Spice ≥ "+l.minSpice,"spice"):l&&l.maxSpice!==null?chip("spice","Milder than "+(l.maxSpice+1),"spice"):null}</div>
+}

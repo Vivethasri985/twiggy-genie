@@ -192,8 +192,12 @@ export async function turn(
       /^(?:(?:order|add|get me|choose|pick) )?(?:the )?(?:option )?(first|second|third|fourth|fifth|[12345])(?: one| option)?(?: please)?[.!]?$/i.exec(
         text,
       );
-    const browse =
-      /^(?:show me (?:some )?other options|what.s good near me|change restaurant|other options|more options|(?:please )?(?:show me|list|suggest) (?:(two|three|2|3) )?(?:different )?(?:dishes|options)(?: near me)?(?: in a numbered list)?(?:\. do not add anything)?)[?.!]?$/i.exec(
+    const extended=/^Allow (\d{1,4}) min for more options$/i.exec(text);
+    if(extended&&limits?.minutes&&Number(extended[1])===limits.minutes+15){
+      next.limits=limits={...limits,minutes:Number(extended[1])};
+    }
+    const browse = extended ||
+      /^(?:find cheaper options|show me (?:some )?other options|what.s good near me|change restaurant|other options|more options|(?:please )?(?:show me|list|suggest) (?:(two|three|2|3) )?(?:different )?(?:dishes|options)(?: near me)?(?: in a numbered list)?(?:\. do not add anything)?)[?.!]?$/i.exec(
         text,
       );
     const simpleEdit =
@@ -374,7 +378,7 @@ export async function turn(
           query: v.query,
           diet: limits?.diet ?? undefined,
           avoid_allergens: limits?.avoid,
-          max_price: v.budget ?? limits?.budget ?? undefined,
+          max_price: /^find cheaper/i.test(text)&&cart.total? Math.min(cart.total-1, limits?.budget??Infinity):v.budget ?? limits?.budget ?? undefined,
           max_eta_minutes: v.minutes ?? limits?.minutes ?? undefined,
           min_spice: limits?.minSpice ?? undefined,
           max_spice: limits?.maxSpice ?? undefined,

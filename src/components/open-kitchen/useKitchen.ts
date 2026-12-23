@@ -6,7 +6,7 @@ export type Message={user:string;reply:string;steps:Ticket[];order?:Tracking;dis
 export type Clear="minutes"|"budget"|"spice";
 export type Send=(text:string,extra?:boolean,clear?:Clear)=>Promise<void>;
 export function useKitchen(){
- const router=useRouter();
+ const [listening,setListening]=useState(false);const router=useRouter();
  const [account,setAccount]=useState<Account|null>(null),[loading,setLoading]=useState(true);
  const [cart,setCart]=useState<Cart>(),[messages,setMessages]=useState<Message[]>([]);
  const [limits,setLimits]=useState<Restrictions>(),[clearing,setClearing]=useState<Clear>();
@@ -57,6 +57,6 @@ export function useKitchen(){
  }catch{msg.reply="Connection interrupted. Check your tray or track the latest order before retrying.";invalidate()}
  finally{update();lock.current=false;setBusy(false);setClearing(undefined)}
  },[account,loading,router,invalidate]);
- return {account,loading,cart,setCart,limits,clearing,input,setInput,busy,setBusy,notice,setNotice,approval,invalidate,send,messages,lock}
+ return {listening,setListening,account,loading,cart,setCart,limits,clearing,input,setInput,busy,setBusy,notice,setNotice,approval,invalidate,send,messages,lock}
 }
 export type Kitchen=ReturnType<typeof useKitchen>;

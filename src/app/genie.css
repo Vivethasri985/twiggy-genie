@@ -62,3 +62,12 @@ button:hover,a.pill:hover{filter:brightness(.95)}
 .pass button,.collapseTray{width:100%;border-radius:14px;border:1px solid #799488;font-weight:600;min-height:44px}
 .collapseTray{border-color:var(--line);background:white;padding:16px 20px;margin-bottom:14px;font-size:14px}
 .review .pass{margin:14px 0 0;padding:14px}.review .ticket p{color:var(--ink-2)}
+.prefs{padding:7px var(--pad);border-bottom:1px solid var(--line);display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.prefs b{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.prefs a,.prefs button{background:white;border:1px solid var(--line);font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center;border-radius:24px;min-height:44px;padding:0 13px;white-space:nowrap}
+.prefs a{background:var(--ok-bg);color:var(--ok-fg);border-color:transparent}
+.safety{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:22px;padding:22px;color:var(--ink)}.safety>b{color:var(--warn-fg)}.safety p{margin:12px 0}.safety .row{flex-wrap:wrap}
+.mascot{flex:none;overflow:visible}.mascot :is(.lid,.eyes,.waves,.stars){transform-origin:center;transform-box:fill-box}
+.idle .lid{animation:breathe 3.2s ease-in-out infinite}.idle .eyes{animation:blink 5s infinite}.listening .waves,.success .stars{animation:pulse .85s alternate infinite}.thinking .lid{animation:wobble 1.2s ease-in-out infinite}.searching .lid{transform:translateY(-9px);animation:lift .8s alternate infinite}.success{animation:hop .6s ease-out}.tracking .hand{transform-origin:96px 84px;animation:rotate 4s linear infinite}
+@keyframes breathe{50%{transform:scaleY(.96) translateY(1px)}}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes lift{to{transform:translateY(-2px)}}@keyframes pulse{to{transform:scale(1.12);opacity:.4}}@keyframes wobble{25%{transform:rotate(6deg)}75%{transform:rotate(-6deg)}}@keyframes hop{40%{transform:translateY(-12px)}}
+@media(max-width:1023px){.prefs{flex-wrap:nowrap;overflow-x:auto;flex:none;padding:5px 16px;scrollbar-width:none}.prefs b{position:absolute;clip-path:inset(50%)}.prefs a,.prefs button{font-size:12px;padding:0 10px}.safety{padding:14px}}

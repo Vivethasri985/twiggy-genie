@@ -1,13 +1,13 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { profile, cart } from "@/db/schema";
+import { profile, cart, user } from "@/db/schema";
 import { respond, session } from "@/lib/access";
 import { details, profileData } from "@/lib/commerce/rules";
 import { save } from "@/lib/commerce";
 export function GET(req: Request) {
   return respond(async () => {
     const id = await session(req);
-    return (await db.select().from(profile).where(eq(profile.userId, id)))[0];
+    const [row]=await db.select({profile,name:user.name}).from(profile).innerJoin(user,eq(user.id,profile.userId)).where(eq(profile.userId,id));return {...row.profile,initial:Array.from(row.name.trim())[0]?.toUpperCase()};
   });
 }
 export function PUT(req: Request) {
