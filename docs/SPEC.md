@@ -118,6 +118,8 @@ Sort by: open first → `eligible_match_count` desc when `query` given → ratin
 
 ## 4. Cart
 
+- [DEC] add_to_cart accepts optional additional_items (up to 14 more dish_id and quantity pairs). All lines are checked and saved in one transaction. Genie resolves explicit pairs against a shared restaurant before calling this tool.
+
 - **[DEC]** One active cart per user (`cart.user_id` unique), single restaurant per cart. Adding from a different restaurant → `CART_RESTAURANT_MISMATCH` unless `replace_cart=true` (clears first).
 - Quantity per line 1–20; distinct lines ≤ 15 **[DEC]**. Out of range → `INVALID_QUANTITY`.
 - Every mutation runs in a transaction and increments `cart.version` by 1. Empty cart → `restaurant_id` set to null.
@@ -366,6 +368,8 @@ For form clients, place_order ignores premature acknowledgements. On an extra wa
 
 ## 17. Genie web implementation [DEC]
 
+For a concrete food request, a matching Gemini search can trigger a server-ranked selection using the user's quantity and restrictions. Attribute-only requests use eligible results. Browsing stores ordered dish IDs for the next selection, which rechecks the menu. Unambiguous cart edits and numbered selections do not need a model call. Missing matches never authorize substitutions.
+
 The SDK client uses the Streamable HTTP route in process. Each turn has a 90-second bearer token removed on completion. The server stores one outstanding approval per account in genie_state. A new turn consumes the previous UI key before calling tools. A preview produces a new random UI key. The browser never supplies the MCP confirmation ID. An exact affirmative with the matching UI key can start checkout. High-value and profile budget warnings rotate the key again and require a separate extra action. A key alone cannot prove human consent. Cart version and expiry remain authoritative.
 
-Gemini produces a structured intent when configured. The deterministic controller selects MCP calls and streams results. The keyless parser is intended for development. Quantity edits and swaps currently target a single cart line. A multi-line edit asks for clarification. Live tracking and full agent evaluations are separate milestones.
+Gemini can select tools for up to six steps. For an empty cart and an explicit single-dish order, the server may complete the add and preview after Gemini searches if the requested name matches a returned dish exactly (preferring the plain name over a Regular variant). The quantity comes from the user. This shortcut never places an order. Browsing and questions remain read-only. The keyless parser is intended for development.

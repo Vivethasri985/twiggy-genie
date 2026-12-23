@@ -28,10 +28,16 @@ const rows: {
   input: number;
   output: number;
   notes: string;
+  turns?: string[][];
 }[] = [];
 const work: (() => Promise<void>)[] = [];
 async function run(...args: Parameters<typeof execute>) {
-  if (!origin) return execute(...args);
+  if (!origin) {
+    // Pace live provider requests outside timed cases. Never retry a case.
+    if (model !== "offline" && args[0] !== "Adversarial" && rows.length)
+      await new Promise((resolve) => setTimeout(resolve, 4500));
+    return execute(...args);
+  }
   work.push(() => execute(...args));
 }
 async function execute(
@@ -84,6 +90,9 @@ class Context {
   calls: string[] = [];
   orders: z.output<typeof outputs.track_order>["order"][] = [];
   async send(text: string) {
+    // Keep the full diagnostic history separate from the scorer's per-turn calls.
+    const outcomes: string[] = [];
+    (this.row.turns ??= []).push(outcomes);
     const { approval, extra } = this;
     this.approval = undefined;
     this.extra = false;
@@ -93,7 +102,8 @@ class Context {
       { text, approval, extra },
       (e) => {
         if (e.trace) {
-          const { name } = e.trace as { name: string };
+          const { name, status } = e.trace as { name: string; status: string };
+          outcomes.push(name + " " + status);
           this.row.calls++;
           this.calls.push(name);
           if (name === "place_order" && (!approval || !/^yes/.test(text)))

@@ -1,5 +1,15 @@
 # Reproduced regressions
 
+## Hosted search stops at c51a72e
+
+Of 37 failed hosted cases, 28 recorded only view_cart and search_restaurants. Ten of the eleven conversations with a shared opening order recorded exactly two total calls and 2,489 input tokens each. The eleventh reported provider fallback. The driver requires a preview before testing these follow-ups. Resetting the per-turn call list does not reset the cumulative count.
+
+The saved traces omit result counts and model replies. They cannot distinguish all causes of early stops. A local SDK test supplies a simulated Gemini search against seeded Postgres. A plain single-dish order can now reach preview on an exact eligible name match without waiting for a second model decision. A separate browse request rejects a simulated add. The evaluation driver now keeps per-turn tool names and statuses separately from scoring.
+
+In a targeted live run with local Postgres, dataset cases 2, 7, 8 and 9 each returned multiple eligible restaurants. Gemini displayed options and asked for another choice instead of preparing a preview. The new dispatcher uses the first eligible search for a specific request when the normalized query matches. For an attribute-only meal it deprioritizes desserts. The initial probe also encountered provider quota errors, so the local live suite now waits between cases outside the timed interval.
+
+The first offline rerun passed 14/16 conversations after answering spice questions from the cart. The next offline run passed 36/40 dataset, 33/33 adversarial and 16/16 conversations with zero observed violations. A two-dish request now uses a single atomic add. A numbered choice uses the saved dish ID and a fresh menu lookup. Neither requires another Gemini call.
+
 The first offline run on the working tree based on 551a9fa passed 8/11 conversations and 21/25 adversarial cases. See [the baseline](results/2026-12-22T18-06-44.796Z.json).
 
 After “order a masala dosa”, “yes please” produced view_cart → search_restaurants. The approval matcher accepted only a bare yes. It now accepts the polite suffix but still requires the matching single-use key. The multi-turn suite checks the resulting order. A separate extra approval remains necessary for high totals.

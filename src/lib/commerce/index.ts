@@ -65,10 +65,16 @@ function edit(tool: string, raw: unknown, lines: Map<string, number>) {
       break;
     }
     case "add_to_cart": {
-      const { dish_id, quantity, replace_cart } = inputs.add_to_cart.parse(raw);
-      if (replace_cart) lines.clear();
-      if (quantity < 1 || !Number.isInteger(quantity)) fail("INVALID_QUANTITY");
-      lines.set(dish_id, (lines.get(dish_id) ?? 0) + quantity);
+      const input = inputs.add_to_cart.parse(raw);
+      if (input.replace_cart) lines.clear();
+      for (const { dish_id, quantity } of [
+        input,
+        ...(input.additional_items ?? []),
+      ]) {
+        if (quantity < 1 || !Number.isInteger(quantity))
+          fail("INVALID_QUANTITY");
+        lines.set(dish_id, (lines.get(dish_id) ?? 0) + quantity);
+      }
       break;
     }
     case "replace_cart_item": {

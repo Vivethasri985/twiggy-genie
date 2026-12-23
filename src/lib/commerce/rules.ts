@@ -141,6 +141,15 @@ export const inputs = {
     dish_id: id,
     quantity: quantity.default(1),
     replace_cart: z.boolean().optional(),
+    additional_items: z
+      .array(
+        z.strictObject({
+          dish_id: id,
+          quantity: z.int().min(1).max(20),
+        }),
+      )
+      .max(14)
+      .optional(),
   }),
   update_cart_item: z.strictObject({ ...extra, dish_id: id, quantity }),
   remove_from_cart: z.strictObject({ dish_id: id }),

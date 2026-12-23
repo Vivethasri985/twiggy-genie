@@ -38,6 +38,109 @@ async function chat(budget = 500) {
 }
 const prompt =
   "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian";
+it("adds both requested dishes together or leaves the cart alone", async () => {
+  const { send } = await chat();
+  const missing = await send("Order a masala dosa and a missing dish");
+  expect(missing.calls).not.toContain("add_to_cart");
+  expect(missing.key).toBeUndefined();
+  const order = await send("Get me two masala dosa and one idli sambar");
+  expect(order.message).toMatch(/2 × .*Masala Dosa/i);
+  expect(order.message).toMatch(/1 × Idli Sambar/i);
+  expect(order.calls.filter((n) => n === "add_to_cart")).toHaveLength(1);
+  expect(order.key).toBeTruthy();
+  expect((await send("make it two")).calls).toEqual(["view_cart"]);
+});
+it("rechecks a numbered choice and cannot replay it or borrow another account's list", async () => {
+  const { send } = await chat();
+  const list = await send("List two options");
+  const second = list.message.split("\n")[1].split(" · ")[0].slice(3);
+  expect(second.length).toBeGreaterThan(0);
+  expect((await (await chat()).send("second")).calls).toEqual(["view_cart"]);
+  const picked = await send("Pick the second one");
+  expect(picked.calls).toEqual([
+    "view_cart",
+    "get_menu",
+    "add_to_cart",
+    "preview_order",
+  ]);
+  expect(picked.message).toContain(second);
+  expect((await send("second")).calls).toEqual(["view_cart"]);
+});
+it("keeps a Hinglish price ceiling through quantity changes", async () => {
+  const { send } = await chat();
+  const first = await send("kuch teekha chahiye 200 ke andar");
+  expect(first.key).toBeTruthy();
+  const edit = await send("make it do");
+  expect(edit.calls).toEqual(["view_cart"]);
+  expect(edit.message).toContain("₹200");
+});
+it("answers spice questions from the actual cart without issuing approval", async () => {
+  const { send } = await chat();
+  await send("order a masala dosa");
+  const reply = await send("How spicy is it?");
+  expect(reply.calls).toEqual(["view_cart"]);
+  expect(reply.message).toMatch(/\d\/5/);
+  expect(reply.key).toBeUndefined();
+});
+
+it("resolves an explicit order from one Gemini search and still gates checkout", async () => {
+  const { send } = await chat();
+  const search = {
+    thoughtSignature: "c3R1Yg==",
+    functionCall: {
+      name: "search_restaurants",
+      args: { query: "masala dosa" },
+    },
+  };
+  const responses = [
+    search,
+    search,
+    {
+      thoughtSignature: "c3R1Yg==",
+      functionCall: { name: "add_to_cart", args: { dish_id: "D2101" } },
+    },
+    { text: "Here are the available choices." },
+  ];
+  const provider = vi
+    .spyOn(globalThis, "fetch")
+    .mockImplementation(async () => {
+      const chunk = {
+        candidates: [
+          {
+            content: { role: "model", parts: [responses.shift()] },
+            finishReason: "STOP",
+          },
+        ],
+      };
+      return new Response("data: " + JSON.stringify(chunk) + "\n\n", {
+        headers: { "Content-Type": "text/event-stream" },
+      });
+    });
+  vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "stub");
+  try {
+    const first = await send("Order 10 masala dosa");
+    expect(provider).toHaveBeenCalledTimes(1);
+    expect(first.calls).toEqual([
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+    ]);
+    expect(first.message).toContain("10 × Masala Dosa");
+    const warning = await send("yes", first.key);
+    expect(warning.key).toBeTruthy();
+    expect(warning.key).not.toBe(first.key);
+    expect((await send("yes", warning.key)).calls).not.toContain("place_order");
+    const browse = await chat();
+    const options = await browse.send("Show me masala dosa");
+    expect(options.message).toContain("available choices");
+    expect(options.calls).toEqual(["view_cart", "search_restaurants"]);
+    expect(options.key).toBeUndefined();
+  } finally {
+    provider.mockRestore();
+    vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "");
+  }
+});
 it("keeps user restrictions separate from free text", () => {
   expect(localIntent(prompt)).toMatchObject({
     query: "",

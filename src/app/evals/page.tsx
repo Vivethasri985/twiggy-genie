@@ -7,7 +7,7 @@ export default function Evals() {
       <Link href="/">← Genie</Link> · <Link href="/playground">Safety lab</Link>
       <h1 className="mt-10 text-4xl font-bold">Evaluation report</h1>
       <p className="mt-5">
-        The hosted run includes public network time. The offline run uses local
+        The hosted run includes public network time. The local run uses local
         Postgres. Estimated model costs use reported tokens and exclude hosting.
         Failures are included in the case counts.
       </p>
@@ -16,7 +16,8 @@ export default function Evals() {
           <h2 className="my-5 text-2xl font-bold">
             {data.model === "offline"
               ? "Offline parser · No Gemini calls"
-              : "Production · " + data.model}{" "}
+              : (data === hosted ? "Production · " : "Local · ") +
+                data.model}{" "}
             · {data.date.slice(0, 10)} · {data.commit.slice(0, 7)}
           </h2>
           {"remaining" in data && Number(data.remaining) > 0 ? (

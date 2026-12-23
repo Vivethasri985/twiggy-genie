@@ -6,8 +6,8 @@ flowchart LR
   Web -->|session + SSE| Tracking
   Web -->|same-origin POST| REST
   Desktop[External MCP client] -->|bearer| MCP
-  Genie -->|text + cart labels| Gemini
-  Gemini -->|one typed tool choice| Genie
+  Genie -->|request, history, limits and cart summary| Gemini
+  Gemini -->|bounded tool loop| Genie
   Genie -->|SDK + per-turn token| MCP
   MCP --> Commerce
   REST --> Commerce
@@ -21,6 +21,8 @@ flowchart LR
 The browser streams chat events from /api/genie. Better Auth identifies the user. Genie reads their current cart through the SDK. Gemini selects a search, browse, edit or clarification tool. A server dispatcher validates arguments, combines restrictions and executes MCP calls. The local parser supports basic requests without a provider. Neither the model nor untrusted menu descriptions can approve checkout. The server handles explicit cancellation, tracking and the last eligible single-item reorder. A reorder uses the current catalogue and requires another preview.
 
 The local SDK transport invokes the same /mcp handler as remote clients. Per-turn credentials expire and are removed on close. External clients use revocable bearer tokens stored as hashes. The eval endpoint creates fresh isolated accounts. Disable EVAL_TOKEN_ENABLED outside judging.
+
+For an unambiguous food request, the dispatcher can select a matching dish from the first Gemini search and issue a preview without a second model call. Browsing is read-only. Numbered lists keep their dish and restaurant IDs in account state until the next turn. The dispatcher rechecks a selection against the menu and current limits. A simple two-dish order searches each name, finds a shared restaurant, and sends both lines to add_to_cart in one transaction. If either line fails validation, neither is saved.
 
 ## Checkout
 

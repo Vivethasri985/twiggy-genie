@@ -37,6 +37,27 @@ afterAll(async () => {
 });
 const blocked = (p: Promise<unknown>, code: string) =>
   expect(p).rejects.toMatchObject({ code });
+it("validates every batch line before saving or invalidating a preview", async () => {
+  const { add, call, preview, place } = await fresh();
+  await add();
+  const original = await preview();
+  for (const [dish_id, code] of [
+    ["D0002", "DIET_CONFLICT"],
+    ["D2101", "CART_RESTAURANT_MISMATCH"],
+    ["D9999", "NOT_FOUND"],
+  ]) {
+    await blocked(
+      call("add_to_cart", {
+        dish_id: "D0008",
+        additional_items: [{ dish_id, quantity: 1 }],
+      }),
+      code,
+    );
+  }
+  expect(await place(original.confirmation_id)).toMatchObject({
+    order: { total: 343 },
+  });
+});
 it.each([
   ["Bengaluru", "veg", [], "D0002", "DIET_CONFLICT"],
   ["Bengaluru", "veg", [], "D0752", "DIET_CONFLICT"],

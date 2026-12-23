@@ -74,14 +74,21 @@ export async function agent(
   const searches = new Set<string>();
   let unavailable = false;
   let failure = "provider";
+  let selected: Dish | undefined;
 
   const readOnly =
-    /^(?:is |are |what |how |show |list |can you show |which |do you |tell me )/i.test(
+    /^(?:is |are |what |how |can you show |which |do you |tell me |(?:please )?(?:show|list|browse|find|compare) |(?:more|other) options\b|change restaurant\b)|\?|\b(?:options|suggestions|do not add|don't add)\b/i.test(
       text,
     );
+  const single =
+    !cart.items.length &&
+    !multi &&
+    !readOnly &&
+    local.action === "find" &&
+    !/\b(?:not|or|instead|except|skip|don't|cancel|remove|from)\b/i.test(text);
   function serial<T>(fn: () => Promise<T>) {
     const task = queue.then(async () => {
-      if (++count > 14 || preview) return { error: "Stop here." };
+      if (++count > 14 || preview || selected) return { error: "Stop here." };
       try {
         return await fn();
       } catch (err) {
@@ -148,6 +155,7 @@ export async function agent(
     return summary(cart);
   }
   async function review() {
+    if (readOnly) return { error: "Read-only question" };
     const p = await call("preview_order", {
       ...extra,
       max_total: limits.budget ?? undefined,
@@ -161,7 +169,7 @@ export async function agent(
   const tools = {
     search_restaurants: tool({
       description:
-        "Search by dish or cuisine. Empty query for attributes only.",
+        "Search by dish or cuisine. Empty query for attributes only. Omit unspecified filters. For orders choose the top eligible match and call add_to_cart, even if several options match. Never add for browsing.",
       inputSchema: z.object({
         query: z.string(),
         min_spice: spice.optional(),
@@ -197,6 +205,39 @@ export async function agent(
             },
           );
           unavailable = !results.length;
+          if (
+            single &&
+            !changed &&
+            searches.size === 1 &&
+            query === local.query
+          ) {
+            // A restaurant name alone cannot establish a dish match.
+            const ranked = [...results];
+            if (!query && /\b(?:breakfast|lunch|dinner|meal)\b/i.test(text)) {
+              const score = (cuisine: string) =>
+                cuisine === "Desserts"
+                  ? -1
+                  : cuisine === "Healthy" && /\blight\b/i.test(text)
+                    ? 1
+                    : 0;
+              ranked.sort((a, b) => score(b.cuisine) - score(a.cuisine));
+            }
+            const dishes = ranked.flatMap((r) =>
+              r.matching_dishes.filter(
+                (d) =>
+                  !query ||
+                  d.name.toLowerCase().includes(query) ||
+                  r.cuisine.toLowerCase().includes(query),
+              ),
+            );
+            selected =
+              dishes.find((d) => d.name.toLowerCase() === query) ??
+              dishes.find(
+                (d) => d.name.toLowerCase() === query + " (regular)",
+              ) ??
+              dishes[0];
+            unavailable = !selected;
+          }
           return {
             applied_constraints,
             results: results.map((r) => ({
@@ -220,7 +261,7 @@ export async function agent(
         serial(async () => summary((await call("view_cart")).cart)),
     }),
     add_to_cart: tool({
-      inputSchema: z.object({ dish_id: dishId, quantity: portions }),
+      inputSchema: z.object({ dish_id: dishId, quantity: portions.default(1) }),
       execute: (v) => serial(() => edit("add_to_cart", v.dish_id, v.quantity)),
     }),
     update_cart_item: tool({
@@ -266,18 +307,24 @@ export async function agent(
   };
   let message = "",
     failed = false;
+  const model = process.env.GENIE_MODEL || "gemini-3.1-flash-lite";
   const result = streamText({
-    model: google(process.env.GENIE_MODEL || "gemini-3.1-flash-lite"),
+    model: google(model),
+    providerOptions:
+      model === "gemini-3.1-flash-lite"
+        ? { google: { thinkingConfig: { thinkingLevel: "minimal" } } }
+        : undefined,
     tools,
     system,
     stopWhen: [
       stepCountIs(6),
       () =>
         !!preview ||
+        !!selected ||
         (changed && !multi) ||
         (unavailable && !multi && !changed && !readOnly),
     ],
-    maxRetries: 0,
+    maxRetries: 1,
     abortSignal: AbortSignal.timeout(43000),
     maxOutputTokens: 1200,
     messages: [
@@ -308,9 +355,15 @@ export async function agent(
   for await (const part of result.fullStream) {
     if (part.type === "start-step") message = "";
     if (part.type === "text-delta") message += part.text;
+    if (part.type === "abort") failure = "timeout";
     if (part.type === "error" || part.type === "abort") failed = true;
   }
   await queue;
+  if (!failed && selected && !changed && !preview) {
+    const result = await edit("add_to_cart", selected.id, local.quantity ?? 1);
+    if ("error" in result)
+      message = "That exceeds your limits. Try another dish?";
+  }
   if (failed) emit({ fallback: failure });
   if (changed && !preview && cart.items.length && !failed) await review();
   if (unavailable && !changed && !failed && !message.trim())

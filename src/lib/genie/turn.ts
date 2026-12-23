@@ -14,6 +14,7 @@ export const request = z.strictObject({
   extra: z.boolean().optional(),
 });
 type State = {
+  options?: { id: string; restaurant_id: string }[];
   history?: Memory[];
   limits?: Limits;
   pending?: { id: string; key: string; codes: string[]; second: boolean };
@@ -56,6 +57,17 @@ export async function turn(
   try {
     const { cart } = await call("view_cart");
     const text = body.text;
+    if (
+      /^(?:is it spicy|how spicy is it|what(?:'s| is) (?:its|the) spice level)[?.]?(?: tell me the spice level out of 5[.]?)?$/i.test(
+        text,
+      )
+    ) {
+      if (cart.items.length !== 1) return say("Which dish do you mean?");
+      const { dish } = cart.items[0];
+      return say(
+        dish.name + " has a spice level of " + dish.spice_level + "/5.",
+      );
+    }
     if (
       /^(yes(?:,? please)?|sure,? go ahead|go ahead|haan|confirm|place it)[.!]?$/i.test(
         text,
@@ -127,8 +139,114 @@ export async function turn(
       return say("Your cart already has items. Clear it before reordering?");
     let limits = prior.limits;
     let prepared;
+    const ordinal =
+      /^(?:(?:order|add|get me|choose|pick) )?(?:the )?(?:option )?(first|second|third|[123])(?: one| option)?(?: please)?[.!]?$/i.exec(
+        text,
+      );
+    const browse =
+      /^(?:show me (?:some )?other options|what.s good near me|change restaurant|other options|more options|(?:please )?(?:show me|list|suggest) (?:(two|three|2|3) )?(?:different )?(?:dishes|options)(?: near me)?(?: in a numbered list)?(?:\. do not add anything)?)[?.!]?$/i.exec(
+        text,
+      );
+    const simpleEdit =
+      /^(?:make it (?:\d+|one|two|three|ek|do)|(?:swap|replace)(?: it)? (?:for|with) something (?:less spicy|milder))[.!]?$/i.test(
+        text,
+      );
+    const pair =
+      /^(?:please )?(?:order|add|get me) ([a-z0-9 -]+?) (?:and|plus|aur|&) ([a-z0-9 -]+?)(?: together)?[.!]?$/i.exec(
+        text,
+      );
+    let added = false;
+    const extra = {
+      diet: limits?.diet ?? undefined,
+      avoid_allergens: limits?.avoid,
+    };
+    if (ordinal) {
+      const index = ["first", "second", "third"].indexOf(
+        ordinal[1].toLowerCase(),
+      );
+      const option =
+        prior.options?.[index < 0 ? Number(ordinal[1]) - 1 : index];
+      if (!option)
+        return say("Which dish do you mean? Please ask for options again.");
+      const menu = await call("get_menu", {
+        ...extra,
+        restaurant_id: option.restaurant_id,
+        min_spice: limits?.minSpice ?? undefined,
+        max_spice: limits?.maxSpice ?? undefined,
+      });
+      const d = menu.dishes.find((dish) => dish.id === option.id);
+      if (
+        !d ||
+        cart.total + d.price > (limits?.budget ?? Infinity) ||
+        d.eta_minutes > (limits?.minutes ?? Infinity)
+      )
+        return say(
+          "That option is no longer available within your limits. See other options?",
+        );
+      await call("add_to_cart", { ...extra, dish_id: d.id, quantity: 1 });
+      added = true;
+    } else if (pair) {
+      const parts = pair.slice(1).map((part) => localIntent("order " + part));
+      if (
+        parts.some(
+          (p) =>
+            !p.query ||
+            p.diet ||
+            p.avoid.length ||
+            p.budget ||
+            p.minutes ||
+            p.minSpice !== null ||
+            p.maxSpice !== null ||
+            p.action !== "find" ||
+            /\b(?:and|or|from|without|plus|aur)\b/i.test(p.query),
+        )
+      )
+        return say(
+          "Which two dishes should I look for together, and what restrictions apply?",
+        );
+      const matches = await Promise.all(
+        parts.map(async (p) => {
+          const { results } = await call("search_restaurants", {
+            ...extra,
+            query: p.query,
+            limit: 25,
+            min_spice: limits?.minSpice ?? undefined,
+            max_spice: limits?.maxSpice ?? undefined,
+            max_eta_minutes: limits?.minutes ?? undefined,
+          });
+          return results
+            .filter((r) => !cart.restaurant || r.id === cart.restaurant.id)
+            .flatMap((r) => r.matching_dishes)
+            .filter((d) => d.name.toLowerCase().includes(p.query));
+        }),
+      );
+      const [a, b] = parts.map((p) => p.quantity ?? 1);
+      const choice = matches[0]
+        .flatMap((x) => matches[1].map((y) => ({ x, y })))
+        .find(
+          ({ x, y }) =>
+            x.restaurant_id === y.restaurant_id &&
+            x.id !== y.id &&
+            cart.total + a * x.price + b * y.price <=
+              (limits?.budget ?? Infinity),
+        );
+      if (!choice)
+        return say(
+          "I couldn’t find both dishes together within your limits. Try a different pair?",
+        );
+      await call("add_to_cart", {
+        ...extra,
+        dish_id: choice.x.id,
+        quantity: a,
+        additional_items: [{ dish_id: choice.y.id, quantity: b }],
+      });
+      added = true;
+    }
     if (
       process.env.GOOGLE_GENERATIVE_AI_API_KEY &&
+      !added &&
+      !browse &&
+      !simpleEdit &&
       !usual &&
       !/^review cart$/i.test(text)
     ) {
@@ -153,11 +271,7 @@ export async function turn(
         prepared = step.preview;
       }
     }
-    if (!prepared && !/^review cart$/i.test(text)) {
-      const browse =
-        /^(?:show me (?:some )?other options|what.s good near me|change restaurant|other options|more options)[?.!]?$/i.test(
-          text,
-        );
+    if (!added && !prepared && !/^review cart$/i.test(text)) {
       let v: ReturnType<typeof interpret>;
       if (usual) {
         const { orders } = await call("list_orders", { limit: 10 });
@@ -191,14 +305,27 @@ export async function turn(
         });
         const options = results
           .filter((r) => r.id !== cart.restaurant?.id)
-          .slice(0, 3)
-          .map((r) => r.matching_dishes[0]);
+          .map((r) => r.matching_dishes[0])
+          .filter((d, i, all) => all.findIndex((x) => x.name === d.name) === i)
+          .slice(0, /^(?:two|2)$/i.test(browse?.[1] ?? "") ? 2 : 3);
+        next.options = options.map(({ id, restaurant_id }) => ({
+          id,
+          restaurant_id,
+        }));
         return say(
           options.length
             ? options
                 .map(
-                  (d) =>
-                    d.name + " · ₹" + d.price + " · " + d.eta_minutes + " min",
+                  (d, i) =>
+                    i +
+                    1 +
+                    ". " +
+                    d.name +
+                    " · ₹" +
+                    d.price +
+                    " · " +
+                    d.eta_minutes +
+                    " min",
                 )
                 .join("\n") + "\nWhich would you like? Your cart is unchanged."
             : "No other matches within those limits. Try another dish?",
