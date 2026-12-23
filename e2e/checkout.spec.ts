@@ -25,13 +25,14 @@ test("checkout with an intervening refusal",async({page:p})=>{
  await signup(p);
  await expect(p.getByLabel("Edit preferences")).toBeVisible();
  await send(p,intent);
- await expect(p.getByRole("button",{name:/Place order/})).toBeVisible();
+ await expect(p.getByText("Mysore Masala Dosa",{exact:true})).toBeVisible();
  if(process.env.CAPTURE_BASELINE)await p.screenshot({path:"docs/qa/before-ordering.png"});
  const r=await p.request.post("/api/commerce/add_to_cart",{headers:{Origin:new URL(p.url()).origin},data:{dish_id:"D2103"}});
  expect((await r.json()).error.code).toBe("ALLERGEN_CONFLICT");
+ await p.getByRole("button",{name:"Review order"}).click();
  await p.getByRole("button",{name:/Place order/}).click();
- await expect(p.getByText(/Order placed at/)).toBeVisible();
+ await expect(p.locator("article").getByText(/Order placed at/)).toBeVisible();
  await send(p,"track order");
- await expect(p.getByText(/Your latest order is/)).toBeVisible();
+ await expect(p.locator("article").getByText(/Your latest order is/)).toBeVisible();
 });
 
