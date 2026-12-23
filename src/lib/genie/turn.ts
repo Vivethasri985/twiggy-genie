@@ -1,3 +1,4 @@
+import { present, restrictions } from "./events";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { eq, and } from "drizzle-orm";
@@ -11,6 +12,11 @@ const { genieState: table } = schema;
 export const request = z.strictObject({
   text: z.string().trim().min(1).max(500),
   approval: z.string().optional(),
+  clear: z
+    .array(z.enum(["budget", "minutes", "spice"]))
+    .min(1)
+    .max(3)
+    .optional(),
   extra: z.boolean().optional(),
 });
 type State = {
@@ -36,6 +42,12 @@ export async function turn(
       .where(eq(table.userId, userId))
       .for("update");
     const state = row.state as State;
+    if (state.limits)
+      for (const key of body.clear ?? []) {
+        if (key === "spice")
+          state.limits.minSpice = state.limits.maxSpice = null;
+        else state.limits[key] = null;
+      }
     // Consume the UI approval key before any remote operation.
     await tx
       .update(table)
@@ -47,7 +59,22 @@ export async function turn(
     return state;
   });
   const next: State = { limits: prior.limits };
-  const { call, close } = await connect(userId, emit);
+  const [profile] = await db
+    .select({ diet: schema.profile.diet, allergens: schema.profile.allergens })
+    .from(schema.profile)
+    .where(eq(schema.profile.userId, userId));
+  const client = await connect(userId, emit);
+  const { call, close, seen } = client;
+  const current = () => restrictions(next.limits, profile);
+  const showOptions = () => {
+    const items = (next.options ?? []).flatMap((o) => {
+      const hit = seen.get(o.id);
+      return hit && !hit.dish.blocked_reason
+        ? [present(hit.dish, hit.restaurant, current())]
+        : [];
+    });
+    if (items.length) emit({ dishes: { role: "options", items } });
+  };
   let reply = "";
   const say = (text: string) => {
     reply += text;
@@ -56,7 +83,29 @@ export async function turn(
   const history = prior.history ?? [];
   try {
     const { cart } = await call("view_cart");
+    if (body.clear)
+      return say("Updated your chat limits. Profile preferences still apply.");
     const text = body.text;
+    const addition = /^add (?:a |an )?([a-z ]+?) (?:too|as well)[.!]?$/i.exec(
+      text,
+    );
+    if (addition && cart.restaurant) {
+      const l = current();
+      const args = { diet: l.diet ?? undefined, avoid_allergens: l.avoid };
+      const menu = await call("get_menu", {
+        ...args,
+        restaurant_id: cart.restaurant.id,
+        include_ineligible: true,
+      });
+      const item = menu.dishes.find(
+        (d) => d.name.toLowerCase() === addition[1].toLowerCase(),
+      );
+      if (item?.blocked_reason) {
+        // Only an explicit request for a named dish. Commerce rechecks the same restrictions.
+        await call("add_to_cart", { ...args, dish_id: item.id, quantity: 1 });
+        return say("Please review your tray.");
+      }
+    }
     if (
       /^(?:is it spicy|how spicy is it|what(?:'s| is) (?:its|the) spice level)[?.]?(?: tell me the spice level out of 5[.]?)?$/i.test(
         text,
@@ -140,7 +189,7 @@ export async function turn(
     let limits = prior.limits;
     let prepared;
     const ordinal =
-      /^(?:(?:order|add|get me|choose|pick) )?(?:the )?(?:option )?(first|second|third|[123])(?: one| option)?(?: please)?[.!]?$/i.exec(
+      /^(?:(?:order|add|get me|choose|pick) )?(?:the )?(?:option )?(first|second|third|fourth|fifth|[12345])(?: one| option)?(?: please)?[.!]?$/i.exec(
         text,
       );
     const browse =
@@ -161,7 +210,7 @@ export async function turn(
       avoid_allergens: limits?.avoid,
     };
     if (ordinal) {
-      const index = ["first", "second", "third"].indexOf(
+      const index = ["first", "second", "third", "fourth", "fifth"].indexOf(
         ordinal[1].toLowerCase(),
       );
       const option =
@@ -262,6 +311,33 @@ export async function turn(
         say("Gemini unavailable. Using basic search.\n");
       } else {
         next.limits = limits = step.limits;
+        if (!step.preview && !step.failed) {
+          const numbered = step.message
+            .split("\n")
+            .filter((line) => /^\s*\d+[.)]/.test(line));
+          const options = numbered.flatMap((line) => {
+            const hit = [...seen.values()]
+              .filter(
+                (x) => !x.dish.blocked_reason && line.includes(x.dish.name),
+              )
+              .sort((a, b) => b.dish.name.length - a.dish.name.length);
+            const match =
+              hit.find((x) => line.includes(x.restaurant.name)) ??
+              (hit.length === 1 ? hit[0] : undefined);
+            return match ? [match.dish] : [];
+          });
+          if (
+            options.length >= 2 &&
+            options.length === numbered.length &&
+            options.length <= 5
+          ) {
+            next.options = options.map(({ id, restaurant_id }) => ({
+              id,
+              restaurant_id,
+            }));
+            showOptions();
+          }
+        }
         if (!step.preview)
           return say(
             step.failed
@@ -312,6 +388,7 @@ export async function turn(
           id,
           restaurant_id,
         }));
+        showOptions();
         return say(
           options.length
             ? options
@@ -490,7 +567,30 @@ export async function turn(
       codes: preview.required_confirmations,
       second: false,
     };
-    emit({ approval: next.pending.key, address: preview.delivery_address });
+    const picks = preview.items.filter(
+      (i) => !cart.items.some((c) => c.dish.id === i.dish.id),
+    );
+    if (picks.length === 1) {
+      const line = picks[0],
+        hit = seen.get(line.dish.id);
+      if (hit) {
+        emit({
+          dishes: {
+            role: "pick",
+            items: [
+              present(hit.dish, hit.restaurant, current(), line.quantity),
+            ],
+            matches: client.matches,
+          },
+        });
+        if (client.matches === 1) say("One dish fits. ");
+      }
+    }
+    emit({
+      approval: next.pending.key,
+      address: preview.delivery_address,
+      expiresAt: preview.expires_at,
+    });
     say(
       preview.items.map((i) => i.quantity + " × " + i.dish.name).join(", ") +
         " from " +
@@ -522,6 +622,7 @@ export async function turn(
       { user: body.text, reply: reply.split(" min to ")[0].slice(0, 1200) },
     ].slice(-10);
     await close();
+    emit({ limits: current() });
     await db
       .update(table)
       .set({ state: next })
