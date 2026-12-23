@@ -16,10 +16,11 @@ type SpeechWindow = Window & {
   webkitSpeechRecognition?: new () => Recognition;
 };
 export function Dictate({
-  onDraft,onListening,
+  onDraft,
+  onListening,
   disabled,
 }: {
-  onListening?:(active:boolean)=>void;
+  onListening?: (active: boolean) => void;
   onDraft: (value: string) => void;
   disabled: boolean;
 }) {
@@ -31,7 +32,9 @@ export function Dictate({
     },
     [],
   );
-  useEffect(()=>{onListening?.(status==="Listening…")},[status,onListening]);
+  useEffect(() => {
+    onListening?.(status === "Listening…");
+  }, [status, onListening]);
   function listen() {
     if (active.current) {
       active.current.abort();

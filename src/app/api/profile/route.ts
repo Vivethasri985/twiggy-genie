@@ -7,7 +7,15 @@ import { save } from "@/lib/commerce";
 export function GET(req: Request) {
   return respond(async () => {
     const id = await session(req);
-    const [row]=await db.select({profile,name:user.name}).from(profile).innerJoin(user,eq(user.id,profile.userId)).where(eq(profile.userId,id));return {...row.profile,initial:Array.from(row.name.trim())[0]?.toUpperCase()};
+    const [row] = await db
+      .select({ profile, name: user.name })
+      .from(profile)
+      .innerJoin(user, eq(user.id, profile.userId))
+      .where(eq(profile.userId, id));
+    return {
+      ...row.profile,
+      initial: Array.from(row.name.trim())[0]?.toUpperCase(),
+    };
   });
 }
 export function PUT(req: Request) {

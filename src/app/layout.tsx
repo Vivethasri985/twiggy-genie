@@ -8,7 +8,6 @@ import "@fontsource/ibm-plex-mono/latin-600.css";
 import "./tokens.css";
 import "./globals.css";
 
-
 export const metadata: Metadata = {
   title: "Twiggy Genie",
   description: "Order food from any AI assistant over MCP",
@@ -16,10 +15,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className="h-full antialiased"
-    >
+    <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

@@ -18,7 +18,8 @@ const action =
 export default function Account() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [tokens, setTokens] = useState<Token[]>([]);
-  const [tokensOpen,showTokens]=useState(false);const [signup, setSignup] = useState(false);
+  const [tokensOpen, showTokens] = useState(false);
+  const [signup, setSignup] = useState(false);
   const [secret, setSecret] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(true);
@@ -86,8 +87,26 @@ export default function Account() {
               : "Welcome back"}
         </h1>
         {message && <p role="status">{message}</p>}
-        {profile&&<div className="row"><button className={"pill "+(!tokensOpen?"dark":"")} aria-pressed={!tokensOpen} onClick={()=>showTokens(false)}>Preferences</button><button className={"pill "+(tokensOpen?"dark":"")} aria-pressed={tokensOpen} onClick={()=>showTokens(true)}>MCP tokens</button></div>}
-<form hidden={!!profile&&tokensOpen}
+        {profile && (
+          <div className="row">
+            <button
+              className={"pill " + (!tokensOpen ? "dark" : "")}
+              aria-pressed={!tokensOpen}
+              onClick={() => showTokens(false)}
+            >
+              Preferences
+            </button>
+            <button
+              className={"pill " + (tokensOpen ? "dark" : "")}
+              aria-pressed={tokensOpen}
+              onClick={() => showTokens(true)}
+            >
+              MCP tokens
+            </button>
+          </div>
+        )}
+        <form
+          hidden={!!profile && tokensOpen}
           key={profile ? "account" : String(signup)}
           className="space-y-4 rounded-3xl bg-white p-6 shadow-sm"
           onSubmit={(e) => {
@@ -219,34 +238,36 @@ export default function Account() {
           </button>
         </form>
         {profile ? (
-          <section className="space-y-4"><div hidden={!tokensOpen} className="space-y-4">
-            <h2 className="text-xl font-semibold">MCP access tokens</h2>
+          <section className="space-y-4">
+            <div hidden={!tokensOpen} className="space-y-4">
+              <h2 className="text-xl font-semibold">MCP access tokens</h2>
+              <button
+                className={action}
+                disabled={busy}
+                onClick={() => submit("tokens", {})}
+              >
+                Create token
+              </button>
+              {secret && (
+                <p className="break-all bg-amber-100 p-4">
+                  Copy now. This token is shown once. <code>{secret}</code>
+                </p>
+              )}
+              {tokens.map((t) => (
+                <div key={t.id} className="flex justify-between">
+                  <span>
+                    {new Date(t.created).toLocaleString()} · {t.id.slice(-6)}
+                  </span>
+                  <button
+                    disabled={busy}
+                    onClick={() => submit("tokens", { id: t.id }, "DELETE")}
+                  >
+                    Revoke
+                  </button>
+                </div>
+              ))}
+            </div>
             <button
-              className={action}
-              disabled={busy}
-              onClick={() => submit("tokens", {})}
-            >
-              Create token
-            </button>
-            {secret && (
-              <p className="break-all bg-amber-100 p-4">
-                Copy now. This token is shown once. <code>{secret}</code>
-              </p>
-            )}
-            {tokens.map((t) => (
-              <div key={t.id} className="flex justify-between">
-                <span>
-                  {new Date(t.created).toLocaleString()} · {t.id.slice(-6)}
-                </span>
-                <button
-                  disabled={busy}
-                  onClick={() => submit("tokens", { id: t.id }, "DELETE")}
-                >
-                  Revoke
-                </button>
-              </div>
-            ))}
-            </div><button
               className="underline"
               disabled={busy}
               onClick={() => submit("auth/sign-out", {})}

@@ -1,4 +1,4 @@
-import {tracking} from "@/lib/genie/events";
+import { tracking } from "@/lib/genie/events";
 import { session, rate } from "@/lib/access";
 import { commerce } from "@/lib/commerce";
 import { setTimeout as pause } from "node:timers/promises";
@@ -24,7 +24,11 @@ export async function GET(req: Request) {
             const { status } = data.order;
             controller.enqueue(
               encoder.encode(
-                "data: " + JSON.stringify(tracking.parse(JSON.parse(JSON.stringify(data.order)))) + "\n\n",
+                "data: " +
+                  JSON.stringify(
+                    tracking.parse(JSON.parse(JSON.stringify(data.order))),
+                  ) +
+                  "\n\n",
               ),
             );
             if (["DELIVERED", "CANCELLED"].includes(status)) break;
