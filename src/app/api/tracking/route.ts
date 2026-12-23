@@ -24,7 +24,7 @@ export async function GET(req: Request) {
             const { status } = data.order;
             controller.enqueue(
               encoder.encode(
-                "data: " + JSON.stringify(tracking.parse(data.order)) + "\n\n",
+                "data: " + JSON.stringify(tracking.parse(JSON.parse(JSON.stringify(data.order)))) + "\n\n",
               ),
             );
             if (["DELIVERED", "CANCELLED"].includes(status)) break;

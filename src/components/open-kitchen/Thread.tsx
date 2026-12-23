@@ -1,3 +1,4 @@
+import {useTracking,OrderTimeline} from "./OrderTimeline";
 import {mood} from "@/lib/ui/mood";
 import {SafetyIntervention} from "./SafetyIntervention";
 import {memo} from "react";
@@ -17,4 +18,4 @@ const blocks=m.steps.filter(t=>"outcome"in t&&t.outcome==="blocked");return <art
 {active&&pick&&<div className="actions row">{(!limits?.budget||2*pick.price<=limits.budget)&&<button onClick={()=>send("Make it two")}>Make it two</button>}{pick.spice_level>=2&&<button onClick={()=>send("Swap for something less spicy")}>Something milder</button>}{limits?.minutes&&<button onClick={()=>send("Allow "+(limits.minutes!+15)+" min for more options")}>Allow {limits.minutes+15} min for more options</button>}<button onClick={()=>send("Show me other options")}>Show alternatives</button></div>}
 {m.reply&&<ReadReply text={m.reply}/>}
 </div></div></article>});
-export function Thread({k}:{k:Kitchen}){return <><div role="status" className="sr-only">{k.busy?"Working…":k.messages.at(-1)?.reply}</div>{k.messages.map((m,i)=><Turn pose={mood({busy:i===k.messages.length-1&&k.busy,listening:i===k.messages.length-1&&k.listening,tickets:m.steps,live:false,success:false})} quantity={k.cart?.item_count??0} key={i} m={m} first={!i} active={!k.busy&&i===k.messages.length-1} limits={k.limits} send={k.send}/>)}</>}
+export function Thread({k}:{k:Kitchen}){const tracker=useTracking(k.messages.findLast(m=>m.order)?.order);return <><div role="status" className="sr-only">{k.busy?"Working…":k.messages.at(-1)?.reply}</div>{k.messages.map((m,i)=><Turn pose={mood({busy:i===k.messages.length-1&&k.busy,listening:i===k.messages.length-1&&k.listening,tickets:m.steps,live:tracker.state==="Live"&&i===k.messages.length-1,success:tracker.success&&i===k.messages.length-1})} quantity={k.cart?.item_count??0} key={i} m={m} first={!i} active={!k.busy&&i===k.messages.length-1} limits={k.limits} send={k.send}/>) }<OrderTimeline tracker={tracker} send={k.send}/></>}
