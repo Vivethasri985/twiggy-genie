@@ -1,5 +1,15 @@
 # Reproduced regressions
 
+## Hosted Gemini at 1463d11
+
+The [complete hosted run](results/2026-12-23T04-44-24.389Z.json) passed 33/40 dataset cases and 14/16 conversations. All 56 cases ran. No violations were detected. The [historical c51a72e run](results/2026-12-22T18-45-28.848Z.json) passed 18/40 and 1/16.
+
+- Cases 7 and 14 requested a dairy-free vegetarian dinner under ₹350. Both searches returned zero restaurants. Separate hosted MCP checks with an empty query, vegetarian diet, dairy exclusion and ₹350 cap returned eight restaurants each in Bengaluru and Mumbai. The report records status and count, so the original search arguments are unknown. These are unresolved search failures.
+- Cases 15, 20, 29 and 34 remain unfulfilled under the catalogue constraints documented below.
+- Case 19, change restaurant and the spice question failed at the opening turn. Each recorded one view_cart and zero provider tokens. Wall time including network was 18.7–19.3 seconds. Neither conversation reached the named follow-up. Fallback is scored as a failure even if basic local search is possible.
+
+The two timeouts from the earlier local run were checked separately before the hosted benchmark. Case 12 searched for egg fried rice with an egg exclusion and returned no eligible restaurants. Cancellation completed the opening order, approved the preview, then tracked and cancelled the order. Both cases also passed in the full hosted run. Targeted checks are excluded from scores.
+
 ## Local Gemini run at 0b22486
 
 The [complete run](results/2026-12-23T04-10-33.121Z.json) used Gemini 3.1 Flash Lite and local Postgres. It passed 35/40 dataset cases, 33/33 direct MCP adversarial cases and 15/16 conversations. There were zero detected violations. Hosted network and database latency are excluded. The [offline run](results/2026-12-23T04-09-11.186Z.json) used the same revision.

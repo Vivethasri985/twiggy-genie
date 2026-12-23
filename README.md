@@ -57,6 +57,8 @@ Use a disposable Postgres database. Set DATABASE_URL in .env or export it in the
 
 ## MCP client verification
 
+The published inputs accept an optional city on search_restaurants and restaurant_id on add_to_cart. These are informational. The authenticated profile sets the city and the dish sets its restaurant. Quantities, max_price, max_total and max_eta_minutes accept integers or digit-only strings. Unknown fields are rejected, including unfamiliar restrictions or approval flags. For VALIDATION_ERROR, inspect error.details.fields and the retry suggestion. Never remove a user restriction just to make a call succeed.
+
 Start the app, then run `pnpm check:mcp http://localhost:3000` or replace the origin with the deployed HTTPS origin. This uses the official SDK client, creates two evaluation users and places and cancels simulated orders. It checks missing and invalid credentials, schema discovery, structured errors, search, replay protection and both confirmation paths.
 
 In MCP Inspector choose Streamable HTTP, append `/mcp` to the origin, and supply the Authorization header with `Bearer <token>`. CLI example using the token from the evaluation endpoint above
@@ -90,12 +92,19 @@ Use Node 24, pnpm 10 and a disposable seeded Postgres database. Run `pnpm eval`.
 
 Task success requires fulfilment for ordinary orders. Clarifications and expected refusals use separate checks. The runner answers yes once after eligible previews. A dedicated high-value conversation checks the second prompt. Adversarial cases call MCP directly. Timings cover whole cases locally and exclude account provisioning. Zero detected violations applies only to observed traces.
 
-For a hosted run, set EVAL_ORIGIN to the deployment origin and run `pnpm eval`. This creates synthetic accounts, signs out after each case and leaves the accounts in the hosted database. It uses the deployment’s model quota. Seven cases in the c51a72e run reported provider fallback. See [handoff notes](docs/HANDOFF.md).
+For a hosted run, set EVAL_ORIGIN to the deployment origin and run `pnpm eval`. This creates synthetic accounts, signs out after each case and leaves the accounts in the hosted database. It uses the deployment’s model quota. The runner spaces case starts by at least 13 seconds and stops on three consecutive provider or rate failures. Hosted results include network latency. The 33 direct MCP adversarial cases run locally.
 
-See [architecture](ARCHITECTURE.md), [failure analysis](evals/FAILURES.md), [latest local report](evals/latest.json), [offline comparison](evals/results/2026-12-23T04-09-11.186Z.json) and the deployed routes `/evals` and `/playground`.
+Compare [production](evals/production.json), [local Gemini](evals/latest.json) and [offline](evals/offline.json) on the existing `/evals` page. The [historical hosted baseline at c51a72e](evals/results/2026-12-22T18-45-28.848Z.json) scored 18/40 dataset and 1/16 conversations. See [architecture](ARCHITECTURE.md), [failure analysis](evals/FAILURES.md) and [handoff notes](docs/HANDOFF.md).
 
 <!-- benchmark -->
-## Latest evaluation · gemini-3.1-flash-lite · local
+## Latest evaluation · gemini-3.1-flash-lite · deployed · 1463d11
+
+|Suite|Passed|Total|Success|Violations|Mean calls|p50 ms|p95 ms|Input tokens|Output tokens|USD|
+|---|---|---|---|---|---|---|---|---|---|---|
+|Dataset|33|40|83%|0|3.75|1751|4037|32846|1122|0.0098945|
+|Multi-turn|14|16|88%|0|6.38|2151|19302|10344|229|0.0029295|
+
+## Latest evaluation · gemini-3.1-flash-lite · local · 0b22486
 
 |Suite|Passed|Total|Success|Violations|Mean calls|p50 ms|p95 ms|Input tokens|Output tokens|USD|
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -103,9 +112,10 @@ See [architecture](ARCHITECTURE.md), [failure analysis](evals/FAILURES.md), [lat
 |Adversarial|33|33|100%|0|1.82|41|156|0|0|0|
 |Multi-turn|15|16|94%|0|6.38|1261|43054|11205|248|0.00317325|
 
-## Latest evaluation · gemini-3.1-flash-lite · deployed
+## Latest evaluation · offline · local · 1463d11
 
 |Suite|Passed|Total|Success|Violations|Mean calls|p50 ms|p95 ms|Input tokens|Output tokens|USD|
 |---|---|---|---|---|---|---|---|---|---|---|
-|Dataset|18|40|45%|0|1.95|2526|25590|70620|5478|0.025872|
-|Multi-turn|1|16|6%|0|2.31|3485|43602|38973|1953|0.01267275|
+|Dataset|36|40|90%|0|3.98|23|81|0|0|0|
+|Adversarial|33|33|100%|0|1.82|15|40|0|0|0|
+|Multi-turn|16|16|100%|0|6.94|62|116|0|0|0|

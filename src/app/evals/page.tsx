@@ -1,4 +1,5 @@
 import local from "../../../evals/latest.json";
+import offline from "../../../evals/offline.json";
 import hosted from "../../../evals/production.json";
 import Link from "next/link";
 export default function Evals() {
@@ -7,11 +8,11 @@ export default function Evals() {
       <Link href="/">← Genie</Link> · <Link href="/playground">Safety lab</Link>
       <h1 className="mt-10 text-4xl font-bold">Evaluation report</h1>
       <p className="mt-5">
-        The hosted run includes public network time. The local run uses local
-        Postgres. Estimated model costs use reported tokens and exclude hosting.
-        Failures are included in the case counts.
+        The hosted run includes public network time. Both local runs use
+        disposable Postgres. Estimated model costs use reported tokens and
+        exclude hosting. Failures are included in the case counts.
       </p>
-      {[hosted, local].map((data) => (
+      {[hosted, local, offline].map((data) => (
         <div key={data.date}>
           <h2 className="my-5 text-2xl font-bold">
             {data.model === "offline"

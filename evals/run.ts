@@ -501,25 +501,34 @@ async function awaitMain() {
     JSON.stringify(result, null, 2),
   );
   writeFileSync(
-    origin ? "evals/production.json" : "evals/latest.json",
+    origin
+      ? "evals/production.json"
+      : model === "offline"
+        ? "evals/offline.json"
+        : "evals/latest.json",
     JSON.stringify(result, null, 2),
   );
   const md = readFileSync("README.md", "utf8").split("<!-- benchmark -->")[0];
   const reports = [
-    JSON.parse(readFileSync("evals/latest.json", "utf8")) as typeof result,
-  ];
-  if (existsSync("evals/production.json"))
-    reports.push(JSON.parse(readFileSync("evals/production.json", "utf8")));
+    "evals/production.json",
+    "evals/latest.json",
+    "evals/offline.json",
+  ]
+    .filter((path) => existsSync(path))
+    .map((path) => JSON.parse(readFileSync(path, "utf8")) as typeof result);
   writeFileSync(
     "README.md",
     md +
       "<!-- benchmark -->" +
       reports
         .map(
-          ({ model, summary, origin }) =>
+          ({ model, summary, origin, commit, remaining }) =>
             "\n## Latest evaluation · " +
             model +
             (origin ? " · deployed" : " · local") +
+            " · " +
+            commit.slice(0, 7) +
+            (remaining ? " · partial, " + remaining + " unattempted" : "") +
             "\n\n|Suite|Passed|Total|Success|Violations|Mean calls|p50 ms|p95 ms|Input tokens|Output tokens|USD|\n|---|---|---|---|---|---|---|---|---|---|---|\n" +
             summary
               .map((r) => "|" + Object.values(r).join("|") + "|")

@@ -26,12 +26,22 @@ For an unambiguous food request, the dispatcher can select a matching dish from 
 
 ## Checkout
 
+### MCP input compatibility
+
+The SDK publishes the strict Zod input schemas used by commerce. Search accepts an informational city and add_to_cart accepts an informational restaurant_id. The catalogue still filters on the authenticated profile and the dish row still determines the restaurant. Numeric strings for quantities, max_price, max_total and max_eta_minutes must contain only decimal digits and pass the numeric checks. No unknown keys are stripped. Validation errors return the offending paths in error.details.fields and explain how to retry while preserving restrictions.
+
+### Approval and replay protection
+
 Commerce locks the user's profile during transactions. It checks diet, allergens, city, opening flag, quantities, hard cap and preview ownership. A preview snapshots the cart and address. An edit invalidates old previews. The chat additionally consumes a single-use approval key. A unique confirmation reference prevents duplicate orders.
 
 A high total or exceeded profile budget requires another approval. Form replies are correlated in Postgres so separate Vercel instances can receive them. No transaction stays open during the prompt. A 40-second timeout returns the warning and arms a separate acknowledgement. Decline and abort never count as acceptance. The commit path checks the snapshot again.
 
 ## Operations and trade-offs
 
+The existing evaluation page reads three separate reports. The hosted run at 1463d11 passed 33/40 dataset cases and 14/16 conversations. The offline run at that revision passed 36/40, 33/33 direct MCP checks and 16/16 conversations. The comparison using local Gemini is from 0b22486. See [the reports](README.md#reproduce-the-benchmark) for costs, timings and revision identifiers.
+
 Vercel sin1 and Neon ap-southeast-1 share a region. Order progress is derived from timestamps. A session-authenticated SSE route polls every five seconds for up to 45 seconds per connection. EventSource reconnects until the order becomes terminal. The chat transcript is tab-local. This design avoids a worker but uses a database read per poll.
 
-Use the SDK smoke test for external transport behaviour. The evaluation runner times in-process Genie and MCP with a seeded database. It excludes account creation, cleanup and the public network. See evals/FAILURES.md for the initial regression and remaining limitations.
+Gemini has an 18-second deadline across its tool loop. Deterministic commands run outside this deadline. Queued operations check for cancellation before starting. An in-flight write can finish after the provider aborts, so the dispatcher records the attempt before awaiting MCP. It waits for queued work and never replays the turn through the offline parser after an attempted cart write or preview. Without such an attempt, a simple order can fall back to local search and still needs the usual approvals. A failed read-only request cannot become a fallback order.
+
+Use the SDK smoke test for external transport behaviour. Hosted evaluations use authenticated HTTPS chat with at least 13 seconds between case starts. Local runs use in-process Genie and MCP with seeded Postgres and include a separate direct MCP adversarial suite. Both exclude account creation and cleanup from timings. A provider fallback fails the case even if local search could help the user. The reports store per-turn tool names and statuses separately from the call list used to score follow-ups. See evals/FAILURES.md for known limitations.
