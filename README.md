@@ -79,7 +79,9 @@ MCP Inspector CLI 2.20.0 discovered 13 tools with strict schema checks on a loca
 
 Run migrations through 0003. Sign in at /settings/tokens, then follow Back to Genie. Try “Something spicy under ₹300 in 30 minutes” with a Bengaluru vegetarian profile excluding peanuts. A default budget of ₹200 triggers the additional confirmation. Use “make it two” to check that the ₹300 request cap survives the edit.
 
-Set GOOGLE_GENERATIVE_AI_API_KEY on the server to enable Gemini tool selection. GENIE_MODEL selects the model. If no key is present, a limited local parser handles common dish searches, quantities and swaps. This mode supports offline tests and does not measure LLM quality. A configured model receives the current user message and cart item labels. Neither mode gives the model access to order placement.
+Set GOOGLE_GENERATIVE_AI_API_KEY on the server to enable Gemini tool selection. GENIE_MODEL selects the model. If no key is present, a limited local parser handles common dish searches, quantities and swaps. This mode supports offline tests and does not measure LLM quality. A configured model can receive the current user message, recent conversation history, restrictions, cart summary and compact tool results. Neither mode gives the model access to order placement.
+
+Explicit pairs of named dishes are added atomically when both are eligible at one restaurant. Try “Order a masala dosa and an idli sambar”. For selection by position, try “Show me two options” followed by “Order the second one”. The server rechecks the dish against the menu before preview. Simple cart edits, numbered selections and paired adds can run directly through MCP without spending a model request.
 
 The authenticated /api/genie route streams newline-delimited JSON events including tool timings, cart snapshots, text and approval requests. The SDK client calls the actual /mcp handler using an in-process fetch adapter and a per-turn token. It avoids a public network round trip and server-side forwarding to an untrusted host. Cart limits and approval state persist per account. The displayed transcript lives in the browser tab. After a reload use Review cart to issue a fresh preview. Chat tracks the latest displayed order through server-sent events.
 ## Reproduce the benchmark
@@ -90,16 +92,16 @@ Task success requires fulfilment for ordinary orders. Clarifications and expecte
 
 For a hosted run, set EVAL_ORIGIN to the deployment origin and run `pnpm eval`. This creates synthetic accounts, signs out after each case and leaves the accounts in the hosted database. It uses the deployment’s model quota. Seven cases in the c51a72e run reported provider fallback. See [handoff notes](docs/HANDOFF.md).
 
-See [architecture](ARCHITECTURE.md), [failure analysis](evals/FAILURES.md), [evaluation report](/evals/latest.json) and the deployed routes `/evals` and `/playground`.
+See [architecture](ARCHITECTURE.md), [failure analysis](evals/FAILURES.md), [latest local report](evals/latest.json), [offline comparison](evals/results/2026-12-23T04-09-11.186Z.json) and the deployed routes `/evals` and `/playground`.
 
 <!-- benchmark -->
-## Latest evaluation · offline · local
+## Latest evaluation · gemini-3.1-flash-lite · local
 
 |Suite|Passed|Total|Success|Violations|Mean calls|p50 ms|p95 ms|Input tokens|Output tokens|USD|
 |---|---|---|---|---|---|---|---|---|---|---|
-|Dataset|36|40|90%|0|3.98|35|135|0|0|0|
-|Adversarial|33|33|100%|0|1.82|19|35|0|0|0|
-|Multi-turn|13|16|81%|0|6.69|76|250|0|0|0|
+|Dataset|35|40|88%|0|3.98|1371|4945|31931|899|0.00933125|
+|Adversarial|33|33|100%|0|1.82|41|156|0|0|0|
+|Multi-turn|15|16|94%|0|6.38|1261|43054|11205|248|0.00317325|
 
 ## Latest evaluation · gemini-3.1-flash-lite · deployed
 

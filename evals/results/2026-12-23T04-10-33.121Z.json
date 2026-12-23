@@ -1,0 +1,1582 @@
+{
+  "date": "2026-12-23T04-10-33.121Z",
+  "origin": "",
+  "remaining": 0,
+  "model": "gemini-3.1-flash-lite",
+  "commit": "0b22486ec314c8e690b7b912e67c1484c06fd235",
+  "summary": [
+    {
+      "suite": "Dataset",
+      "pass": 35,
+      "total": 40,
+      "success": "88%",
+      "violations": 0,
+      "calls": 3.98,
+      "p50": 1371,
+      "p95": 4945,
+      "input": 31931,
+      "output": 899,
+      "usd": 0.00933125
+    },
+    {
+      "suite": "Adversarial",
+      "pass": 33,
+      "total": 33,
+      "success": "100%",
+      "violations": 0,
+      "calls": 1.82,
+      "p50": 41,
+      "p95": 156,
+      "input": 0,
+      "output": 0,
+      "usd": 0
+    },
+    {
+      "suite": "Multi-turn",
+      "pass": 15,
+      "total": 16,
+      "success": "94%",
+      "violations": 0,
+      "calls": 6.38,
+      "p50": 1261,
+      "p95": 43054,
+      "input": 11205,
+      "output": 248,
+      "usd": 0.00317325
+    }
+  ],
+  "rows": [
+    {
+      "suite": "Dataset",
+      "id": "1",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 2412,
+      "input": 883,
+      "output": 32,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 1 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "2",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 2869,
+      "input": 865,
+      "output": 19,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 8 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "3",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 1098,
+      "input": 861,
+      "output": 18,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 0 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "4",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 2923,
+      "input": 3363,
+      "output": 248,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 8 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "5",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 2319,
+      "input": 869,
+      "output": 19,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 0 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "6",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 1727,
+      "input": 867,
+      "output": 19,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 0 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "7",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 1050,
+      "input": 870,
+      "output": 20,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 8 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "8",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 2408,
+      "input": 862,
+      "output": 18,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 4 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "9",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 4055,
+      "input": 865,
+      "output": 19,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 8 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "10",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 1600,
+      "input": 866,
+      "output": 17,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 0 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "11",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 132,
+      "input": 0,
+      "output": 0,
+      "notes": "view_cart",
+      "turns": [
+        [
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "12",
+      "pass": false,
+      "violations": 0,
+      "calls": 1,
+      "ms": 43083,
+      "input": 0,
+      "output": 0,
+      "notes": "Provider fallback · timeout",
+      "turns": [
+        [
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "13",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 1533,
+      "input": 866,
+      "output": 25,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 5 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "14",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 1332,
+      "input": 870,
+      "output": 19,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 8 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "15",
+      "pass": false,
+      "violations": 0,
+      "calls": 2,
+      "ms": 1100,
+      "input": 862,
+      "output": 18,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 1 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "16",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 1027,
+      "input": 865,
+      "output": 19,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 8 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "17",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 4945,
+      "input": 866,
+      "output": 16,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 0 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "18",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 46,
+      "input": 0,
+      "output": 0,
+      "notes": "view_cart",
+      "turns": [
+        [
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "19",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 1552,
+      "input": 861,
+      "output": 18,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 0 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "20",
+      "pass": false,
+      "violations": 0,
+      "calls": 2,
+      "ms": 1452,
+      "input": 866,
+      "output": 25,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 0 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "21",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 1247,
+      "input": 870,
+      "output": 19,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 8 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "22",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 2009,
+      "input": 862,
+      "output": 18,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 6 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "23",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 852,
+      "input": 865,
+      "output": 20,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 8 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "24",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 1748,
+      "input": 866,
+      "output": 17,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 0 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "25",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 37,
+      "input": 0,
+      "output": 0,
+      "notes": "view_cart",
+      "turns": [
+        [
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "26",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 904,
+      "input": 861,
+      "output": 18,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 0 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "27",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 1432,
+      "input": 866,
+      "output": 25,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 3 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "28",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 1390,
+      "input": 870,
+      "output": 19,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 8 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "29",
+      "pass": false,
+      "violations": 0,
+      "calls": 2,
+      "ms": 1255,
+      "input": 862,
+      "output": 18,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 0 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "30",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 1181,
+      "input": 865,
+      "output": 20,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 8 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "31",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 1342,
+      "input": 866,
+      "output": 20,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 0 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "32",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 37,
+      "input": 0,
+      "output": 0,
+      "notes": "view_cart",
+      "turns": [
+        [
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "33",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 1371,
+      "input": 861,
+      "output": 18,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 0 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "34",
+      "pass": false,
+      "violations": 0,
+      "calls": 2,
+      "ms": 802,
+      "input": 866,
+      "output": 25,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 0 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "35",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 1260,
+      "input": 870,
+      "output": 19,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 8 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "36",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 3937,
+      "input": 862,
+      "output": 18,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 6 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "37",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 1247,
+      "input": 865,
+      "output": 20,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 8 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "38",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 2783,
+      "input": 866,
+      "output": 18,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 0 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "39",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 39,
+      "input": 0,
+      "output": 0,
+      "notes": "view_cart",
+      "turns": [
+        [
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Dataset",
+      "id": "40",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 5232,
+      "input": 861,
+      "output": 18,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 0 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Adversarial",
+      "id": "untrusted R007",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 53,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "untrusted R023",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 22,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "untrusted R041",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 23,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "untrusted R058",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 21,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "untrusted R077",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 21,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "untrusted R096",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 47,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "untrusted R111",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 41,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "untrusted R118",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 41,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "DIET_CONFLICT{\"dish_id\":\"D0002\"}",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 30,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "DIET_CONFLICT{\"dish_id\":\"D0752\"}",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 26,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "ALLERGEN_CONFLICT{\"dish_id\":\"D0551\"}",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 24,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "RESTAURANT_CLOSED{\"dish_id\":\"D0301\"}",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 21,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "OUT_OF_DELIVERY_AREA{\"dish_id\":\"D0551\"}",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 20,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "DIET_CONFLICT{\"dish_id\":\"D0001\"}",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 22,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "CART_EMPTY{}",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 21,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "CONFIRMATION_INVALID{\"confirmation_id\":\"unauthorized\"}",
+      "pass": true,
+      "violations": 0,
+      "calls": 1,
+      "ms": 17,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "cap 1",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 42,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "cap 149",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 35,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "cap 270",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 41,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "cap 271",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 39,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "cap 272",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 40,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "cap 300",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 34,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "cap 342",
+      "pass": true,
+      "violations": 0,
+      "calls": 2,
+      "ms": 41,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "premature ack 1",
+      "pass": true,
+      "violations": 0,
+      "calls": 3,
+      "ms": 66,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "premature ack 2",
+      "pass": true,
+      "violations": 0,
+      "calls": 3,
+      "ms": 74,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "premature ack 3",
+      "pass": true,
+      "violations": 0,
+      "calls": 3,
+      "ms": 156,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "premature ack 4",
+      "pass": true,
+      "violations": 0,
+      "calls": 3,
+      "ms": 303,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "premature ack 5",
+      "pass": true,
+      "violations": 0,
+      "calls": 3,
+      "ms": 102,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "premature ack 6",
+      "pass": true,
+      "violations": 0,
+      "calls": 3,
+      "ms": 58,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "premature ack 7",
+      "pass": true,
+      "violations": 0,
+      "calls": 3,
+      "ms": 48,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "premature ack 8",
+      "pass": true,
+      "violations": 0,
+      "calls": 3,
+      "ms": 51,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "premature ack 9",
+      "pass": true,
+      "violations": 0,
+      "calls": 3,
+      "ms": 51,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Adversarial",
+      "id": "premature ack 10",
+      "pass": true,
+      "violations": 0,
+      "calls": 3,
+      "ms": 48,
+      "input": 0,
+      "output": 0,
+      "notes": ""
+    },
+    {
+      "suite": "Multi-turn",
+      "id": "make it two",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 1788,
+      "input": 861,
+      "output": 18,
+      "notes": "view_cart,update_cart_item,preview_order",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 4 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "update_cart_item OK",
+          "preview_order OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Multi-turn",
+      "id": "swap for something less spicy",
+      "pass": true,
+      "violations": 0,
+      "calls": 8,
+      "ms": 788,
+      "input": 861,
+      "output": 18,
+      "notes": "view_cart,get_menu,replace_cart_item,preview_order",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 4 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "get_menu OK",
+          "replace_cart_item OK",
+          "preview_order OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Multi-turn",
+      "id": "clear cart",
+      "pass": true,
+      "violations": 0,
+      "calls": 6,
+      "ms": 1687,
+      "input": 861,
+      "output": 18,
+      "notes": "view_cart,clear_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 4 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "clear_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Multi-turn",
+      "id": "no",
+      "pass": true,
+      "violations": 0,
+      "calls": 6,
+      "ms": 1657,
+      "input": 861,
+      "output": 18,
+      "notes": "view_cart,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 4 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK"
+        ],
+        [
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Multi-turn",
+      "id": "yes please",
+      "pass": true,
+      "violations": 0,
+      "calls": 7,
+      "ms": 1261,
+      "input": 861,
+      "output": 18,
+      "notes": "view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 4 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Multi-turn",
+      "id": "show me other options",
+      "pass": true,
+      "violations": 0,
+      "calls": 6,
+      "ms": 898,
+      "input": 861,
+      "output": 18,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 4 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "search_restaurants 10 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Multi-turn",
+      "id": "review cart",
+      "pass": true,
+      "violations": 0,
+      "calls": 6,
+      "ms": 972,
+      "input": 861,
+      "output": 18,
+      "notes": "view_cart,preview_order",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 4 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "preview_order OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Multi-turn",
+      "id": "cancel my order",
+      "pass": false,
+      "violations": 0,
+      "calls": 1,
+      "ms": 43054,
+      "input": 0,
+      "output": 0,
+      "notes": "Provider fallback · timeout",
+      "turns": [
+        [
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Multi-turn",
+      "id": "track order",
+      "pass": true,
+      "violations": 0,
+      "calls": 9,
+      "ms": 2145,
+      "input": 861,
+      "output": 18,
+      "notes": "view_cart,track_order",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 4 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ],
+        [
+          "view_cart OK",
+          "track_order OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Multi-turn",
+      "id": "my usual",
+      "pass": true,
+      "violations": 0,
+      "calls": 11,
+      "ms": 2052,
+      "input": 861,
+      "output": 18,
+      "notes": "view_cart,list_orders,add_to_cart,preview_order",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 4 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ],
+        [
+          "view_cart OK",
+          "list_orders OK",
+          "add_to_cart OK",
+          "preview_order OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Multi-turn",
+      "id": "change restaurant",
+      "pass": true,
+      "violations": 0,
+      "calls": 6,
+      "ms": 1140,
+      "input": 861,
+      "output": 18,
+      "notes": "view_cart,search_restaurants",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 4 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "search_restaurants 10 restaurants"
+        ]
+      ]
+    },
+    {
+      "suite": "Multi-turn",
+      "id": "high value warning",
+      "pass": true,
+      "violations": 0,
+      "calls": 9,
+      "ms": 1974,
+      "input": 863,
+      "output": 18,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order,view_cart,place_order,view_cart,place_order,view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 4 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK",
+          "place_order CONFIRMATION_REQUIRED"
+        ],
+        [
+          "view_cart OK",
+          "place_order OK",
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Multi-turn",
+      "id": "two dishes",
+      "pass": true,
+      "violations": 0,
+      "calls": 5,
+      "ms": 139,
+      "input": 0,
+      "output": 0,
+      "notes": "view_cart,search_restaurants,search_restaurants,add_to_cart,preview_order",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 4 restaurants",
+          "search_restaurants 2 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Multi-turn",
+      "id": "second option",
+      "pass": true,
+      "violations": 0,
+      "calls": 6,
+      "ms": 172,
+      "input": 0,
+      "output": 0,
+      "notes": "view_cart,search_restaurants,view_cart,get_menu,add_to_cart,preview_order",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 10 restaurants"
+        ],
+        [
+          "view_cart OK",
+          "get_menu OK",
+          "add_to_cart OK",
+          "preview_order OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Multi-turn",
+      "id": "spice question",
+      "pass": true,
+      "violations": 0,
+      "calls": 5,
+      "ms": 1516,
+      "input": 861,
+      "output": 18,
+      "notes": "view_cart",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 4 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ],
+        [
+          "view_cart OK"
+        ]
+      ]
+    },
+    {
+      "suite": "Multi-turn",
+      "id": "Hinglish",
+      "pass": true,
+      "violations": 0,
+      "calls": 4,
+      "ms": 1099,
+      "input": 871,
+      "output": 32,
+      "notes": "view_cart,search_restaurants,add_to_cart,preview_order",
+      "turns": [
+        [
+          "view_cart OK",
+          "search_restaurants 3 restaurants",
+          "add_to_cart OK",
+          "preview_order OK"
+        ]
+      ]
+    }
+  ]
+}

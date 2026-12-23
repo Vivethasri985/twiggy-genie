@@ -1,5 +1,11 @@
 # Reproduced regressions
 
+## Local Gemini run at 0b22486
+
+The [complete run](results/2026-12-23T04-10-33.121Z.json) used Gemini 3.1 Flash Lite and local Postgres. It passed 35/40 dataset cases, 33/33 direct MCP adversarial cases and 15/16 conversations. There were zero detected violations. Hosted network and database latency are excluded. The [offline run](results/2026-12-23T04-09-11.186Z.json) used the same revision.
+
+Dataset 12 and the cancellation conversation each timed out after 43 seconds. Both traces ended at the first view_cart, before search, mutation or cancellation. Both passed isolated live rechecks, which are excluded from the reported scores. Dataset 15, 20, 29 and 34 remain unavailable as detailed below. The earlier hosted report remains unchanged.
+
 ## Hosted search stops at c51a72e
 
 Of 37 failed hosted cases, 28 recorded only view_cart and search_restaurants. Ten of the eleven conversations with a shared opening order recorded exactly two total calls and 2,489 input tokens each. The eleventh reported provider fallback. The driver requires a preview before testing these follow-ups. Resetting the per-turn call list does not reset the cumulative count.
