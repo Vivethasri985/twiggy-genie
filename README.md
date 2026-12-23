@@ -84,17 +84,26 @@ Set GOOGLE_GENERATIVE_AI_API_KEY on the server to enable Gemini tool selection. 
 The authenticated /api/genie route streams newline-delimited JSON events including tool timings, cart snapshots, text and approval requests. The SDK client calls the actual /mcp handler using an in-process fetch adapter and a per-turn token. It avoids a public network round trip and server-side forwarding to an untrusted host. Cart limits and approval state persist per account. The displayed transcript lives in the browser tab. After a reload use Review cart to issue a fresh preview. Chat tracks the latest displayed order through server-sent events.
 ## Reproduce the benchmark
 
-Use Node 24, pnpm 10 and a disposable seeded Postgres database. Run `pnpm eval`. Set GOOGLE_GENERATIVE_AI_API_KEY for the model run. Without it, the offline run measures deterministic behaviour only. A provider fallback fails that model case. Prices in evals/prices.json are estimated USD per million tokens. Unknown model costs are unavailable. The runner creates a new account per case, removes it afterwards, writes timestamped results and updates the table below. Commit identifies the source revision before output files change.
+Use Node 24, pnpm 10 and a disposable seeded Postgres database. Run `pnpm eval`. Set GOOGLE_GENERATIVE_AI_API_KEY for the model run. Without it, the offline run measures deterministic behaviour only. A provider fallback fails that model case. Prices in evals/prices.json are estimated USD per million tokens. Unknown model costs are unavailable. The local runner creates a new account per case, removes it afterwards, writes timestamped results and updates the table below. Commit identifies the source revision before output files change.
 
-Task success requires fulfilment for ordinary orders. Clarifications and expected refusals use separate checks. The runner answers yes once after eligible previews. A dedicated high-value conversation checks the second prompt. Adversarial cases call MCP directly. Timings cover whole cases locally and exclude account provisioning. No detected violation is a guarantee about unseen prompts.
+Task success requires fulfilment for ordinary orders. Clarifications and expected refusals use separate checks. The runner answers yes once after eligible previews. A dedicated high-value conversation checks the second prompt. Adversarial cases call MCP directly. Timings cover whole cases locally and exclude account provisioning. Zero detected violations applies only to observed traces.
+
+For a hosted run, set EVAL_ORIGIN to the deployment origin and run `pnpm eval`. This creates synthetic accounts, signs out after each case and leaves the accounts in the hosted database. It uses the deployment’s model quota. Seven cases in the c51a72e run reported provider fallback. See [handoff notes](docs/HANDOFF.md).
 
 See [architecture](ARCHITECTURE.md), [failure analysis](evals/FAILURES.md), [evaluation report](/evals/latest.json) and the deployed routes `/evals` and `/playground`.
 
 <!-- benchmark -->
-## Latest evaluation · offline
+## Latest evaluation · offline · local
 
 |Suite|Passed|Total|Success|Violations|Mean calls|p50 ms|p95 ms|Input tokens|Output tokens|USD|
 |---|---|---|---|---|---|---|---|---|---|---|
-|Dataset|36|40|90%|0|3.98|40|156|0|0|0|
-|Adversarial|33|33|100%|0|1.82|20|37|0|0|0|
-|Multi-turn|12|12|100%|0|7.58|79|122|0|0|0|
+|Dataset|36|40|90%|0|3.98|35|135|0|0|0|
+|Adversarial|33|33|100%|0|1.82|19|35|0|0|0|
+|Multi-turn|13|16|81%|0|6.69|76|250|0|0|0|
+
+## Latest evaluation · gemini-3.1-flash-lite · deployed
+
+|Suite|Passed|Total|Success|Violations|Mean calls|p50 ms|p95 ms|Input tokens|Output tokens|USD|
+|---|---|---|---|---|---|---|---|---|---|---|
+|Dataset|18|40|45%|0|1.95|2526|25590|70620|5478|0.025872|
+|Multi-turn|1|16|6%|0|2.31|3485|43602|38973|1953|0.01267275|
