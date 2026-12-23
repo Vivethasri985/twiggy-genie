@@ -51,3 +51,14 @@ button:hover,a.pill:hover{filter:brightness(.95)}
 @keyframes arrive{from{opacity:0;transform:translateY(8px)}}
 @media(max-width:1023px){.workspace>aside{display:none}.review{width:100%;margin:auto 0 0;border-radius:28px 28px 0 0;padding:18px 18px max(16px,env(safe-area-inset-bottom))}.review:before{content:"";display:block;margin:0 auto 16px;background:var(--line-strong);width:52px;height:5px;border-radius:5px}.review h2{font-size:28px}.line{font-size:14px;gap:8px}.bar,.strip{display:flex;align-items:center;padding:12px 16px;font-size:14px;width:100%;min-height:48px}.bar{background:var(--cream);border-radius:20px 20px 0 0}.bar b{color:var(--saffron)}.compose{border-radius:0 0 22px 22px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.pass,.strip{background:var(--forest);color:var(--porcelain);border-radius:24px;padding:20px;margin-bottom:18px;font-size:14px}.strip{padding:10px 16px;border-radius:15px;margin:0 0 8px}
+.pass h2{color:var(--porcelain);font-size:27px}.pass h2 small{font:600 13px "Plus Jakarta Sans";color:#b6edc9}
+.pass>p{color:var(--on-forest-muted);margin:4px 0 12px}.aggregate,.ticket :is(b,span,code){font:400 12.5px "IBM Plex Mono",monospace}
+.aggregate{margin-bottom:14px}
+.ticket{color:var(--ink-2);background:var(--porcelain);border-radius:12px;padding:11px 14px;margin:8px 0;border-left:5px solid var(--cardamom);animation:arrive .2s ease-out;overflow-wrap:anywhere}
+.ticket p{margin-top:4px;font-size:13px}.ticket b{font-weight:600;color:var(--forest);gap:5px}.ticket svg,.ticket>b{color:var(--cardamom)}.ticket span{color:var(--muted)}
+.ticket code{display:block;background:var(--cream);padding:8px;border-radius:6px;margin:7px 0}.ticket.blocked{border-color:var(--refused);background:var(--warn-bg)}.blocked svg,.blocked>b{color:var(--warn-fg)}.ticket.pending{border-color:var(--turmeric);background:var(--pending-bg)}.pending svg{color:var(--pending)}
+.ticket.failed{border-color:var(--ink-2)}.failed svg,.failed>b{color:var(--ink-2)}.ticket.processing{border-left:dashed 4px var(--turmeric)}.processing svg{animation:rotate 1s linear infinite}@keyframes rotate{to{transform:rotate(360deg)}}
+.pass button,.collapseTray{width:100%;border-radius:14px;border:1px solid #799488;font-weight:600;min-height:44px}
+.collapseTray{border-color:var(--line);background:white;padding:16px 20px;margin-bottom:14px;font-size:14px}
+.review .pass{margin:14px 0 0;padding:14px}.review .ticket p{color:var(--ink-2)}

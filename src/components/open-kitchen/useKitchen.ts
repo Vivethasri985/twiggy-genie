@@ -44,7 +44,7 @@ export function useKitchen(){
  const e=GenieEvent.parse(JSON.parse(line));
  if("cart"in e)setCart(e.cart);
  if("traceStart"in e)msg.steps=[...msg.steps,e.traceStart];
- if("trace"in e)msg.steps=[...msg.steps.filter(t=>t.id!==e.trace.id),e.trace];
+ if("trace"in e)msg.steps=msg.steps.map(t=>t.id===e.trace.id?e.trace:t);
  if("text"in e)msg.reply+=e.text;
  if("dishes"in e)msg.dishes=e.dishes;
  if("limits"in e)setLimits(e.limits);
