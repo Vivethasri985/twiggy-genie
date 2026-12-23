@@ -131,6 +131,8 @@ Sort by: open first → `eligible_match_count` desc when `query` given → ratin
 
 ## 5. MCP tools
 
+[DEC] The shared strict inputs accept optional informational city on search and restaurant_id on add. Neither overrides the profile city or dish ownership. Quantity, max_price, max_total and max_eta_minutes also accept unsigned decimal integer strings subject to the same limits. Unsupported fields fail validation, including misspelled constraints. Return field paths and retry guidance without echoing values.
+
 Transport **[REQ]**: Streamable HTTP at `/mcp`. **[DEC]** Use the official TypeScript SDK, stateless mode. Every tool declares `inputSchema` and `outputSchema` (Zod) and returns `structuredContent` plus a short text summary.
 
 Common types:

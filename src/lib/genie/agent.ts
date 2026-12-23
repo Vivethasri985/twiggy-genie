@@ -73,6 +73,8 @@ export async function agent(
   const multi = /\b(?:and|aur|plus|with)\b|[+&]/i.test(text);
   const searches = new Set<string>();
   let unavailable = false;
+  let mutationAttempted = false;
+  const deadline = AbortSignal.timeout(18_000);
   let failure = "provider";
   let selected: Dish | undefined;
 
@@ -88,7 +90,8 @@ export async function agent(
     !/\b(?:not|or|instead|except|skip|don't|cancel|remove|from)\b/i.test(text);
   function serial<T>(fn: () => Promise<T>) {
     const task = queue.then(async () => {
-      if (++count > 14 || preview || selected) return { error: "Stop here." };
+      if (deadline.aborted || ++count > 14 || preview || selected)
+        return { error: "Stop here." };
       try {
         return await fn();
       } catch (err) {
@@ -149,6 +152,8 @@ export async function agent(
           : previous
             ? { ...extra, old_dish_id: previous, new_dish_id: id, quantity }
             : { ...extra, dish_id: id, quantity };
+    // A lost response does not prove that the write was rolled back.
+    mutationAttempted = true;
     const result = await call(name, args);
     cart = result.cart;
     changed = true;
@@ -156,6 +161,7 @@ export async function agent(
   }
   async function review() {
     if (readOnly) return { error: "Read-only question" };
+    mutationAttempted = true;
     const p = await call("preview_order", {
       ...extra,
       max_total: limits.budget ?? undefined,
@@ -325,7 +331,7 @@ export async function agent(
         (unavailable && !multi && !changed && !readOnly),
     ],
     maxRetries: 1,
-    abortSignal: AbortSignal.timeout(43000),
+    abortSignal: deadline,
     maxOutputTokens: 1200,
     messages: [
       ...history.flatMap((h) => [
@@ -352,13 +358,22 @@ export async function agent(
       });
     },
   });
-  for await (const part of result.fullStream) {
-    if (part.type === "start-step") message = "";
-    if (part.type === "text-delta") message += part.text;
-    if (part.type === "abort") failure = "timeout";
-    if (part.type === "error" || part.type === "abort") failed = true;
+  try {
+    for await (const part of result.fullStream) {
+      if (part.type === "start-step") message = "";
+      if (part.type === "text-delta") message += part.text;
+      if (part.type === "abort") failure = "timeout";
+      if (part.type === "error" || part.type === "abort") failed = true;
+    }
+  } catch (error) {
+    if (!deadline.aborted && !failed) throw error;
+    failed = true;
   }
   await queue;
+  if (deadline.aborted) {
+    failed = true;
+    failure = "timeout";
+  }
   if (!failed && selected && !changed && !preview) {
     const result = await edit("add_to_cart", selected.id, local.quantity ?? 1);
     if ("error" in result)
@@ -369,5 +384,17 @@ export async function agent(
   if (unavailable && !changed && !failed && !message.trim())
     message =
       "I couldn’t find a match with your restrictions. Would you like to see available alternatives?";
-  return { preview, limits, changed, failed, message: message.trim() };
+  const canFallback =
+    !mutationAttempted &&
+    !readOnly &&
+    !multi &&
+    (single || local.action === "clarify");
+  return {
+    preview,
+    limits,
+    changed,
+    failed,
+    canFallback,
+    message: message.trim(),
+  };
 }

@@ -26,18 +26,103 @@ async function chat(budget = 500) {
   async function send(text: string, approval?: string, extra = false) {
     let key: string | undefined;
     let message = "";
+    let dishId: string | undefined;
     const calls: string[] = [];
     await turn(id, { text, approval, extra }, (e) => {
       if (typeof e.approval === "string") key = e.approval;
       if (typeof e.text === "string") message += e.text;
+      if (e.cart)
+        dishId = (e.cart as { items: { dish: { id: string } }[] }).items[0]
+          ?.dish.id;
       if (e.trace) calls.push((e.trace as { name: string }).name);
     });
-    return { key, message, calls };
+    return { key, message, calls, dishId };
   }
   return { send, id };
 }
 const prompt =
   "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian";
+it("uses one safe fallback on timeout and still requires the approval key", async () => {
+  const { send } = await chat();
+  const realTimeout = AbortSignal.timeout.bind(AbortSignal);
+  const timeout = vi
+    .spyOn(AbortSignal, "timeout")
+    .mockImplementation((ms) => realTimeout(ms === 18000 ? 30 : ms));
+  const provider = vi.spyOn(globalThis, "fetch").mockImplementation(
+    async (_, init) =>
+      new Promise<Response>((_, reject) => {
+        const signal = init?.signal;
+        if (!signal || signal.aborted) reject(new Error("aborted"));
+        else
+          signal.addEventListener("abort", () => reject(signal.reason), {
+            once: true,
+          });
+      }),
+  );
+  vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "stub");
+  try {
+    const first = await send("order a masala dosa");
+    expect(timeout).toHaveBeenCalledWith(18000);
+    expect(first.calls).toEqual([
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order",
+    ]);
+    expect(first.message).toContain("basic search");
+    expect(first.key).toBeTruthy();
+    expect((await send("yes")).calls).not.toContain("place_order");
+    const browse = await send("Show me biryani");
+    expect(browse.calls).toEqual(["view_cart"]);
+  } finally {
+    timeout.mockRestore();
+    provider.mockRestore();
+    vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "");
+  }
+});
+it("does not replay a mutation on a subsequent provider failure", async () => {
+  const { send } = await chat();
+  const { dishId } = await send("order a masala dosa");
+  const chunk = {
+    candidates: [
+      {
+        content: {
+          role: "model",
+          parts: [
+            {
+              thoughtSignature: "c3R1Yg==",
+              functionCall: {
+                name: "add_to_cart",
+                args: { dish_id: dishId, quantity: 1 },
+              },
+            },
+          ],
+        },
+        finishReason: "STOP",
+      },
+    ],
+  };
+  const provider = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce(
+      new Response("data: " + JSON.stringify(chunk) + "\n\n", {
+        headers: { "Content-Type": "text/event-stream" },
+      }),
+    )
+    .mockImplementation(
+      async () => new Response("unavailable", { status: 400 }),
+    );
+  vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "stub");
+  try {
+    const result = await send("Add another with the same spice");
+    expect(result.calls).toEqual(["view_cart", "add_to_cart"]);
+    expect(result.key).toBeUndefined();
+    expect(result.message).toContain("without retrying");
+  } finally {
+    provider.mockRestore();
+    vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "");
+  }
+});
 it("adds both requested dishes together or leaves the cart alone", async () => {
   const { send } = await chat();
   const missing = await send("Order a masala dosa and a missing dish");

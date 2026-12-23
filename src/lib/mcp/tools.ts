@@ -138,6 +138,7 @@ const failure = z.object({
     details: z
       .object({
         required: strings,
+        fields: strings,
         total: n,
         max_total: n,
         status: state,

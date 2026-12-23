@@ -40,6 +40,15 @@ async function check(forms: boolean) {
     const { tools } = await client.listTools();
     assert.equal(tools.length, 13);
     assert(tools.every((t) => t.inputSchema && t.outputSchema));
+    for (const [name, field] of [
+      ["add_to_cart", "restaurant_id"],
+      ["search_restaurants", "city"],
+    ]) {
+      const schema = tools.find((t) => t.name === name)?.inputSchema;
+      assert(schema?.properties?.[field]);
+      assert.equal(schema.additionalProperties, false);
+      assert(!schema.required?.includes(field));
+    }
     const call = async (
       name: string,
       args: Record<string, unknown> = {},
@@ -64,6 +73,13 @@ async function check(forms: boolean) {
     };
     await call("add_to_cart", { dish_id: "D0002" }, "DIET_CONFLICT");
     await call("place_order", {}, "VALIDATION_ERROR");
+    const invalid = await call(
+      "add_to_cart",
+      { dish_id: "D2114", budget: 1 },
+      "VALIDATION_ERROR",
+    );
+    assert.match(JSON.stringify(invalid), /budget/);
+    await call("search_restaurants", { max_price: "1e3" }, "VALIDATION_ERROR");
     await call(
       "place_order",
       { confirmation_id: "fake" },
@@ -71,13 +87,14 @@ async function check(forms: boolean) {
     );
     const search = await call("search_restaurants", {
       query: "spicy",
-      max_eta_minutes: 30,
-      max_price: 300,
+      city: "Mumbai",
+      max_eta_minutes: "30",
+      max_price: "300",
     });
     assert.match(JSON.stringify(search), /D2114/);
     await call("get_menu", { restaurant_id: "R085" });
-    await call("add_to_cart", { dish_id: "D2114" });
-    await call("update_cart_item", { dish_id: "D2114", quantity: 2 });
+    await call("add_to_cart", { dish_id: "D2114", restaurant_id: "R001" });
+    await call("update_cart_item", { dish_id: "D2114", quantity: "2" });
     await call(
       "replace_cart_item",
       { old_dish_id: "D2114", new_dish_id: "D0001" },

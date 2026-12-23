@@ -320,7 +320,36 @@ async function execute(
 ) {
   if (!Object.hasOwn(inputs, tool)) fail("NOT_FOUND");
   const resultInput = inputs[tool as keyof typeof inputs].safeParse(raw);
-  if (!resultInput.success) fail("VALIDATION_ERROR");
+  if (!resultInput.success) {
+    const issues = resultInput.error.issues.flatMap((issue) => {
+      const path = issue.path.join(".");
+      if (issue.code === "unrecognized_keys")
+        return issue.keys.map((key) => ({
+          field: [path, key].filter(Boolean).join("."),
+          reason: "Unsupported field",
+        }));
+      const reason =
+        issue.code === "invalid_union"
+          ? path.endsWith("quantity")
+            ? tool === "update_cart_item"
+              ? "Use an integer from 0 to 20"
+              : "Use an integer from 1 to 20"
+            : "Use a positive whole number up to 2147483647"
+          : issue.message;
+      return [{ field: path || "arguments", reason }];
+    });
+    const fields = issues.map((i) => i.field);
+    throw new Problem(
+      "VALIDATION_ERROR",
+      issues.map((i) => i.field + ": " + i.reason).join("; "),
+      { fields },
+      "Correct " +
+        fields.join(", ") +
+        " using the " +
+        tool +
+        " input schema and retry. Preserve all restrictions and approvals. If unsupported, stop and ask for clarification.",
+    );
+  }
   const parsed = resultInput.data;
   const reading = tool === "get_menu" || tool === "search_restaurants";
   const result = await db.transaction(async (tx) => {

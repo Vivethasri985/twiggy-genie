@@ -104,8 +104,16 @@ export function validate(p: Profile, r: Restaurant, d: Dish) {
       },
     );
 }
+// Do not use Number coercion on booleans, null, blanks, hex or exponents.
+const decimal = z
+  .string()
+  .regex(/^[0-9]+$/)
+  .max(16)
+  .transform(Number)
+  .pipe(z.int());
+const amount = z.union([money, decimal.pipe(money)]);
 const id = z.string().min(1).max(128),
-  quantity = z.number(),
+  quantity = z.union([z.number(), decimal]),
   limit = z.int().min(1).max(25);
 const ack = z.enum(["OVER_BUDGET", "HIGH_VALUE"]);
 const spice = z.int().min(0).max(5).optional();
@@ -118,16 +126,22 @@ export const inputs = {
     .strictObject({
       ...range,
       ...extra,
+      city: id
+        .optional()
+        .describe("Informational only. Search uses your profile city."),
       query: z.string().trim().max(200).optional(),
       cuisine: id.optional(),
       veg_only: z.boolean().optional(),
-      max_price: money.optional(),
+      max_price: amount.optional(),
       min_rating: z.number().min(0).max(5).optional(),
-      max_eta_minutes: money.optional(),
+      max_eta_minutes: amount.optional(),
       include_closed: z.boolean().optional(),
       limit: limit.default(10),
     })
-    .refine(ordered),
+    .refine(ordered, {
+      path: ["max_spice"],
+      message: "Must be at least min_spice",
+    }),
   get_menu: z
     .strictObject({
       ...range,
@@ -135,9 +149,15 @@ export const inputs = {
       restaurant_id: id,
       include_ineligible: z.boolean().optional(),
     })
-    .refine(ordered),
+    .refine(ordered, {
+      path: ["max_spice"],
+      message: "Must be at least min_spice",
+    }),
   add_to_cart: z.strictObject({
     ...extra,
+    restaurant_id: id
+      .optional()
+      .describe("Informational only. The dish determines the restaurant."),
     dish_id: id,
     quantity: quantity.default(1),
     replace_cart: z.boolean().optional(),
@@ -145,7 +165,10 @@ export const inputs = {
       .array(
         z.strictObject({
           dish_id: id,
-          quantity: z.int().min(1).max(20),
+          quantity: z.union([
+            z.int().min(1).max(20),
+            decimal.pipe(z.int().min(1).max(20)),
+          ]),
         }),
       )
       .max(14)
@@ -161,7 +184,7 @@ export const inputs = {
   }),
   clear_cart: z.strictObject({}),
   view_cart: z.strictObject({}),
-  preview_order: z.strictObject({ ...extra, max_total: money.optional() }),
+  preview_order: z.strictObject({ ...extra, max_total: amount.optional() }),
   place_order: z.strictObject({
     confirmation_id: id,
     acknowledge: z.array(ack).max(2).optional(),

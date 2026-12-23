@@ -258,14 +258,14 @@ export async function turn(
         call,
         emit,
       );
-      if (step.failed && !step.changed && !step.preview) {
+      if (step.failed && step.canFallback && !step.changed && !step.preview) {
         say("Gemini unavailable. Using basic search.\n");
       } else {
         next.limits = limits = step.limits;
         if (!step.preview)
           return say(
             step.failed
-              ? "Check your cart before retrying."
+              ? "Gemini is unavailable. I stopped without retrying. Please review your cart before continuing."
               : step.message || "Could you clarify which dish you want?",
           );
         prepared = step.preview;

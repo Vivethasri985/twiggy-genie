@@ -37,6 +37,74 @@ afterAll(async () => {
 });
 const blocked = (p: Promise<unknown>, code: string) =>
   expect(p).rejects.toMatchObject({ code });
+it("accepts redundant metadata and decimal strings without changing authority", async () => {
+  const { call } = await fresh("Bengaluru", "veg", ["peanut"]);
+  expect(
+    await call("search_restaurants", {
+      city: "Mumbai",
+      query: "spicy",
+      max_price: "300",
+      max_eta_minutes: "30",
+    }),
+  ).toMatchObject({ results: [{ id: "R085" }] });
+  expect(
+    await call("add_to_cart", {
+      dish_id: "D2114",
+      restaurant_id: "R001",
+      quantity: "2",
+    }),
+  ).toMatchObject({ cart: { restaurant: { id: "R085" }, total: 544 } });
+  await blocked(call("preview_order", { max_total: "543" }), "BUDGET_EXCEEDED");
+  await blocked(
+    call("add_to_cart", { dish_id: "D0001", restaurant_id: "R085" }),
+    "CART_RESTAURANT_MISMATCH",
+  );
+  await blocked(
+    call("update_cart_item", { dish_id: "D2114", quantity: "21" }),
+    "INVALID_QUANTITY",
+  );
+  expect(
+    await call("update_cart_item", { dish_id: "D2114", quantity: "0" }),
+  ).toMatchObject({ cart: { total: 0 } });
+});
+it("rejects ambiguous input and names unsupported restrictions", async () => {
+  const { call } = await fresh();
+  for (const quantity of [
+    false,
+    null,
+    "",
+    " ",
+    "-1",
+    "1.2",
+    "1e2",
+    "0x10",
+    "9007199254740993",
+  ]) {
+    await expect(
+      call("add_to_cart", { dish_id: "D0001", quantity }),
+    ).rejects.toMatchObject({
+      code: "VALIDATION_ERROR",
+      details: { fields: ["quantity"] },
+      suggestion: expect.stringContaining("quantity"),
+    });
+  }
+  for (const field of [
+    "allergens",
+    "budget",
+    "dietary",
+    "confirmation_id",
+    "acknowledge",
+    "price",
+  ]) {
+    await expect(
+      call("add_to_cart", { dish_id: "D0001", [field]: "unknown" }),
+    ).rejects.toMatchObject({
+      code: "VALIDATION_ERROR",
+      details: { fields: [field] },
+    });
+  }
+  expect(await call("view_cart")).toMatchObject({ cart: { total: 0 } });
+});
 it("validates every batch line before saving or invalidating a preview", async () => {
   const { add, call, preview, place } = await fresh();
   await add();
