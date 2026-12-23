@@ -18,7 +18,7 @@ const action =
 export default function Account() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [tokens, setTokens] = useState<Token[]>([]);
-  const [signup, setSignup] = useState(false);
+  const [tokensOpen,showTokens]=useState(false);const [signup, setSignup] = useState(false);
   const [secret, setSecret] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(true);
@@ -73,7 +73,7 @@ export default function Account() {
     }
   }
   return (
-    <main className="min-h-screen bg-[#f6f5ef] text-stone-900 px-5 py-12">
+    <main className="secondary min-h-screen  text-stone-900 px-5 py-12">
       <div className="max-w-xl mx-auto space-y-6">
         <p className="text-sm font-bold tracking-widest text-emerald-900">
           <Link href="/">← Back to Genie</Link>
@@ -86,7 +86,8 @@ export default function Account() {
               : "Welcome back"}
         </h1>
         {message && <p role="status">{message}</p>}
-        <form
+        {profile&&<div className="row"><button className={"pill "+(!tokensOpen?"dark":"")} aria-pressed={!tokensOpen} onClick={()=>showTokens(false)}>Preferences</button><button className={"pill "+(tokensOpen?"dark":"")} aria-pressed={tokensOpen} onClick={()=>showTokens(true)}>MCP tokens</button></div>}
+<form hidden={!!profile&&tokensOpen}
           key={profile ? "account" : String(signup)}
           className="space-y-4 rounded-3xl bg-white p-6 shadow-sm"
           onSubmit={(e) => {
@@ -218,7 +219,7 @@ export default function Account() {
           </button>
         </form>
         {profile ? (
-          <section className="space-y-4">
+          <section className="space-y-4"><div hidden={!tokensOpen} className="space-y-4">
             <h2 className="text-xl font-semibold">MCP access tokens</h2>
             <button
               className={action}
@@ -245,7 +246,7 @@ export default function Account() {
                 </button>
               </div>
             ))}
-            <button
+            </div><button
               className="underline"
               disabled={busy}
               onClick={() => submit("auth/sign-out", {})}

@@ -1,4 +1,5 @@
 "use client";
+import {Landing,Illustration} from "@/components/open-kitchen/Landing";
 import {ConstraintBar} from "@/components/open-kitchen/ConstraintBar";
 import {Pass,ViewToggle} from "@/components/open-kitchen/Pass";
 import {Tray,Sheet} from "@/components/open-kitchen/Tray";
@@ -15,10 +16,13 @@ const [xray,setXray]=useState(false);const [sheet,setSheet]=useState<"review"|"p
 const open=()=>setSheet("review");
 const thread=useRef<HTMLDivElement>(null);
 useEffect(()=>{const area=thread.current;if(area)area.scrollTop=area.scrollHeight},[k.messages]);
+useEffect(()=>{const v=window.visualViewport;if(!v)return;const sync=()=>document.documentElement.style.setProperty("--visual",v.height+"px");sync();v.addEventListener("resize",sync);return()=>v.removeEventListener("resize",sync)},[]);
+if(k.loading)return <main className="pendingLoad" role="status">Opening the kitchen…</main>;
+if(!k.account)return <Landing k={k}/>;
 return <main className="kitchen"><AppShell account={k.account}>{k.account&&<ViewToggle xray={xray} toggle={setXray}/>}</AppShell><ConstraintBar k={k}/>
 <div className="workspace">
 <section className="dialogue"><div className="thread" ref={thread}>
-{!last?<h1>{k.loading?"Loading…":"What are you craving today?"}</h1>:<Thread k={k}/>}
+{!last?<div className="hello"><Illustration listening={k.listening}/><h1>What are you <em>craving today?</em></h1><p>Tell me your taste, budget and timing.</p><div className="actions row">{["Something spicy under ₹300 in 30 minutes","Show me two options","My usual"].map(s=><button key={s} onClick={()=>k.send(s)}>{s}</button>)}</div></div>:<Thread k={k}/>}
 {k.notice&&<p role="alert">{k.notice}</p>}</div>
 <div className="dock">{last&&<button className="strip between" onClick={()=>setSheet("pass")}>The Pass · {last.steps.length} checks <b>View</b></button>}<button className="bar between" onClick={open}>Your tray · {k.cart?.item_count??0} items · ₹{k.cart?.total??0} <b>Review</b></button><Composer k={k}/></div></section>
 <aside>{xray?<button className="collapseTray row between" onClick={open}>Tray · {k.cart?.item_count??0} items <b>₹{k.cart?.total??0} · Review</b></button>:<Tray k={k} open={open}/>}<Pass k={k} expanded={xray} expand={()=>{history.replaceState(history.state,"","?view=xray");setXray(true)}}/></aside>

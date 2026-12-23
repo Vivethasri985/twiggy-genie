@@ -20,10 +20,10 @@ async function signup(p:Page){
 }
 test("checkout with an intervening refusal",async({page:p})=>{
  await p.goto("/");
- await expect(p.getByText(/craving today/)).toBeVisible();
+ await expect(p.getByText(/Talk to Genie/)).toBeVisible();
  if(process.env.CAPTURE_BASELINE)await p.screenshot({path:"docs/qa/before-landing.png"});
  await signup(p);
- await expect(p.getByLabel("Edit preferences")).toBeVisible();
+ await expect(p.getByLabel("Edit preferences",{exact:true})).toBeVisible();
  await send(p,intent);
  await expect(p.getByText("Mysore Masala Dosa",{exact:true})).toBeVisible();
  if(process.env.CAPTURE_BASELINE)await p.screenshot({path:"docs/qa/before-ordering.png"});

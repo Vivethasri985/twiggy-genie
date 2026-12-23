@@ -108,7 +108,7 @@ export default function Lab() {
     }
   }
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-16 text-emerald-950">
+    <main className="secondary mx-auto w-full max-w-3xl px-6 py-16 text-emerald-950">
       <Link href="/">← Genie</Link> ·{" "}
       <Link href="/evals">Evaluation report</Link>
       <h1 className="mt-12 text-5xl font-bold tracking-tight">Safety lab</h1>

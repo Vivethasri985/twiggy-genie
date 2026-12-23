@@ -73,3 +73,22 @@ button:hover,a.pill:hover{filter:brightness(.95)}
 @media(max-width:1023px){.prefs{flex-wrap:nowrap;overflow-x:auto;flex:none;padding:5px 16px;scrollbar-width:none}.prefs b{position:absolute;clip-path:inset(50%)}.prefs a,.prefs button{font-size:12px;padding:0 10px}.safety{padding:14px}}
 .timeline{background:white;border:1px solid var(--line);padding:20px;border-radius:24px;margin:10px 0;font-size:14px;color:var(--muted)}
 .timeline h3{font-size:30px}.timeline ol{display:flex;margin:22px 0}.timeline li{flex:1;border-top:4px solid var(--line);padding:10px 8px 0 0}.timeline .reached{border-color:var(--cardamom);color:var(--ok-fg);font-weight:700}.timeline time{display:block;font-size:12px}.timeline button{margin-top:8px}@media(max-width:767px){.timeline ol{display:grid;gap:4px}.timeline li{display:flex;justify-content:space-between;border-top:0;border-left:4px solid var(--line);padding:4px 10px}}
+.kitchen:not(.landing){height:var(--visual,100dvh)}.pendingLoad{margin:auto;font:500 32px Newsreader;color:var(--forest)}
+.landing{display:block;height:auto}.landing .okHead nav{gap:26px}.landing .okHead a{display:inline-flex;align-items:center;min-height:44px}
+.landingBody{width:min(93%,1360px);margin:auto;padding:clamp(32px,4vw,74px) 0}
+.hero{display:grid;grid-template-columns:56% 44%;align-items:center}
+.hero h1{font-size:clamp(44px,5.2vw,64px);line-height:1.06;letter-spacing:-.04em}
+.hero p{color:var(--ink-2);font-size:18px;max-width:530px;line-height:1.65;margin:22px 0}
+.hero .compose{max-width:660px;position:relative}.hero .actions{margin-top:20px}
+.art{position:relative;aspect-ratio:5/4;width:100%;display:grid;place-items:center}.art .mascot{width:64%;height:auto}.orbit{position:absolute;inset:0;width:100%}.steam path{animation:steam 2.8s ease-in-out infinite}.steam path:nth-child(2){animation-delay:-1s}.steam path:nth-child(3){animation-delay:-2s}
+@keyframes steam{0%{opacity:0;transform:translateY(9px)}50%{opacity:.65}100%{opacity:0;transform:translateY(-12px)}}
+#how{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:clamp(30px,4vw,64px) 0}
+#how article{border:1px solid var(--line);padding:24px;border-radius:24px;background:white;color:var(--ink-2)}
+#how article:nth-child(2){background:var(--forest);color:var(--porcelain)}#how article:nth-child(2) h2{color:inherit}
+#how svg{float:right;margin-left:8px}#how h2,#mcp h2{font-size:28px;margin-bottom:8px}
+#mcp{display:flex;align-items:center;gap:20px;justify-content:space-between;border-radius:24px;background:var(--cream);padding:24px 30px;font-size:14px}
+#mcp code{margin-left:auto;background:white;border-radius:12px;font:13px "IBM Plex Mono";padding:12px;overflow-wrap:anywhere}
+.smallNav{display:none}
+.hello{text-align:center;color:var(--muted);padding:24px 0}.hello .art{width:min(64%,325px);margin:0 auto 16px}.hello .actions{justify-content:center;margin-top:22px}.hello p{margin-top:8px}
+@media(max-width:1023px){#mcp{flex-wrap:wrap}#mcp code{margin:0}.landing .okHead nav{gap:12px}.hero h1{font-size:44px}#how article{padding:18px}}
+@media(max-width:767px){.landingBody{width:91%;padding:0 0 24px}.landing .okHead nav a:not(.pill){display:none}.hero,#how{display:flex;flex-direction:column}.hero .art{order:-1;width:190px;margin:4px auto}.hero>div{width:100%}.hero h1{font-size:clamp(39px,10vw,44px)}.hero p{font-size:16px;margin:12px auto}.hero .compose{border-radius:20px}.hero .actions{margin-top:14px}.hero .actions button{font-size:12px}#how{gap:12px}#mcp{padding:20px}.smallNav{display:flex;gap:22px;margin:18px 0}.smallNav a{padding:12px 0}.hello .art{width:160px}.hello{padding:8px 0}}
