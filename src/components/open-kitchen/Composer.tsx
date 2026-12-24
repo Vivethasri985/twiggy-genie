@@ -9,7 +9,11 @@ function observeWidth(update: () => void) {
   return () => query.removeEventListener("change", update);
 }
 export function Composer({ k }: { k: Kitchen }) {
-  const narrow = useSyncExternalStore(observeWidth, () => window.matchMedia(compact).matches, () => false);
+  const narrow = useSyncExternalStore(
+    observeWidth,
+    () => window.matchMedia(compact).matches,
+    () => false,
+  );
   return (
     <form
       className="compose"
@@ -20,9 +24,12 @@ export function Composer({ k }: { k: Kitchen }) {
     >
       <input
         aria-label="Message Genie"
-        placeholder={narrow ? "Ask Genie…" : k.account
-            ? "Ask Genie in English or Hinglish"
-            : "Something spicy, veg, under ₹300 in 30 min"
+        placeholder={
+          narrow
+            ? "Ask Genie…"
+            : k.account
+              ? "Ask Genie in English or Hinglish"
+              : "Something spicy, veg, under ₹300 in 30 min"
         }
         maxLength={500}
         value={k.input}

@@ -131,8 +131,7 @@ export function safeArgs(args: Record<string, unknown>) {
       /^(veg|jain|nonveg|eggetarian)$/.test(v)
     )
       clean[k] = v;
-    if (k === "avoid_allergens" && Array.isArray(v))
-    {
+    if (k === "avoid_allergens" && Array.isArray(v)) {
       const allowed = v.filter(
         (a) =>
           typeof a === "string" &&

@@ -1,5 +1,5 @@
-import { formatINR } from "@/lib/ui/currency";
 "use client";
+import { formatINR } from "@/lib/ui/currency";
 import { Landing, Illustration } from "@/components/open-kitchen/Landing";
 import { ConstraintBar } from "@/components/open-kitchen/ConstraintBar";
 import { Pass, ViewToggle } from "@/components/open-kitchen/Pass";
@@ -10,8 +10,16 @@ import { AppShell } from "@/components/open-kitchen/AppShell";
 import { useKitchen } from "@/components/open-kitchen/useKitchen";
 import { Composer } from "@/components/open-kitchen/Composer";
 import { Thread } from "@/components/open-kitchen/Thread";
-import type {Account} from "@/components/open-kitchen/AppShell";
-export default function Kitchen({account, children, endpoint}: {endpoint?:string; account: Account | null; children?: React.ReactNode}) {
+import type { Account } from "@/components/open-kitchen/AppShell";
+export default function Kitchen({
+  account,
+  children,
+  endpoint,
+}: {
+  endpoint?: string;
+  account: Account | null;
+  children?: React.ReactNode;
+}) {
   const k = useKitchen(account),
     last = k.messages.at(-1);
   const [xray, setXray] = useState(false);
@@ -24,7 +32,7 @@ export default function Kitchen({account, children, endpoint}: {endpoint?:string
     const observer = new ResizeObserver(() => {
       el.parentElement?.style.setProperty("--dock-h", el.offsetHeight + "px");
     });
-    observer.observe(el, {box: "border-box"});
+    observer.observe(el, { box: "border-box" });
     return () => observer.disconnect();
   }, [k.account]);
   const thread = useRef<HTMLDivElement>(null);
@@ -32,6 +40,34 @@ export default function Kitchen({account, children, endpoint}: {endpoint?:string
     const area = thread.current;
     if (area) area.scrollTop = k.messages.length === 1 ? 0 : area.scrollHeight;
   }, [k.messages]);
+  // Keep the first recommendation and its actions together above the dock.
+  useEffect(() => {
+    const area = thread.current;
+    const controls = area?.querySelector<HTMLElement>(".answer .actions");
+    const footer = dock.current;
+    if (!area || !controls || !footer || k.messages.length !== 1 || k.busy)
+      return;
+    const fit = () => {
+      if (!window.matchMedia("(max-width: 767px)").matches) return;
+      const bottom = controls.getBoundingClientRect().bottom;
+      const overlap = bottom + 8 - footer.getBoundingClientRect().top;
+      area.scrollTop = Math.max(0, area.scrollTop + Math.ceil(overlap));
+    };
+    // Recheck after the measured dock padding and web fonts have taken effect.
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(fit);
+    });
+    observer.observe(area.querySelector("article")!);
+    observer.observe(area);
+    observer.observe(controls);
+    observer.observe(footer);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [k.messages, k.busy]);
   useEffect(() => {
     const v = window.visualViewport;
     if (!v) return;
@@ -86,7 +122,8 @@ export default function Kitchen({account, children, endpoint}: {endpoint?:string
             )}
             <button className="bar between" onClick={open}>
               Your tray · {k.cart?.item_count ?? 0}{" "}
-              {k.cart?.item_count === 1 ? "item" : "items"} · {formatINR(k.cart?.total ?? 0)} <b>Review</b>
+              {k.cart?.item_count === 1 ? "item" : "items"} ·{" "}
+              {formatINR(k.cart?.total ?? 0)} <b>Review</b>
             </button>
             <Composer k={k} />
           </div>

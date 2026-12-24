@@ -22,13 +22,28 @@ Responsive checks at [360](width-360.png), [390](width-390.png), [430](width-430
 ## Verification
 
 - Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, then `pnpm e2e` with a seeded disposable loopback database and port 3000 available. Playwright starts the production build with Gemini disabled and writes the after screenshots here.
-- 65 unit and integration tests passed, including the original 58. Additional coverage checks reason generation, event privacy and compatibility, clearing preferences, allergen refusal, photo assignment and mascot states.
+- 68 unit and integration tests passed, including the previous 65. Additional coverage checks reason generation, event privacy and compatibility, clearing preferences, allergen refusal, photo assignment and mascot states.
 - [Offline evaluation](offline.json) at M8 matched the existing baseline. Dataset 36/40, adversarial 33/33, multi-turn 16/16, zero violations. Dataset cases 15, 20, 29 and 34 failed. The runner wrote into a separate directory to preserve published reports.
 - The conversation uses validated dishes and limits events, traceStart and sanitized trace completion events. The tracking stream supplies simulated progress. Review requires an explicit action after a cart edit or expired preview. For a total above a conversational budget, remove the budget before requesting a fresh preview. Profile restrictions remain locked.
-- Browser checks cover checkout, refusal, second confirmation, cancellation, trace privacy, view switching, dialog keyboard focus, reduced motion, expired preview recovery, empty state, loading and profile failure. Axe checks landing, ordering and review for serious and critical findings.
+- Browser checks cover checkout, refusal, second confirmation, cancellation, trace privacy, view switching, dialog keyboard focus, reduced motion, expired preview recovery, empty state, tray loading and failure, anonymous profile reads, protected writes and the server-rendered landing hero. Axe checks landing, ordering and review for serious and critical findings.
 - The mobile keyboard check uses a focused input and a shortened viewport. Physical keyboards, device insets, microphones, speech synthesis and screen readers still need device testing. These checks did not use hosted services or a live model.
 
-## Browser results
+## Pre-merge results
+
+All seven Chromium tests passed. Axe found zero serious or critical issues on landing, ordering and checkout review at both desktop and mobile widths. The tests check the centre of every follow-up with document.elementFromPoint at 360, 390 and 430 pixels without scrolling each button into view. See [360px](mobile-ordering-360.png) and [390px](mobile-ordering-390.png).
+
+Mobile Lighthouse 12.8.2 ran against local production builds, first signed out and then signed in using the same browser. These are single measurements. The before build was 91f539a. The signed-in screen is the initial workspace, before submitting a prompt.
+
+| Screen | Performance | Accessibility | Best practices | CLS | LCP |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Landing before | 79 | 100 | 96 | 0.0324 | 3.97 s |
+| Landing after | 77 | 100 | 100 | 0 | 3.53 s |
+| Signed in before | 75 | 100 | 100 | 0.4824 | 1.30 s |
+| Signed in after | 100 | 100 | 100 | 0.00056 | 0.94 s |
+
+The signed-in screen met the targets. Landing performance remains below 85. Lighthouse flagged main-thread work and unused JavaScript. A separate optional conversation audit did not detect a dish after navigation, so it has no valid score. Playwright verified ordering separately. No full dataset evaluation was run for these fixes.
+
+## Historical browser results at 91f539a
 
 All five Playwright scenarios passed. Axe reported zero serious or critical violations on the six audited combinations of screen and viewport.
 
@@ -39,4 +54,4 @@ Mobile Lighthouse 12.8.2 used Chrome against the local production build. For the
 | Landing | 89 | 100 | 96 |
 | Conversation | 78 | 100 | 100 |
 
-Both performance scores fell below 90. Lighthouse flagged layout shifts and responsive image delivery as the conversation loaded. Prioritizing the first image gave no measurable improvement over the first run (79). Landing diagnostics included render blocking, unused JavaScript and a console error. The signed-out profile request returns 401 by design. The audit did not isolate the exact console message.
+Both performance scores fell below 90. Lighthouse flagged layout shifts and responsive image delivery as the conversation loaded. Prioritizing the first image gave no measurable improvement over the first run (79). Landing diagnostics included render blocking, unused JavaScript and a console error. At that revision signed-out profile requests returned 401. The audit did not isolate the exact console message.

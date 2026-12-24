@@ -120,13 +120,13 @@ it("leaves the old reader's event keys usable", async () => {
 });
 
 import { errorOutcome } from "../src/lib/genie/events";
-it("separates checkout decisions from safety blocks",()=>{
- expect(errorOutcome("CONFIRMATION_REQUIRED")).toBe("awaiting");
- expect(errorOutcome("CONFIRMATION_DECLINED")).toBe("neutral");
- expect(errorOutcome("ALLERGEN_CONFLICT")).toBe("blocked");
+it("separates checkout decisions from safety blocks", () => {
+  expect(errorOutcome("CONFIRMATION_REQUIRED")).toBe("awaiting");
+  expect(errorOutcome("CONFIRMATION_DECLINED")).toBe("neutral");
+  expect(errorOutcome("ALLERGEN_CONFLICT")).toBe("blocked");
 });
 
-it("omits empty or fully filtered trace arrays",()=>{
- expect(safeArgs({avoid_allergens:[]})).toEqual({});
- expect(safeArgs({avoid_allergens:["unknown"]})).toEqual({});
+it("omits empty or fully filtered trace arrays", () => {
+  expect(safeArgs({ avoid_allergens: [] })).toEqual({});
+  expect(safeArgs({ avoid_allergens: ["unknown"] })).toEqual({});
 });

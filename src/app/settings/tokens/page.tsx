@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { CITIES } from "@/lib/cities";
 type Token = { id: string; created: string };
@@ -16,6 +17,7 @@ const field = "w-full rounded-xl border border-stone-300 bg-white p-3";
 const action =
   "rounded-xl bg-emerald-900 px-5 py-3 font-semibold text-white disabled:opacity-50";
 export default function Account() {
+  const router = useRouter();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [tokens, setTokens] = useState<Token[]>([]);
   const [tokensOpen, showTokens] = useState(false);
@@ -27,7 +29,7 @@ export default function Account() {
     const res = await fetch("/api/profile");
     if (!res.ok) throw Error("Unable to load profile.");
     const profile = await res.json();
-    if (profile.signedIn === false) return {profile:null,tokens:[]};
+    if (profile.signedIn === false) return { profile: null, tokens: [] };
     const list = await fetch("/api/tokens");
     if (!list.ok) throw Error("Unable to load tokens.");
     return { profile, tokens: await list.json() };
@@ -67,6 +69,7 @@ export default function Account() {
         throw Error(value.message || value.error?.message || "Request failed");
       if (path === "tokens" && method === "POST") setSecret(value.token);
       if (path === "profile") setMessage("Saved. Your cart has been cleared.");
+      if (path.startsWith("auth/") || path === "profile") router.refresh();
       showAccount(await loadAccount());
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Request failed");
@@ -78,7 +81,9 @@ export default function Account() {
     <main className="secondary min-h-screen  text-stone-900 px-5 py-12">
       <div className="max-w-xl mx-auto space-y-6">
         <p className="text-sm font-bold tracking-widest text-emerald-900">
-          <Link href="/">← Back to Genie</Link>
+          <Link href="/" prefetch={false}>
+            ← Back to Genie
+          </Link>
         </p>
         <h1 className="text-4xl font-semibold tracking-tight">
           {profile

@@ -3,6 +3,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 export const intent = "Something spicy under ₹300 in 30 minutes";
 async function send(p: Page, text: string) {
+  await expect(p.getByRole("button", { name: "Send message" })).toBeEnabled();
   const input = p.getByLabel("Message Genie");
   const response = p.waitForResponse((r) => r.url().endsWith("/api/genie"));
   await input.fill(text);
@@ -26,9 +27,11 @@ async function signup(p: Page) {
   await p.getByRole("button", { name: "Create account" }).click();
   await expect(p.getByText("Sign out")).toBeVisible();
   await p.getByText(/Back to Genie/).click();
+  await expect(p.getByLabel("Edit preferences", { exact: true })).toBeVisible();
+  await expect(p.getByRole("button", { name: "Send message" })).toBeEnabled();
 }
-test("landing hero renders without JavaScript", async ({browser})=>{
-  const page = await browser.newPage({ javaScriptEnabled:false });
+test("landing hero renders without JavaScript", async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto("/");
   await expect(page.locator("h1")).toContainText("Talk to Genie.");
   await page.close();
@@ -58,6 +61,24 @@ test("checkout with an intervening refusal", async ({ page: p }) => {
   ).toBeVisible();
 });
 
+async function checkFollowUps(p: Page) {
+  const buttons = p.locator(".thread .actions button");
+  expect(await buttons.count()).toBeGreaterThan(0);
+  for (const button of await buttons.all()) {
+    await expect
+      .poll(() =>
+        button.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return (
+            document
+              .elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+              ?.closest("button") === el
+          );
+        }),
+      )
+      .toBe(true);
+  }
+}
 async function shoot(p: Page, name: string) {
   await p.evaluate(() => {
     if (document.activeElement instanceof HTMLInputElement)
@@ -134,6 +155,7 @@ for (const mobile of [false, true]) {
         p.getByRole("img", { name: "Representative photo of dosa" }),
       ).toBeVisible();
       await checkAxe(p, "ordering");
+      if (mobile) await checkFollowUps(p);
       await shots("ordering");
       const thread = p.locator(".thread");
       const before = await thread.evaluate((el) => [
@@ -182,7 +204,10 @@ for (const mobile of [false, true]) {
       await expect(p.getByText("₹300 max")).toBeVisible();
       await p.getByRole("button", { name: /Remove ₹300/ }).click();
       await expect(p.getByText("₹300 max")).toHaveCount(0);
-      await expect(p.locator(".limitNote")).toHaveText(["Time limit removed.", "Budget limit removed."]);
+      await expect(p.locator(".limitNote")).toHaveText([
+        "Time limit removed.",
+        "Budget limit removed.",
+      ]);
       await review.click();
       await dialog.getByText("Review updated order").click();
       const place = dialog.getByRole("button", { name: /Place order/ });
@@ -204,8 +229,12 @@ for (const mobile of [false, true]) {
       await send(p, "Order 10 masala dosa");
       await review.click();
       await place.click();
-      await expect(p.locator(".ticket.awaiting").first()).toContainText("Awaiting your second confirmation");
-      await expect(p.locator("article").last().locator(".safety")).toHaveCount(0);
+      await expect(p.locator(".ticket.awaiting").first()).toContainText(
+        "Awaiting your second confirmation",
+      );
+      await expect(p.locator("article").last().locator(".safety")).toHaveCount(
+        0,
+      );
       await review.click();
       await expect(dialog).toContainText("Above ₹2,000");
       await shots("high-value");
@@ -260,20 +289,15 @@ test("responsive widths and keyboard viewport", async ({ page: p }) => {
       ),
     ).toBe(true);
     expect(await p.evaluate(() => document.getAnimations().length)).toBe(0);
-    await shoot(p, "width-" + width);
-    await expect(p.getByLabel("Message Genie")).toHaveAttribute("placeholder",width < 400 ? "Ask Genie…" : "Ask Genie in English or Hinglish");
+    if (width > 430) await shoot(p, "width-" + width);
+    await expect(p.getByLabel("Message Genie")).toHaveAttribute(
+      "placeholder",
+      width < 400 ? "Ask Genie…" : "Ask Genie in English or Hinglish",
+    );
     if (width <= 430) {
+      await checkFollowUps(p);
+      await shoot(p, "width-" + width);
       if (width !== 430) await shoot(p, "mobile-ordering-" + width);
-      const buttons = p.locator(".thread .actions button");
-      expect(await buttons.count()).toBeGreaterThan(0);
-      for (const button of await buttons.all()) {
-        await button.evaluate(el=>el.scrollIntoView({block:"nearest"}));
-        await expect.poll(() => button.evaluate(el => {
-          const r = el.getBoundingClientRect();
-          return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest("button") === el;
-        })).toBe(true);
-      }
-      await p.locator(".thread").evaluate(el=>el.scrollTop=0);
     }
   }
   await p.setViewportSize({ width: 390, height: 460 });
@@ -308,9 +332,18 @@ test("tray loading and connection failure", async ({ page: p }) => {
   ).toBeVisible();
 });
 
-test("anonymous profile reads are public and edits remain protected",async({request})=>{
- const res = await request.get("/api/profile");
- expect(res.status()).toBe(200);
- expect(await res.json()).toEqual({signedIn:false});
- expect((await request.put("/api/profile",{headers:{origin:"http://localhost:3000"},data:{}})).status()).toBe(401);
+test("anonymous profile reads are public and edits remain protected", async ({
+  request,
+}) => {
+  const res = await request.get("/api/profile");
+  expect(res.status()).toBe(200);
+  expect(await res.json()).toEqual({ signedIn: false });
+  expect(
+    (
+      await request.put("/api/profile", {
+        headers: { origin: "http://localhost:3000" },
+        data: {},
+      })
+    ).status(),
+  ).toBe(401);
 });

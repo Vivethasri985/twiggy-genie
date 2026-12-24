@@ -123,7 +123,10 @@ export async function connect(id: string, emit: Emit) {
           ...base(),
           outcome: "ok",
           status:
-            "results" in data ? data.results.length + (data.results.length === 1 ? " restaurant" : " restaurants") : "OK",
+            "results" in data
+              ? data.results.length +
+                (data.results.length === 1 ? " restaurant" : " restaurants")
+              : "OK",
         },
       });
       if ("cart" in data) emit({ cart: data.cart });

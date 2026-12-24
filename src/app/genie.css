@@ -592,7 +592,9 @@ a.pill:hover {
 .blocked > b {
   color: var(--warn-fg);
 }
-.ticket.neutral { color: var(--ink-2); }
+.ticket.neutral {
+  color: var(--ink-2);
+}
 .ticket.awaiting,
 .ticket.pending {
   border-color: var(--turmeric);
@@ -1105,21 +1107,60 @@ a.pill:hover {
 }
 
 @media (max-width: 767px) {
-  .dialogue { position: relative; }
-  .dialogue .dock { position: absolute; inset: auto 0 0; background: var(--cream); }
+  .dialogue {
+    position: relative;
+  }
+  .dialogue .dock {
+    position: absolute;
+    inset: auto 0 0;
+    background: var(--cream);
+  }
   .dialogue .thread {
     padding-bottom: calc(var(--dock-h, 170px) + 12px);
     scroll-padding-bottom: calc(var(--dock-h, 170px) + 12px);
+    clip-path: inset(0 0 var(--dock-h, 170px));
   }
 }
 
-.profileShort { display: none; }
+.profileShort {
+  display: none;
+}
 @media (width < 640px) {
-  .prefs { mask-image: linear-gradient(to left, transparent, black 20px); padding-right: 24px; }
-  .profileFull { display: none; }
-  .profileShort { display: inline; }
+  .prefs {
+    mask-image: linear-gradient(to left, transparent, black 20px);
+    padding-right: 24px;
+  }
+  .profileFull {
+    display: none;
+  }
+  .profileShort {
+    display: inline;
+  }
 }
 
-#mcp code { overflow-wrap: anywhere; }
+#mcp code {
+  overflow-wrap: anywhere;
+}
 
-.limitNote { text-align: center; color: var(--muted); font-size: 14px; margin: 8px auto; }
+.limitNote {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  margin: 8px auto;
+}
+
+@media (max-width: 430px) {
+  .thread .actions button {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .thread .food {
+    height: clamp(112px, 15dvh, 150px);
+  }
+  .thread .info {
+    padding-block: 8px;
+  }
+  .thread .info h3 {
+    margin-block: 2px;
+  }
+}

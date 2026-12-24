@@ -21,12 +21,15 @@ export function ConstraintBar({ k }: { k: Kitchen }) {
         className="locked"
         key={label}
         aria-label={
+          (profile && compact !== label ? compact + " · " : "") +
           label +
           (profile ? " · profile. Edit preferences" : " · chat restriction")
         }
       >
         <LockKeyhole size={13} />
-        <span className={profile ? "profileFull" : undefined}>{label} · {profile ? "profile" : "chat"}</span>
+        <span className={profile ? "profileFull" : undefined}>
+          {label} · {profile ? "profile" : "chat"}
+        </span>
         {profile && <span className="profileShort">{compact}</span>}
       </Link>
     );
@@ -48,12 +51,15 @@ export function ConstraintBar({ k }: { k: Kitchen }) {
     <div className="prefs">
       <b>Active preferences</b>
       {locked(diets[p.diet], true, p.diet === "veg" ? "Veg" : diets[p.diet])}
-      {p.allergens.map((a) => locked(exclusion(a), true, "No " + a.replaceAll("_", " ")))}
+      {p.allergens.map((a) =>
+        locked(exclusion(a), true, "No " + a.replaceAll("_", " ")),
+      )}
       {l?.diet && l.diet !== p.diet && locked(diets[l.diet], false)}
       {l?.avoid
         .filter((a) => !p.allergens.includes(a))
         .map((a) => locked(exclusion(a), false))}
-      {l?.budget && chip("budget", formatINR(l.budget) + " max", formatINR(l.budget))}
+      {l?.budget &&
+        chip("budget", formatINR(l.budget) + " max", formatINR(l.budget))}
       {l?.minutes &&
         chip("minutes", "Within " + l.minutes + " min", l.minutes + " minute")}
       {l && l.minSpice !== null

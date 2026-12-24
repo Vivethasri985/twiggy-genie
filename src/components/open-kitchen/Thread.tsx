@@ -65,8 +65,8 @@ const Turn = memo(function Turn({
             m.dishes.items.map((d, i) => (
               <div className="option row" key={d.id}>
                 <span>
-                  {i + 1}. {d.name} · {d.restaurant.name} · {formatINR(d.price)} · ~
-                  {d.eta_minutes} min
+                  {i + 1}. {d.name} · {d.restaurant.name} · {formatINR(d.price)}{" "}
+                  · ~{d.eta_minutes} min
                 </span>
                 {active && (
                   <button
@@ -125,26 +125,33 @@ export function Thread({ k }: { k: Kitchen }) {
       <div role="status" className="sr-only">
         {k.busy ? "Working…" : k.messages.at(-1)?.reply}
       </div>
-      {k.messages.map((m, i) => m.note ? (
-        m.reply && !(k.messages[i-1]?.note && k.messages[i-1].reply === m.reply) ? <p key={i} className="limitNote">{m.reply}</p> : null
-      ) : (
-        <Turn
-          pose={mood({
-            busy: i === k.messages.length - 1 && k.busy,
-            listening: i === k.messages.length - 1 && k.listening,
-            tickets: m.steps,
-            live: tracker.state === "Live" && i === k.messages.length - 1,
-            success: tracker.success && i === k.messages.length - 1,
-          })}
-          quantity={k.cart?.item_count ?? 0}
-          key={i}
-          m={m}
-          first={!i}
-          active={!k.busy && i === k.messages.length - 1}
-          limits={k.limits}
-          send={k.send}
-        />
-      ))}
+      {k.messages.map((m, i) =>
+        m.note ? (
+          m.reply &&
+          !(k.messages[i - 1]?.note && k.messages[i - 1].reply === m.reply) ? (
+            <p key={i} className="limitNote">
+              {m.reply}
+            </p>
+          ) : null
+        ) : (
+          <Turn
+            pose={mood({
+              busy: i === k.messages.length - 1 && k.busy,
+              listening: i === k.messages.length - 1 && k.listening,
+              tickets: m.steps,
+              live: tracker.state === "Live" && i === k.messages.length - 1,
+              success: tracker.success && i === k.messages.length - 1,
+            })}
+            quantity={k.cart?.item_count ?? 0}
+            key={i}
+            m={m}
+            first={!i}
+            active={!k.busy && i === k.messages.length - 1}
+            limits={k.limits}
+            send={k.send}
+          />
+        ),
+      )}
       <OrderTimeline tracker={tracker} send={k.send} />
     </>
   );

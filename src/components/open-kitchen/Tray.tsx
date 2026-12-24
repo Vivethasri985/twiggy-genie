@@ -47,7 +47,9 @@ function BudgetIndicator({ total, budget }: { total: number; budget: number }) {
       <div
         className="meter"
         role="img"
-        aria-label={formatINR(total) + " of " + formatINR(budget) + " budget used"}
+        aria-label={
+          formatINR(total) + " of " + formatINR(budget) + " budget used"
+        }
       >
         <div
           style={{
@@ -59,7 +61,8 @@ function BudgetIndicator({ total, budget }: { total: number; budget: number }) {
       <div className="row between">
         <span>Budget {formatINR(budget)}</span>
         <b>
-          {formatINR(Math.abs(budget - total))} {total > budget ? "over" : "left"}
+          {formatINR(Math.abs(budget - total))}{" "}
+          {total > budget ? "over" : "left"}
         </b>
       </div>
     </div>
@@ -137,7 +140,9 @@ export function Tray({
           </b>
         </div>
       )}
-      {k.loading ? <p role="status">Loading your tray…</p> : cart?.items.length ? (
+      {k.loading ? (
+        <p role="status">Loading your tray…</p>
+      ) : cart?.items.length ? (
         <>
           <p>
             {cart.restaurant?.name}
@@ -187,7 +192,9 @@ export function Tray({
                 {[
                   diets[limits?.diet ?? account?.diet ?? ""],
                   ...(limits?.avoid ?? account?.allergens ?? []).map(exclusion),
-                ].filter(Boolean).join(" · ")}
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
               <div className="control">
                 <ShieldCheck size={21} />
@@ -199,8 +206,8 @@ export function Tray({
           )}
           {over && (
             <p role="alert">
-              {formatINR(cart.total - limits!.budget!)} above your chat limit. Reduce the
-              quantity or remove the budget limit to continue.
+              {formatINR(cart.total - limits!.budget!)} above your chat limit.
+              Reduce the quantity or remove the budget limit to continue.
             </p>
           )}
           {extra && (

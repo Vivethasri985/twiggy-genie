@@ -26,9 +26,12 @@ export function SafetyIntervention({
         : t.status === "RESTAURANT_CLOSED"
           ? "The restaurant isn't taking orders right now."
           : budget && d?.total && d.budget
-            ? "That would cost " + formatINR(d.total) +
-              ", " + formatINR((d.total - d.budget)) +
-              " above your " + formatINR(d.budget) +
+            ? "That would cost " +
+              formatINR(d.total) +
+              ", " +
+              formatINR(d.total - d.budget) +
+              " above your " +
+              formatINR(d.budget) +
               " limit."
             : "Your tray can only contain dishes from one available restaurant in your city.";
   return (
@@ -36,8 +39,8 @@ export function SafetyIntervention({
       <b className="row">
         <ShieldAlert size={20} />
         {budget
-            ? "Order exceeds the limit"
-            : "I haven't added " + (d?.dish_name ?? "that dish")}
+          ? "Order exceeds the limit"
+          : "I haven't added " + (d?.dish_name ?? "that dish")}
       </b>
       <p>{message} Your tray is unchanged.</p>
       {active && (
