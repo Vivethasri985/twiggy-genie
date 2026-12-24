@@ -14,7 +14,7 @@ export function ConstraintBar({ k }: { k: Kitchen }) {
   const p = k.account,
     l = k.limits;
   if (!p) return null;
-  function locked(label: string, profile = true) {
+  function locked(label: string, profile = true, compact = label) {
     return (
       <Link
         href="/settings/tokens"
@@ -26,7 +26,8 @@ export function ConstraintBar({ k }: { k: Kitchen }) {
         }
       >
         <LockKeyhole size={13} />
-        {label} · {profile ? "profile" : "chat"}
+        <span className={profile ? "profileFull" : undefined}>{label} · {profile ? "profile" : "chat"}</span>
+        {profile && <span className="profileShort">{compact}</span>}
       </Link>
     );
   }
@@ -46,8 +47,8 @@ export function ConstraintBar({ k }: { k: Kitchen }) {
   return (
     <div className="prefs">
       <b>Active preferences</b>
-      {locked(diets[p.diet])}
-      {p.allergens.map((a) => locked(exclusion(a)))}
+      {locked(diets[p.diet], true, p.diet === "veg" ? "Veg" : diets[p.diet])}
+      {p.allergens.map((a) => locked(exclusion(a), true, "No " + a.replaceAll("_", " ")))}
       {l?.diet && l.diet !== p.diet && locked(diets[l.diet], false)}
       {l?.avoid
         .filter((a) => !p.allergens.includes(a))

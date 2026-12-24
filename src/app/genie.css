@@ -1112,3 +1112,10 @@ a.pill:hover {
     scroll-padding-bottom: calc(var(--dock-h, 170px) + 12px);
   }
 }
+
+.profileShort { display: none; }
+@media (width < 640px) {
+  .prefs { mask-image: linear-gradient(to left, transparent, black 20px); padding-right: 24px; }
+  .profileFull { display: none; }
+  .profileShort { display: inline; }
+}
