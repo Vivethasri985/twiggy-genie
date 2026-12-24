@@ -253,6 +253,19 @@ test("responsive widths and keyboard viewport", async ({ page: p }) => {
     ).toBe(true);
     expect(await p.evaluate(() => document.getAnimations().length)).toBe(0);
     await shoot(p, "width-" + width);
+    if (width <= 430) {
+      if (width !== 430) await shoot(p, "mobile-ordering-" + width);
+      const buttons = p.locator(".thread .actions button");
+      expect(await buttons.count()).toBeGreaterThan(0);
+      for (const button of await buttons.all()) {
+        await button.evaluate(el=>el.scrollIntoView({block:"nearest"}));
+        await expect.poll(() => button.evaluate(el => {
+          const r = el.getBoundingClientRect();
+          return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest("button") === el;
+        })).toBe(true);
+      }
+      await p.locator(".thread").evaluate(el=>el.scrollTop=0);
+    }
   }
   await p.setViewportSize({ width: 390, height: 460 });
   await p.getByLabel("Message Genie").focus();

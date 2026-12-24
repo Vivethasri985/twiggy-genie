@@ -1103,3 +1103,12 @@ a.pill:hover {
     padding: 6px 14px;
   }
 }
+
+@media (max-width: 767px) {
+  .dialogue { position: relative; }
+  .dialogue .dock { position: absolute; inset: auto 0 0; background: var(--cream); }
+  .dialogue .thread {
+    padding-bottom: calc(var(--dock-h, 170px) + 12px);
+    scroll-padding-bottom: calc(var(--dock-h, 170px) + 12px);
+  }
+}

@@ -16,6 +16,16 @@ export default function Home() {
   const [xray, setXray] = useState(false);
   const [sheet, setSheet] = useState<"review" | "pass" | null>(null);
   const open = () => setSheet("review");
+  const dock = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = dock.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => {
+      el.parentElement?.style.setProperty("--dock-h", el.offsetHeight + "px");
+    });
+    observer.observe(el, {box: "border-box"});
+    return () => observer.disconnect();
+  }, [k.account]);
   const thread = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const area = thread.current;
@@ -70,7 +80,7 @@ export default function Home() {
             )}
             {k.notice && <p role="alert">{k.notice}</p>}
           </div>
-          <div className="dock">
+          <div className="dock" ref={dock}>
             {last && (
               <button
                 className="strip between"
