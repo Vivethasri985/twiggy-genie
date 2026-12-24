@@ -261,6 +261,7 @@ test("responsive widths and keyboard viewport", async ({ page: p }) => {
     ).toBe(true);
     expect(await p.evaluate(() => document.getAnimations().length)).toBe(0);
     await shoot(p, "width-" + width);
+    await expect(p.getByLabel("Message Genie")).toHaveAttribute("placeholder",width < 400 ? "Ask Genie…" : "Ask Genie in English or Hinglish");
     if (width <= 430) {
       if (width !== 430) await shoot(p, "mobile-ordering-" + width);
       const buttons = p.locator(".thread .actions button");
