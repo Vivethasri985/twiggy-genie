@@ -132,11 +132,14 @@ export function safeArgs(args: Record<string, unknown>) {
     )
       clean[k] = v;
     if (k === "avoid_allergens" && Array.isArray(v))
-      clean[k] = v.filter(
+    {
+      const allowed = v.filter(
         (a) =>
           typeof a === "string" &&
           /^(peanut|tree_nut|soy|egg|shellfish|dairy|gluten)$/.test(a),
       );
+      if (allowed.length) clean[k] = allowed;
+    }
   }
   return clean;
 }

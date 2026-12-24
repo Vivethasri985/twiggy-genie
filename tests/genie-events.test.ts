@@ -125,3 +125,8 @@ it("separates checkout decisions from safety blocks",()=>{
  expect(errorOutcome("CONFIRMATION_DECLINED")).toBe("neutral");
  expect(errorOutcome("ALLERGEN_CONFLICT")).toBe("blocked");
 });
+
+it("omits empty or fully filtered trace arrays",()=>{
+ expect(safeArgs({avoid_allergens:[]})).toEqual({});
+ expect(safeArgs({avoid_allergens:["unknown"]})).toEqual({});
+});

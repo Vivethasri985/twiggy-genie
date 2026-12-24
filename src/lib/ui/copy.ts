@@ -24,7 +24,7 @@ export function describe(t: Ticket, city: string) {
       "Searched " +
       city +
       " with your limits. " +
-      t.status.replace(/^1 restaurants$/, "1 restaurant") +
+      t.status +
       " matched."
     );
   return summaries[t.name] ?? t.status;
