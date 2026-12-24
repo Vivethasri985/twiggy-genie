@@ -52,7 +52,7 @@ export function Illustration({ listening }: { listening: boolean }) {
     </div>
   );
 }
-export function Landing({ k, hero }: { k: Kitchen; hero: React.ReactNode }) {
+export function Landing({ k, hero, endpoint }: { endpoint?:string; k: Kitchen; hero: React.ReactNode }) {
   return (
     <main className="kitchen landing">
       <AppShell account={null}>
@@ -124,7 +124,7 @@ export function Landing({ k, hero }: { k: Kitchen; hero: React.ReactNode }) {
               Inspector.
             </p>
           </div>
-          <code>{typeof window !== "undefined" ? location.host : ""}/mcp</code>
+          <code>{endpoint}</code>
           <Link href="/settings/tokens" className="pill dark">
             Get a token
           </Link>

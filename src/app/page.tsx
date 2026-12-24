@@ -7,8 +7,14 @@ import Kitchen from "./Kitchen";
 import "./genie.css";
 
 export default async function Home() {
-  const session = await auth().api.getSession({headers: await headers()});
-  if (!session) return <Kitchen account={null}>
+  const requestHeaders = await headers();
+  const session = await auth().api.getSession({headers: requestHeaders});
+  if (!session) {
+    const host = requestHeaders.get("host");
+    const scheme = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host ?? "") ? "http" : "https";
+    const base = process.env.NEXT_PUBLIC_SITE_URL || (host && scheme + "://" + host);
+    if (!base) throw new Error("Missing site URL");
+    return <Kitchen account={null} endpoint={new URL("/mcp", base).href}>
             <h1>
               Talk to Genie.
               <br />
@@ -22,6 +28,7 @@ export default async function Home() {
               places an order without you.
             </p>
   </Kitchen>;
+  }
   const [row] = await db.select({city: profile.city, diet: profile.diet, allergens: profile.allergens, budget: profile.budget, addressLine: profile.addressLine}).from(profile).where(eq(profile.userId,session.user.id));
   if (!row) throw new Error("Missing ordering profile");
   return <Kitchen key={session.user.id} account={{...row,initial:Array.from(session.user.name.trim())[0]?.toUpperCase()}} />;

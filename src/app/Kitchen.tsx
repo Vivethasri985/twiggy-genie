@@ -11,7 +11,7 @@ import { useKitchen } from "@/components/open-kitchen/useKitchen";
 import { Composer } from "@/components/open-kitchen/Composer";
 import { Thread } from "@/components/open-kitchen/Thread";
 import type {Account} from "@/components/open-kitchen/AppShell";
-export default function Kitchen({account, children}: {account: Account | null; children?: React.ReactNode}) {
+export default function Kitchen({account, children, endpoint}: {endpoint?:string; account: Account | null; children?: React.ReactNode}) {
   const k = useKitchen(account),
     last = k.messages.at(-1);
   const [xray, setXray] = useState(false);
@@ -41,7 +41,7 @@ export default function Kitchen({account, children}: {account: Account | null; c
     v.addEventListener("resize", sync);
     return () => v.removeEventListener("resize", sync);
   }, []);
-  if (!k.account) return <Landing k={k} hero={children} />;
+  if (!k.account) return <Landing k={k} endpoint={endpoint} hero={children} />;
   return (
     <main className="kitchen">
       <AppShell account={k.account}>

@@ -1119,3 +1119,5 @@ a.pill:hover {
   .profileFull { display: none; }
   .profileShort { display: inline; }
 }
+
+#mcp code { overflow-wrap: anywhere; }
