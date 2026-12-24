@@ -1,3 +1,4 @@
+import { formatINR } from "@/lib/ui/currency";
 import { ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import type { Trace } from "@/lib/genie/events";
@@ -25,12 +26,9 @@ export function SafetyIntervention({
         : t.status === "RESTAURANT_CLOSED"
           ? "The restaurant isn't taking orders right now."
           : budget && d?.total && d.budget
-            ? "That would cost ₹" +
-              d.total +
-              ", ₹" +
-              (d.total - d.budget) +
-              " above your ₹" +
-              d.budget +
+            ? "That would cost " + formatINR(d.total) +
+              ", " + formatINR((d.total - d.budget)) +
+              " above your " + formatINR(d.budget) +
               " limit."
             : "Your tray can only contain dishes from one available restaurant in your city.";
   return (

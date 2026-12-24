@@ -1,3 +1,4 @@
+import { formatINR } from "@/lib/ui/currency";
 import { Clock3 } from "lucide-react";
 import type { DishCard } from "@/lib/genie/events";
 import { FoodPhoto } from "./FoodPhoto";
@@ -15,7 +16,7 @@ function WhyThisPick({ dish }: { dish: DishCard }) {
               : r.kind === "allergen_not_listed"
                 ? title(r.allergen) + " not listed"
                 : r.kind === "under_budget"
-                  ? "₹" + r.amount + " under budget"
+                  ? formatINR(r.amount) + " under budget"
                   : r.kind === "under_time"
                     ? r.minutes + " min under your limit"
                     : "Open now"}
@@ -48,7 +49,7 @@ export function DishRecommendation({
           · ★ {d.rating}
         </p>
         <div className="price row">
-          <strong>₹{d.price}</strong>
+          <strong>{formatINR(d.price)}</strong>
           <Clock3 size={15} /> ~{d.eta_minutes} min{" "}
           <span>Spice {d.spice_level}/5</span>
         </div>

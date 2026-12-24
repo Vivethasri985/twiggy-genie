@@ -1,3 +1,4 @@
+import { formatINR } from "@/lib/ui/currency";
 "use client";
 import { Landing, Illustration } from "@/components/open-kitchen/Landing";
 import { ConstraintBar } from "@/components/open-kitchen/ConstraintBar";
@@ -85,8 +86,7 @@ export default function Kitchen({account}: {account: Account | null}) {
             )}
             <button className="bar between" onClick={open}>
               Your tray · {k.cart?.item_count ?? 0}{" "}
-              {k.cart?.item_count === 1 ? "item" : "items"} · ₹
-              {k.cart?.total ?? 0} <b>Review</b>
+              {k.cart?.item_count === 1 ? "item" : "items"} · {formatINR(k.cart?.total ?? 0)} <b>Review</b>
             </button>
             <Composer k={k} />
           </div>
@@ -96,7 +96,7 @@ export default function Kitchen({account}: {account: Account | null}) {
             <button className="collapseTray row between" onClick={open}>
               Tray · {k.cart?.item_count ?? 0}{" "}
               {k.cart?.item_count === 1 ? "item" : "items"}{" "}
-              <b>₹{k.cart?.total ?? 0} · Review</b>
+              <b>{formatINR(k.cart?.total ?? 0)} · Review</b>
             </button>
           ) : (
             <Tray k={k} open={open} />

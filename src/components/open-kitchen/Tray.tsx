@@ -1,3 +1,4 @@
+import { formatINR } from "@/lib/ui/currency";
 import { diets, exclusion } from "./ConstraintBar";
 import { Minus, Plus, ShoppingBag, ShieldCheck, X } from "lucide-react";
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
@@ -46,7 +47,7 @@ function BudgetIndicator({ total, budget }: { total: number; budget: number }) {
       <div
         className="meter"
         role="img"
-        aria-label={"₹" + total + " of ₹" + budget + " budget used"}
+        aria-label={formatINR(total) + " of " + formatINR(budget) + " budget used"}
       >
         <div
           style={{
@@ -56,9 +57,9 @@ function BudgetIndicator({ total, budget }: { total: number; budget: number }) {
         />
       </div>
       <div className="row between">
-        <span>Budget ₹{budget}</span>
+        <span>Budget {formatINR(budget)}</span>
         <b>
-          ₹{Math.abs(budget - total)} {total > budget ? "over" : "left"}
+          {formatINR(Math.abs(budget - total))} {total > budget ? "over" : "left"}
         </b>
       </div>
     </div>
@@ -162,7 +163,7 @@ export function Tray({
                   <Plus size={16} />
                 </button>
               </div>
-              <b>₹{line_total}</b>
+              <b>{formatINR(line_total)}</b>
             </div>
           ))}
           <div className="row between">
@@ -170,7 +171,7 @@ export function Tray({
           </div>
           <div className="row between total">
             <b>Total</b>
-            <b>₹{cart.total}</b>
+            <b>{formatINR(cart.total)}</b>
           </div>
           {budget && <BudgetIndicator total={cart.total} budget={budget} />}
           <p>
@@ -198,7 +199,7 @@ export function Tray({
           )}
           {over && (
             <p role="alert">
-              ₹{cart.total - limits!.budget!} above your chat limit. Reduce the
+              {formatINR(cart.total - limits!.budget!)} above your chat limit. Reduce the
               quantity or remove the budget limit to continue.
             </p>
           )}
@@ -207,7 +208,7 @@ export function Tray({
               {[
                 cart.total > 2000 ? "Above ₹2,000" : "",
                 account?.budget && cart.total > account.budget
-                  ? "Above your ₹" + account.budget + " budget"
+                  ? "Above your " + formatINR(account.budget) + " budget"
                   : "",
               ]
                 .filter(Boolean)
@@ -231,8 +232,8 @@ export function Tray({
                   onClick={() => closeAndSend("yes")}
                 >
                   {extra
-                    ? "Confirm ₹" + cart.total + " again"
-                    : "Place order · ₹" + cart.total}
+                    ? "Confirm " + formatINR(cart.total) + " again"
+                    : "Place order · " + formatINR(cart.total)}
                 </button>
               ) : (
                 <button

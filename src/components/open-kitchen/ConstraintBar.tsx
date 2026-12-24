@@ -1,3 +1,4 @@
+import { formatINR } from "@/lib/ui/currency";
 import Link from "next/link";
 import { LockKeyhole, X } from "lucide-react";
 import { title } from "./DishRecommendation";
@@ -51,7 +52,7 @@ export function ConstraintBar({ k }: { k: Kitchen }) {
       {l?.avoid
         .filter((a) => !p.allergens.includes(a))
         .map((a) => locked(exclusion(a), false))}
-      {l?.budget && chip("budget", "₹" + l.budget + " max", "₹" + l.budget)}
+      {l?.budget && chip("budget", formatINR(l.budget) + " max", formatINR(l.budget))}
       {l?.minutes &&
         chip("minutes", "Within " + l.minutes + " min", l.minutes + " minute")}
       {l && l.minSpice !== null

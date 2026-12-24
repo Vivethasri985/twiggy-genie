@@ -1,3 +1,4 @@
+import { formatINR } from "@/lib/ui/currency";
 import { useTracking, OrderTimeline } from "./OrderTimeline";
 import { mood } from "@/lib/ui/mood";
 import { SafetyIntervention } from "./SafetyIntervention";
@@ -64,7 +65,7 @@ const Turn = memo(function Turn({
             m.dishes.items.map((d, i) => (
               <div className="option row" key={d.id}>
                 <span>
-                  {i + 1}. {d.name} · {d.restaurant.name} · ₹{d.price} · ~
+                  {i + 1}. {d.name} · {d.restaurant.name} · {formatINR(d.price)} · ~
                   {d.eta_minutes} min
                 </span>
                 {active && (

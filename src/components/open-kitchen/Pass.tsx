@@ -1,3 +1,4 @@
+import { formatINR } from "@/lib/ui/currency";
 import { useEffect } from "react";
 import { Check, Clock3, LoaderCircle, X, CircleAlert } from "lucide-react";
 import { describe } from "@/lib/ui/copy";
@@ -81,7 +82,7 @@ function ToolTicket({
           {expanded && Object.keys(t.arguments).length > 0 && (
             <code>
               {Object.entries(t.arguments)
-                .map(([key, v]) => [key, String(v)].join(" "))
+                .map(([key, v]) => [key, typeof v === "number" && ["max_total","max_price"].includes(key) ? formatINR(v) : String(v)].join(" "))
                 .join(" · ")}
             </code>
           )}

@@ -1,3 +1,4 @@
+import { formatINR, formatReply } from "../ui/currency";
 import { present, restrictions } from "./events";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
@@ -77,6 +78,7 @@ export async function turn(
   };
   let reply = "";
   const say = (text: string) => {
+    text = formatReply(text);
     reply += text;
     emit({ text });
   };
@@ -402,8 +404,7 @@ export async function turn(
                     1 +
                     ". " +
                     d.name +
-                    " · ₹" +
-                    d.price +
+                    " · " + formatINR(d.price) +
                     " · " +
                     d.eta_minutes +
                     " min",
@@ -442,10 +443,8 @@ export async function turn(
             if (!v.quantity) return say("How many portions would you like?");
             if (limits.budget && v.quantity * line.dish.price > limits.budget)
               return say(
-                "That would cost ₹" +
-                  v.quantity * line.dish.price +
-                  ", above your ₹" +
-                  limits.budget +
+                "That would cost " + formatINR(v.quantity * line.dish.price) +
+                  ", above your " + formatINR(limits.budget) +
                   " limit. Your cart is unchanged. Use Review cart to confirm it.",
               );
             await call("update_cart_item", {
@@ -531,7 +530,7 @@ export async function turn(
                 (applied_constraints.allergens.length
                   ? ", excluding " + applied_constraints.allergens.join(", ")
                   : "") +
-                (limits.budget ? " under ₹" + limits.budget : "") +
+                (limits.budget ? " under " + formatINR(limits.budget) : "") +
                 (cart.restaurant ? " at " + cart.restaurant.name : "") +
                 ". Would you like to see available alternatives?",
             );
@@ -599,8 +598,7 @@ export async function turn(
       preview.items.map((i) => i.quantity + " × " + i.dish.name).join(", ") +
         " from " +
         preview.restaurant.name +
-        " for ₹" +
-        preview.total +
+        " for " + formatINR(preview.total) +
         ". About " +
         preview.eta_minutes +
         " min to " +
