@@ -2,12 +2,13 @@ import Link from "next/link";
 import { LockKeyhole, X } from "lucide-react";
 import { title } from "./DishRecommendation";
 import type { Clear, Kitchen } from "./useKitchen";
-const diets: Record<string, string> = {
+export const diets: Record<string, string> = {
   veg: "Vegetarian",
   nonveg: "Non-vegetarian",
   eggetarian: "Eggetarian",
   jain: "Jain",
 };
+export const exclusion = (name: string) => title(name) + " excluded";
 export function ConstraintBar({ k }: { k: Kitchen }) {
   const p = k.account,
     l = k.limits;
@@ -45,11 +46,11 @@ export function ConstraintBar({ k }: { k: Kitchen }) {
     <div className="prefs">
       <b>Active preferences</b>
       {locked(diets[p.diet])}
-      {p.allergens.map((a) => locked(title(a) + " excluded"))}
+      {p.allergens.map((a) => locked(exclusion(a)))}
       {l?.diet && l.diet !== p.diet && locked(diets[l.diet], false)}
       {l?.avoid
         .filter((a) => !p.allergens.includes(a))
-        .map((a) => locked(title(a) + " excluded", false))}
+        .map((a) => locked(exclusion(a), false))}
       {l?.budget && chip("budget", "₹" + l.budget + " max", "₹" + l.budget)}
       {l?.minutes &&
         chip("minutes", "Within " + l.minutes + " min", l.minutes + " minute")}

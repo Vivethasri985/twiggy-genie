@@ -180,6 +180,7 @@ for (const mobile of [false, true]) {
       await dialog.getByText("Review updated order").click();
       const place = dialog.getByRole("button", { name: /Place order/ });
       await expect(place).toContainText("544");
+      await expect(dialog).toContainText("Vegetarian · Peanut excluded");
       await checkAxe(p, "review");
       await shots("review");
       await p.keyboard.press("Tab");

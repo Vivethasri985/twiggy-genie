@@ -1,3 +1,4 @@
+import { diets, exclusion } from "./ConstraintBar";
 import { Minus, Plus, ShoppingBag, ShieldCheck, X } from "lucide-react";
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import type { Kitchen } from "./useKitchen";
@@ -182,11 +183,10 @@ export function Tray({
           {review && (
             <>
               <p>
-                Preferences ·{" "}
                 {[
-                  account?.diet,
-                  ...(limits?.avoid ?? account?.allergens ?? []),
-                ].join(" · ")}
+                  diets[limits?.diet ?? account?.diet ?? ""],
+                  ...(limits?.avoid ?? account?.allergens ?? []).map(exclusion),
+                ].filter(Boolean).join(" · ")}
               </p>
               <div className="control">
                 <ShieldCheck size={21} />
