@@ -52,7 +52,7 @@ export function Illustration({ listening }: { listening: boolean }) {
     </div>
   );
 }
-export function Landing({ k }: { k: Kitchen }) {
+export function Landing({ k, hero }: { k: Kitchen; hero: React.ReactNode }) {
   return (
     <main className="kitchen landing">
       <AppShell account={null}>
@@ -64,18 +64,7 @@ export function Landing({ k }: { k: Kitchen }) {
       <div className="landingBody">
         <section className="hero">
           <div>
-            <h1>
-              Talk to Genie.
-              <br />
-              See what happens.
-              <br />
-              <em>Order with confidence.</em>
-            </h1>
-            <p>
-              Tell Genie your taste, budget and timing in English or Hinglish.
-              It shows every check it makes, explains every pick, and never
-              places an order without you.
-            </p>
+            {hero}
             <Composer k={k} />
             {k.notice && <p role="alert">{k.notice}</p>}
             <div className="actions row">

@@ -27,6 +27,12 @@ async function signup(p: Page) {
   await expect(p.getByText("Sign out")).toBeVisible();
   await p.getByText(/Back to Genie/).click();
 }
+test("landing hero renders without JavaScript", async ({browser})=>{
+  const page = await browser.newPage({ javaScriptEnabled:false });
+  await page.goto("/");
+  await expect(page.locator("h1")).toContainText("Talk to Genie.");
+  await page.close();
+});
 test("checkout with an intervening refusal", async ({ page: p }) => {
   await p.goto("/");
   await expect(p.getByText(/Talk to Genie/)).toBeVisible();

@@ -8,7 +8,20 @@ import "./genie.css";
 
 export default async function Home() {
   const session = await auth().api.getSession({headers: await headers()});
-  if (!session) return <Kitchen account={null} />;
+  if (!session) return <Kitchen account={null}>
+            <h1>
+              Talk to Genie.
+              <br />
+              See what happens.
+              <br />
+              <em>Order with confidence.</em>
+            </h1>
+            <p>
+              Tell Genie your taste, budget and timing in English or Hinglish.
+              It shows every check it makes, explains every pick, and never
+              places an order without you.
+            </p>
+  </Kitchen>;
   const [row] = await db.select({city: profile.city, diet: profile.diet, allergens: profile.allergens, budget: profile.budget, addressLine: profile.addressLine}).from(profile).where(eq(profile.userId,session.user.id));
   if (!row) throw new Error("Missing ordering profile");
   return <Kitchen key={session.user.id} account={{...row,initial:Array.from(session.user.name.trim())[0]?.toUpperCase()}} />;
