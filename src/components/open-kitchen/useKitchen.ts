@@ -23,11 +23,10 @@ export type Send = (
   extra?: boolean,
   clear?: Clear,
 ) => Promise<void>;
-export function useKitchen() {
+export function useKitchen(account: Account | null) {
   const [listening, setListening] = useState(false);
   const router = useRouter();
-  const [account, setAccount] = useState<Account | null>(null),
-    [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!!account);
   const [cart, setCart] = useState<Cart>(),
     [messages, setMessages] = useState<Message[]>([]);
   const [limits, setLimits] = useState<Restrictions>(),
@@ -44,12 +43,8 @@ export function useKitchen() {
   useEffect(() => {
     let active = true;
     (async () => {
-      const r = await fetch("/api/profile");
-      if (!active) return;
       setInput(sessionStorage.getItem("draft") ?? "");
-      if (r.status === 401) return;
-      if (!r.ok) throw Error();
-      const profile = await r.json();
+      if (!account) return;
       const res = await fetch("/api/commerce/view_cart", {
         method: "POST",
         body: "{}",
@@ -57,13 +52,12 @@ export function useKitchen() {
       if (!res.ok) throw Error();
       const data = await res.json();
       if (active) {
-        setAccount(profile);
         setCart(data.cart);
         sessionStorage.removeItem("draft");
       }
     })()
       .catch(() =>
-        setNotice("Your account could not be loaded. Refresh to reconnect."),
+        setNotice("Your tray could not be loaded. Refresh to reconnect."),
       )
       .finally(() => {
         if (active) setLoading(false);
@@ -71,7 +65,7 @@ export function useKitchen() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [account]);
   const invalidate = useCallback(() => {
     key.current = undefined;
     setApproval(undefined);

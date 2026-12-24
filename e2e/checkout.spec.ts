@@ -281,17 +281,19 @@ test("responsive widths and keyboard viewport", async ({ page: p }) => {
   await expect(modal.getByText(/Place order/)).toBeEnabled();
 });
 
-test("profile loading and connection failure", async ({ page: p }) => {
+test("tray loading and connection failure", async ({ page: p }) => {
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await p.route("**/api/profile", async (route) => {
+  await signup(p);
+  await expect(p.getByText(/Your tray is empty/)).toBeVisible();
+  await p.route("**/api/commerce/view_cart", async (route) => {
     await gate;
     await route.fulfill({ status: 503 });
   });
   await p.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(p.getByText(/Opening the kitchen/)).toBeVisible();
+  await expect(p.getByText(/Loading your tray/)).toBeVisible();
   release();
   await expect(
     p.getByRole("alert").filter({ hasText: "Refresh to reconnect" }),

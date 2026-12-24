@@ -136,7 +136,7 @@ export function Tray({
           </b>
         </div>
       )}
-      {cart?.items.length ? (
+      {k.loading ? <p role="status">Loading your tray…</p> : cart?.items.length ? (
         <>
           <p>
             {cart.restaurant?.name}
