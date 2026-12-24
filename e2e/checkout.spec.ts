@@ -305,3 +305,10 @@ test("tray loading and connection failure", async ({ page: p }) => {
     p.getByRole("alert").filter({ hasText: "Refresh to reconnect" }),
   ).toBeVisible();
 });
+
+test("anonymous profile reads are public and edits remain protected",async({request})=>{
+ const res = await request.get("/api/profile");
+ expect(res.status()).toBe(200);
+ expect(await res.json()).toEqual({signedIn:false});
+ expect((await request.put("/api/profile",{headers:{origin:"http://localhost:3000"},data:{}})).status()).toBe(401);
+});

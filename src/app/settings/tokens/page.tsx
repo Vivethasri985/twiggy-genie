@@ -25,11 +25,12 @@ export default function Account() {
   const [busy, setBusy] = useState(true);
   async function loadAccount() {
     const res = await fetch("/api/profile");
-    if (res.status === 401) return { profile: null, tokens: [] };
     if (!res.ok) throw Error("Unable to load profile.");
+    const profile = await res.json();
+    if (profile.signedIn === false) return {profile:null,tokens:[]};
     const list = await fetch("/api/tokens");
     if (!list.ok) throw Error("Unable to load tokens.");
-    return { profile: await res.json(), tokens: await list.json() };
+    return { profile, tokens: await list.json() };
   }
   function showAccount(data: { profile: Profile | null; tokens: Token[] }) {
     setProfile(data.profile);

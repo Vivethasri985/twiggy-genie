@@ -1,3 +1,4 @@
+import { auth } from "@/lib/auth";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { profile, cart, user } from "@/db/schema";
@@ -6,7 +7,9 @@ import { details, profileData } from "@/lib/commerce/rules";
 import { save } from "@/lib/commerce";
 export function GET(req: Request) {
   return respond(async () => {
-    const id = await session(req);
+    const current = await auth().api.getSession({headers:req.headers});
+    if (!current) return {signedIn:false};
+    const id = current.user.id;
     const [row] = await db
       .select({ profile, name: user.name })
       .from(profile)
