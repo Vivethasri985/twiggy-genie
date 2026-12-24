@@ -86,7 +86,7 @@ export async function turn(
   try {
     const { cart } = await call("view_cart");
     if (body.clear)
-      return say("Updated your chat limits. Profile preferences still apply.");
+      return say(body.clear.length === 1 ? ({minutes:"Time limit removed.",budget:"Budget limit removed.",spice:"Spice limit removed."})[body.clear[0]] : "Chat limits updated.");
     const text = body.text;
     const addition = /^add (?:a |an )?([a-z ]+?) (?:too|as well)[.!]?$/i.exec(
       text,

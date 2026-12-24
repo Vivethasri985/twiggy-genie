@@ -1121,3 +1121,5 @@ a.pill:hover {
 }
 
 #mcp code { overflow-wrap: anywhere; }
+
+.limitNote { text-align: center; color: var(--muted); font-size: 14px; margin: 8px auto; }

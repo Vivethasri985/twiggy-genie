@@ -125,7 +125,9 @@ export function Thread({ k }: { k: Kitchen }) {
       <div role="status" className="sr-only">
         {k.busy ? "Working…" : k.messages.at(-1)?.reply}
       </div>
-      {k.messages.map((m, i) => (
+      {k.messages.map((m, i) => m.note ? (
+        m.reply && !(k.messages[i-1]?.note && k.messages[i-1].reply === m.reply) ? <p key={i} className="limitNote">{m.reply}</p> : null
+      ) : (
         <Turn
           pose={mood({
             busy: i === k.messages.length - 1 && k.busy,

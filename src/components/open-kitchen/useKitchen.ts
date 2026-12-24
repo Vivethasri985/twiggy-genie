@@ -10,6 +10,7 @@ import {
   type Tracking,
 } from "@/lib/genie/events";
 export type Message = {
+  note?: boolean;
   user: string;
   reply: string;
   steps: Ticket[];
@@ -87,6 +88,7 @@ export function useKitchen(account: Account | null) {
       setInput("");
       setClearing(clear);
       const msg: Message = {
+        note: !!clear,
         user: extra ? "Confirm again" : text,
         reply: "",
         steps: [],

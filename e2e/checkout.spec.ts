@@ -182,6 +182,7 @@ for (const mobile of [false, true]) {
       await expect(p.getByText("₹300 max")).toBeVisible();
       await p.getByRole("button", { name: /Remove ₹300/ }).click();
       await expect(p.getByText("₹300 max")).toHaveCount(0);
+      await expect(p.locator(".limitNote")).toHaveText(["Time limit removed.", "Budget limit removed."]);
       await review.click();
       await dialog.getByText("Review updated order").click();
       const place = dialog.getByRole("button", { name: /Place order/ });
