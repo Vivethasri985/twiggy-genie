@@ -15,6 +15,8 @@ const summaries: Record<string, string> = {
 };
 export function describe(t: Ticket, city: string) {
   if (!("outcome" in t)) return "Working…";
+  if (t.outcome === "awaiting") return "Awaiting your second confirmation";
+  if (t.outcome === "neutral") return "Not placed — you chose not to continue.";
   if (t.outcome === "blocked") return "Blocked by server";
   if (t.outcome === "failed") return "Didn't complete";
   if (t.name === "search_restaurants")

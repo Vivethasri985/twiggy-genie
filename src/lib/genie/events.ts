@@ -51,7 +51,7 @@ const trace = start.extend({
   status: text,
   ms: n,
   arguments: z.record(text, z.union([text.max(80), n, z.boolean(), strings])),
-  outcome: z.enum(["ok", "blocked", "failed"]),
+  outcome: z.enum(["ok", "blocked", "failed", "awaiting", "neutral"]),
   detail: detail.optional(),
 });
 export const tracking = order.pick({
@@ -96,9 +96,12 @@ export const blocked = new Set([
   "OUT_OF_DELIVERY_AREA",
   "BUDGET_EXCEEDED",
   "CART_RESTAURANT_MISMATCH",
-  "CONFIRMATION_REQUIRED",
-  "CONFIRMATION_DECLINED",
 ]);
+export function errorOutcome(code: string) {
+  if (code === "CONFIRMATION_REQUIRED") return "awaiting";
+  if (code === "CONFIRMATION_DECLINED") return "neutral";
+  return blocked.has(code) ? "blocked" : "failed";
+}
 export function safeArgs(args: Record<string, unknown>) {
   const clean: Trace["arguments"] = {};
   for (const [k, v] of Object.entries(args)) {

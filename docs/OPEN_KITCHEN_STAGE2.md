@@ -90,7 +90,7 @@ export type GenieEvent =
   | { limits: { budget: number|null; minutes: number|null; minSpice: number|null; maxSpice: number|null;
                 diet: string|null; avoid: string[]; source: { budget:"chat"|null; minutes:"chat"|null } } } // A2
   | { trace: { id: string; name: string; status: string; ms: number; arguments: SafeArgs;
-               outcome: "ok"|"blocked"|"failed"; detail?: RefusalDetail } }  // A3 (adds id, outcome, detail)
+               outcome: "ok"|"blocked"|"failed"|"awaiting"|"neutral"; detail?: RefusalDetail } }  // A3 (adds id, outcome, detail)
   | { traceStart: { id: string; name: string } }                          // A3b, see note
   | ...existing;
 ```
@@ -109,7 +109,7 @@ Only emit a reason the data proves: diet from `veg_type`/`jain_friendly` vs prof
 - **Clearing chat limits (needed for editable chips):** extend the `/api/genie` body with optional `clear?: ("budget"|"minutes"|"spice")[]`. `turn.ts` drops those keys from the stored limits **before** the turn runs. Diet and allergens can never be cleared this way (profile-owned or safety); the UI renders them locked. This only loosens limits the user typed in chat, by an explicit chip action. *(Small extension of the approved A2; flagging it explicitly.)*
 
 ### 3.4 A3 sanitised refusal details (client.ts)
-- Add `id` (nanoid per call) and `outcome` to every trace. `blocked` = guardrail codes: `ALLERGEN_CONFLICT, DIET_CONFLICT, RESTAURANT_CLOSED, OUT_OF_DELIVERY_AREA, BUDGET_EXCEEDED, CART_RESTAURANT_MISMATCH, CONFIRMATION_REQUIRED, CONFIRMATION_DECLINED`. `failed` = anything else (`VALIDATION_ERROR, NOT_FOUND, INTERNAL_ERROR`, timeouts).
+- Add `id` (nanoid per call) and `outcome` to every trace. `blocked` = guardrail codes: `ALLERGEN_CONFLICT, DIET_CONFLICT, RESTAURANT_CLOSED, OUT_OF_DELIVERY_AREA, BUDGET_EXCEEDED, CART_RESTAURANT_MISMATCH`. CONFIRMATION_REQUIRED is amber `awaiting` (“Awaiting your second confirmation”). CONFIRMATION_DECLINED is `neutral` (“Not placed — you chose not to continue.”). Neither triggers a guardrail or safety card. `failed` = anything else (`VALIDATION_ERROR, NOT_FOUND, INTERNAL_ERROR`, timeouts).
 - `detail` = whitelist of `error.details` keys only: `dish_id, dish_name, allergens, diet, total, budget, required, restaurant_id`. Strings ≤ 80 chars; drop everything else.
 - `SafeArgs`: keep today's stripping of `confirmation_id`; also drop `acknowledge`, any key matching `/token|key|secret|address/i`; truncate strings to 80 chars.
 - **A3b `traceStart` (needed for the "processing" ticket state):** emit `{traceStart:{id,name}}` right before `client.callTool`. Additive, no data beyond the tool name. *(Not in the approved list by name; it is part of "richer tracing". If not approved, show processing as a single "Genie is working…" row driven by `busy`, never as a named tool.)*

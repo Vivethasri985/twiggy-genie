@@ -1,5 +1,5 @@
 import { nanoid } from "nanoid";
-import { blocked, detail, safeArgs, type Cart } from "./events";
+import { errorOutcome, detail, safeArgs, type Cart } from "./events";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { eq } from "drizzle-orm";
@@ -92,7 +92,7 @@ export async function connect(id: string, emit: Emit) {
           trace: {
             ...base(),
             status: error.code,
-            outcome: blocked.has(error.code) ? "blocked" : "failed",
+            outcome: errorOutcome(error.code),
             detail: fields,
           },
         });

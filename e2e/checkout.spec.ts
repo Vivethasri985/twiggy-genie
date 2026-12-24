@@ -196,9 +196,8 @@ for (const mobile of [false, true]) {
       await send(p, "Order 10 masala dosa");
       await review.click();
       await place.click();
-      await expect(p.locator(".safety").last()).toContainText(
-        "Order not placed",
-      );
+      await expect(p.locator(".ticket.awaiting").first()).toContainText("Awaiting your second confirmation");
+      await expect(p.locator("article").last().locator(".safety")).toHaveCount(0);
       await review.click();
       await expect(dialog).toContainText("Above ₹2,000");
       await shots("high-value");

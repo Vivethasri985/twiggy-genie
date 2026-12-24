@@ -57,6 +57,8 @@ function ToolTicket({
       : "processing";
   const Icon = {
     pending: Clock3,
+    awaiting: Clock3,
+    neutral: X,
     ok: Check,
     blocked: X,
     failed: CircleAlert,

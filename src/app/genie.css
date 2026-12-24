@@ -592,10 +592,13 @@ a.pill:hover {
 .blocked > b {
   color: var(--warn-fg);
 }
+.ticket.neutral { color: var(--ink-2); }
+.ticket.awaiting,
 .ticket.pending {
   border-color: var(--turmeric);
   background: var(--pending-bg);
 }
+.awaiting svg,
 .pending svg {
   color: var(--pending);
 }

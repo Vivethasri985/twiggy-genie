@@ -153,7 +153,7 @@ export async function turn(
       }
     }
     if (/^(no|stop|decline|nah|nahi)$/i.test(text))
-      return say("Checkout stopped. Your cart is unchanged.");
+      return say("Not placed — you chose not to continue.");
     if (/^clear( my)? cart$/i.test(text)) {
       await call("clear_cart");
       next.limits = undefined;
@@ -614,6 +614,7 @@ export async function turn(
         {
           BUDGET_EXCEEDED:
             "This cart exceeds your spending limit. Would you like fewer portions?",
+          CONFIRMATION_DECLINED: "Not placed — you chose not to continue.",
           CART_EMPTY: "Your cart is empty. What would you like to eat?",
           CART_CHANGED: "Your cart changed. Review it again to continue.",
           NOT_FOUND: "I couldn’t find that order.",

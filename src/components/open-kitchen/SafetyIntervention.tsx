@@ -16,8 +16,7 @@ export function SafetyIntervention({
   const d = t.detail,
     name = d?.dish_name ?? "That dish",
     a = d?.allergens?.join(", ").replaceAll("_", " ");
-  const budget = t.status === "BUDGET_EXCEEDED",
-    approval = t.status.startsWith("CONFIRMATION_");
+  const budget = t.status === "BUDGET_EXCEEDED";
   const message =
     t.status === "ALLERGEN_CONFLICT" && a
       ? name + " lists " + a + ", which is in your allergy preferences."
@@ -33,21 +32,17 @@ export function SafetyIntervention({
               " above your ₹" +
               d.budget +
               " limit."
-            : approval
-              ? "Check the order before continuing."
-              : "Your tray can only contain dishes from one available restaurant in your city.";
+            : "Your tray can only contain dishes from one available restaurant in your city.";
   return (
     <section role="status" className="safety">
       <b className="row">
         <ShieldAlert size={20} />
-        {approval
-          ? "Order not placed"
-          : budget
+        {budget
             ? "Order exceeds the limit"
             : "I haven't added " + (d?.dish_name ?? "that dish")}
       </b>
       <p>{message} Your tray is unchanged.</p>
-      {active && !approval && (
+      {active && (
         <div className="row">
           <button
             className="pill dark"
