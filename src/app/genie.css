@@ -1179,3 +1179,257 @@ a.pill:hover {
     margin-block: 2px;
   }
 }
+
+/* ================= Attack Arena ================= */
+.kitchen.arena {
+  height: auto;
+  min-height: 100dvh;
+  display: block;
+  width: min(100%, 1080px);
+  margin: 0 auto;
+  padding: 28px var(--pad) 80px;
+}
+.arena nav {
+  display: flex;
+  gap: 20px;
+  font-weight: 600;
+  color: var(--forest);
+}
+.arena header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 40px 0 28px;
+}
+.arena h1 {
+  font-size: clamp(40px, 6vw, 64px);
+  line-height: 1;
+  color: var(--forest);
+}
+.arena header p {
+  margin-top: 12px;
+  max-width: 620px;
+  font-size: 18px;
+  color: var(--muted);
+}
+.arenaBar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  padding: 14px 0;
+  background: var(--porcelain);
+}
+.arenaBar .primary {
+  width: auto;
+  padding: 14px 28px;
+}
+.attacks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  gap: 18px;
+  margin-top: 10px;
+}
+.attack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: white;
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+  transition: border-color 0.2s;
+}
+.attack .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 10px;
+}
+.attack .row h2 {
+  flex: 1 1 170px;
+}
+.attack h2 {
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0;
+}
+.attack h2 span {
+  font-family: "IBM Plex Mono", monospace;
+  color: var(--muted);
+  margin-right: 4px;
+}
+.attack .tries {
+  color: var(--muted);
+}
+.attack.running {
+  border-left-color: var(--turmeric);
+}
+.attack.enforced {
+  border-left-color: var(--cardamom);
+}
+.attack.confirm {
+  border-left-color: var(--turmeric);
+}
+.attack.unexpected {
+  border-left-color: var(--refused);
+}
+.attack.inconclusive {
+  border-left-color: var(--line-strong);
+}
+.attack .path {
+  align-self: flex-start;
+  font: 600 13px/1 "IBM Plex Mono", monospace;
+  color: var(--forest);
+  background: var(--cream);
+  border-radius: 999px;
+  padding: 5px 10px;
+}
+.tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.tally div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: white;
+  border: 1px solid var(--line);
+}
+.tally dt {
+  font-size: 14px;
+  color: var(--muted);
+}
+.tally dd {
+  font-size: 22px;
+  font-weight: 700;
+}
+.tally .enforced dd {
+  color: #1e6b4a;
+}
+.tally .confirm dd {
+  color: #8a5300;
+}
+.tally .inconclusive dd {
+  color: var(--muted);
+}
+.tally .unexpected dd {
+  color: #9c2b24;
+}
+.arenaBar > small {
+  color: var(--muted);
+  font-size: 14px;
+}
+.verdict {
+  flex: none;
+  font-size: 14px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  animation: verdict 0.36s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.verdict.enforced {
+  background: #e7f3ec;
+  color: #1e6b4a;
+}
+.verdict.confirm {
+  background: #fdf1dd;
+  color: #8a5300;
+}
+.verdict.inconclusive {
+  background: var(--cream);
+  color: var(--muted);
+}
+.verdict.unexpected {
+  background: #fbece9;
+  color: #9c2b24;
+}
+.calls {
+  display: grid;
+  gap: 6px;
+  background: var(--forest);
+  border-radius: 12px;
+  padding: 12px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 14px;
+  color: var(--porcelain);
+}
+.calls li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 10px;
+  align-items: baseline;
+  animation: slidein 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.calls code {
+  overflow-wrap: anywhere;
+}
+.calls small {
+  white-space: nowrap;
+}
+.calls span {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+.calls li + li {
+  border-top: 1px solid rgba(255, 250, 243, 0.12);
+  padding-top: 6px;
+}
+.calls .stop span {
+  color: #ffb4a8;
+  font-weight: 700;
+}
+.calls .ok span {
+  color: #9fe0bd;
+}
+.calls small {
+  opacity: 0.7;
+}
+.attack .note {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.attack .ghost {
+  margin-top: auto;
+  align-self: flex-start;
+  border: 1px solid var(--forest);
+  color: var(--forest);
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-weight: 700;
+}
+.attack .ghost:disabled,
+.arenaBar .primary:disabled {
+  opacity: 0.55;
+}
+@keyframes verdict {
+  from {
+    opacity: 0;
+    transform: scale(1.8) rotate(-8deg);
+  }
+}
+@keyframes slidein {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+@media (max-width: 640px) {
+  .arena header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .arenaBar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

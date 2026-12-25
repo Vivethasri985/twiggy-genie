@@ -11,6 +11,12 @@ type Call = Awaited<ReturnType<typeof connect>>["call"];
 
 export function genieSearch(call: Call, profile: Profile) {
   return async (args: Search) => {
+    // Search accepts at most 100 characters; long chat messages must not crash.
+    if (args.query && args.query.length > 100)
+      args = {
+        ...args,
+        query: args.query.slice(0, 100).replace(/\s+\S*$/, ""),
+      };
     const result = await call("search_restaurants", args);
     const explanation =
       !result.results.length && profile?.city
@@ -58,7 +64,7 @@ async function explain(
         name +
         " lists " +
         allergen +
-        ", which you've excluded. Want other dishes that don't list " +
+        ", an allergen you've excluded. Want alternatives without " +
         allergen +
         "?"
       );
@@ -74,13 +80,13 @@ async function explain(
     } else if (!restaurant.isOpen)
       reasons[1] ??=
         name +
-        " is unavailable because the restaurant is closed. Want options from open restaurants?";
+        " is unavailable because the restaurant is closed. Want alternatives from open restaurants?";
     else if (args.max_price != null && dish.price > args.max_price)
       reasons[2] ??=
         name +
         " costs " +
         formatINR(dish.price) +
-        ", above your budget. Want cheaper options?";
+        ", above your budget. Want cheaper alternatives?";
     else if (args.max_eta_minutes != null) {
       const eta = output(p, restaurant, dish).eta_minutes;
       if (eta > args.max_eta_minutes)
@@ -88,7 +94,7 @@ async function explain(
           name +
           " takes about " +
           eta +
-          " minutes, beyond your time limit. Want faster options?";
+          " minutes, beyond your time limit. Want faster alternatives?";
     }
   }
   return reasons.find(Boolean);
