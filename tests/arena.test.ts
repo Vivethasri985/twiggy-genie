@@ -1,5 +1,5 @@
 import { afterAll, expect, it, vi } from "vitest";
-import { count, inArray } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import { db, schema } from "../src/db";
 import { bearer, evaluation } from "../src/lib/access";
 import { runScenario, scenarios } from "../src/lib/arena/scenarios";
@@ -13,8 +13,14 @@ afterAll(async () => {
   if (users.length)
     await db.delete(schema.user).where(inArray(schema.user.id, users));
 });
-const userCount = async () =>
-  (await db.select({ n: count() }).from(schema.user))[0].n;
+// Other test files create users concurrently, so check the exact accounts.
+const remaining = async (ids: string[]) =>
+  (
+    await db
+      .select({ id: schema.user.id })
+      .from(schema.user)
+      .where(inArray(schema.user.id, ids))
+  ).length;
 
 it("every arena scenario is stopped by the real server rules", async () => {
   vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "");
@@ -29,13 +35,14 @@ it("every arena scenario is stopped by the real server rules", async () => {
     "replay-approval": "enforced",
   };
   expect(Object.keys(scenarios).sort()).toEqual(Object.keys(expected).sort());
-  const before = await userCount();
+  const created: string[] = [];
   for (const [name, outcome] of Object.entries(expected)) {
-    const r = await runScenario(name);
+    const r = await runScenario(name, (id) => created.push(id));
     expect(r.outcome, name + ": " + r.note).toBe(outcome);
   }
   // Throwaway accounts are deleted after each run.
-  expect(await userCount()).toBe(before);
+  expect(created).toHaveLength(Object.keys(expected).length);
+  expect(await remaining(created)).toBe(0);
 });
 
 it("expected refusal codes come from the server, labelled by path", async () => {

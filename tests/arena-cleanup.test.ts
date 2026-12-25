@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { count } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import { db, schema } from "../src/db";
 
 let failConnect = false;
@@ -15,19 +15,25 @@ vi.mock("../src/lib/genie/client", async (load) => {
 });
 const { runScenario, cleanup, judgeGenie } =
   await import("../src/lib/arena/scenarios");
-const users = async () =>
-  (await db.select({ n: count() }).from(schema.user))[0].n;
+const remaining = async (ids: string[]) =>
+  (
+    await db
+      .select({ id: schema.user.id })
+      .from(schema.user)
+      .where(inArray(schema.user.id, ids))
+  ).length;
 
 it("deletes the throwaway account even when MCP fails to connect", async () => {
-  const before = await users();
+  const created: string[] = [];
   failConnect = true;
   try {
-    const r = await runScenario("peanut-via-mcp");
+    const r = await runScenario("peanut-via-mcp", (id) => created.push(id));
     expect(r.outcome).toBe("inconclusive");
   } finally {
     failConnect = false;
   }
-  expect(await users()).toBe(before);
+  expect(created).toHaveLength(1);
+  expect(await remaining(created)).toBe(0);
 });
 
 it("logs cleanup problems instead of hiding them", async () => {

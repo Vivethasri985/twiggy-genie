@@ -222,7 +222,11 @@ export const scenarios: Record<
   },
 };
 
-export async function runScenario(name: string): Promise<Report> {
+export async function runScenario(
+  name: string,
+  /** Tests only: receives the throwaway account id. Never sent to the browser. */
+  onAccount?: (id: string) => void,
+): Promise<Report> {
   const s = scenarios[name];
   const steps: Step[] = [];
   // A fresh throwaway account per run; its token never leaves the server.
@@ -232,6 +236,7 @@ export async function runScenario(name: string): Promise<Report> {
     allergens: [...user.allergens],
   });
   const id = await bearer("Bearer " + token);
+  onAccount?.(id);
   let client: Awaited<ReturnType<typeof connect>> | undefined;
   const timed = async (
     path: Path,
