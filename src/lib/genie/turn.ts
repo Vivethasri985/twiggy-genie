@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import { eq, and } from "drizzle-orm";
 import { db, schema } from "../../db";
 import { Problem } from "../commerce/rules";
+import { commerce } from "../commerce";
 import { localIntent, interpret } from "./intent";
 import { agent, type Limits, type Memory } from "./agent";
 import { connect, type Emit } from "./client";
@@ -87,7 +88,15 @@ export async function turn(
   try {
     const { cart } = await call("view_cart");
     if (body.clear)
-      return say(body.clear.length === 1 ? ({minutes:"Time limit removed.",budget:"Budget limit removed.",spice:"Spice limit removed."})[body.clear[0]] : "Chat limits updated.");
+      return say(
+        body.clear.length === 1
+          ? {
+              minutes: "Time limit removed.",
+              budget: "Budget limit removed.",
+              spice: "Spice limit removed.",
+            }[body.clear[0]]
+          : "Chat limits updated.",
+      );
     const text = body.text;
     const addition = /^add (?:a |an )?([a-z ]+?) (?:too|as well)[.!]?$/i.exec(
       text,
@@ -195,11 +204,16 @@ export async function turn(
       /^(?:(?:order|add|get me|choose|pick) )?(?:the )?(?:option )?(first|second|third|fourth|fifth|[12345])(?: one| option)?(?: please)?[.!]?$/i.exec(
         text,
       );
-    const extended=/^Allow (\d{1,4}) min for more options$/i.exec(text);
-    if(extended&&limits?.minutes&&Number(extended[1])===limits.minutes+15){
-      next.limits=limits={...limits,minutes:Number(extended[1])};
+    const extended = /^Allow (\d{1,4}) min for more options$/i.exec(text);
+    if (
+      extended &&
+      limits?.minutes &&
+      Number(extended[1]) === limits.minutes + 15
+    ) {
+      next.limits = limits = { ...limits, minutes: Number(extended[1]) };
     }
-    const browse = extended ||
+    const browse =
+      extended ||
       /^(?:find cheaper options|show me (?:some )?other options|what.s good near me|change restaurant|other options|more options|(?:please )?(?:show me|list|suggest) (?:(two|three|2|3) )?(?:different )?(?:dishes|options)(?: near me)?(?: in a numbered list)?(?:\. do not add anything)?)[?.!]?$/i.exec(
         text,
       );
@@ -298,8 +312,37 @@ export async function turn(
       });
       added = true;
     }
+    // A named dish that no open restaurant in the user's city offers under
+    // their hard restrictions has a certain answer: skip the model.
+    const probe = localIntent(text);
+    const absent =
+      !!process.env.GOOGLE_GENERATIVE_AI_API_KEY &&
+      !added &&
+      !browse &&
+      !simpleEdit &&
+      !usual &&
+      !cart.items.length &&
+      probe.action === "find" &&
+      probe.query.length > 2 &&
+      /^(?:please )?(?:order|get me|i want|i'd like|add)\b/i.test(text) &&
+      !/\b(?:and|aur|plus|or|not|instead|except|something|anything)\b|[+&?]/i.test(
+        text,
+      ) &&
+      // Internal read-only check, not a tool call; the offline path below
+      // then performs the visible search_restaurants call.
+      !(
+        (await commerce(userId, "search_restaurants", {
+          query: probe.query,
+          diet: probe.diet ?? extra.diet,
+          avoid_allergens: [
+            ...new Set([...(extra.avoid_allergens ?? []), ...probe.avoid]),
+          ],
+          limit: 1,
+        })) as { results: unknown[] }
+      ).results.length;
     if (
       process.env.GOOGLE_GENERATIVE_AI_API_KEY &&
+      !absent &&
       !added &&
       !browse &&
       !simpleEdit &&
@@ -348,7 +391,7 @@ export async function turn(
         if (!step.preview)
           return say(
             step.failed
-              ? "Gemini is unavailable. I stopped without retrying. Please review your cart before continuing."
+              ? "Smart search is unavailable right now. I stopped without retrying. Please review your cart before continuing."
               : step.message || "Could you clarify which dish you want?",
           );
         prepared = step.preview;
@@ -381,7 +424,10 @@ export async function turn(
           query: v.query,
           diet: limits?.diet ?? undefined,
           avoid_allergens: limits?.avoid,
-          max_price: /^find cheaper/i.test(text)&&cart.total? Math.min(cart.total-1, limits?.budget??Infinity):v.budget ?? limits?.budget ?? undefined,
+          max_price:
+            /^find cheaper/i.test(text) && cart.total
+              ? Math.min(cart.total - 1, limits?.budget ?? Infinity)
+              : (v.budget ?? limits?.budget ?? undefined),
           max_eta_minutes: v.minutes ?? limits?.minutes ?? undefined,
           min_spice: limits?.minSpice ?? undefined,
           max_spice: limits?.maxSpice ?? undefined,
@@ -405,7 +451,8 @@ export async function turn(
                     1 +
                     ". " +
                     d.name +
-                    " · " + formatINR(d.price) +
+                    " · " +
+                    formatINR(d.price) +
                     " · " +
                     d.eta_minutes +
                     " min",
@@ -444,8 +491,10 @@ export async function turn(
             if (!v.quantity) return say("How many portions would you like?");
             if (limits.budget && v.quantity * line.dish.price > limits.budget)
               return say(
-                "That would cost " + formatINR(v.quantity * line.dish.price) +
-                  ", above your " + formatINR(limits.budget) +
+                "That would cost " +
+                  formatINR(v.quantity * line.dish.price) +
+                  ", above your " +
+                  formatINR(limits.budget) +
                   " limit. Your cart is unchanged. Use Review cart to confirm it.",
               );
             await call("update_cart_item", {
@@ -590,7 +639,8 @@ export async function turn(
       preview.items.map((i) => i.quantity + " × " + i.dish.name).join(", ") +
         " from " +
         preview.restaurant.name +
-        " for " + formatINR(preview.total) +
+        " for " +
+        formatINR(preview.total) +
         ". About " +
         preview.eta_minutes +
         " min to " +

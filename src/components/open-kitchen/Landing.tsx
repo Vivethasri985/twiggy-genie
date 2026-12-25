@@ -27,8 +27,10 @@ export function Illustration({ listening }: { listening: boolean }) {
           <path d="M270 63q-13-12 0-25t0-22" />
         </g>
         <g fill="var(--turmeric)" stroke="none" className="stars">
-          <path d="M397 38l7 24 24 7-24 7-7 24-7-24-24-7 24-7Z" />
-          <path d="M115 94l5 14 14 5-14 5-5 14-5-14-14-5 14-5ZM373 352l4 11 11 4-11 4-4 11-4-11-11-4 11-4Z" />
+          <circle cx="397" cy="69" r="11" />
+          <circle cx="420" cy="98" r="5" />
+          <circle cx="115" cy="113" r="8" />
+          <circle cx="373" cy="367" r="6" />
         </g>
         <g transform="translate(22 168) rotate(-24)">
           <path fill="#ffce76" d="M0 0h74q14 11 0 25H0Z" />

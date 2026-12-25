@@ -1,7 +1,32 @@
 @import "tailwindcss";
+/* Plain zeros in prices: Atkinson only ships a slashed zero. */
+@font-face {
+  font-family: "Twiggy Digits";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/inter-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0030-0039;
+}
+@font-face {
+  font-family: "Twiggy Digits";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./fonts/inter-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0030-0039;
+}
+@font-face {
+  font-family: "Twiggy Digits";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/inter-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0030-0039;
+}
 body {
   font:
-    400 16px/1.5 "Plus Jakarta Sans",
+    400 16px/1.5 "Twiggy Digits", "Atkinson Hyperlegible Next",
     sans-serif;
   background: var(--porcelain);
   color: var(--ink);
@@ -35,7 +60,7 @@ button:disabled {
   padding: 14px 3.4%;
   color: var(--forest);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
 }
 .logo {
   font-size: 23px;
@@ -51,7 +76,7 @@ button:disabled {
   padding: 0 16px;
   justify-content: center;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
 }
 .dark,
 .toggle [aria-pressed="true"] {
@@ -153,14 +178,14 @@ button:disabled {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
   font:
-    13px/1.6 "IBM Plex Mono",
+    14px/1.6 "IBM Plex Mono",
     monospace;
 }
 .secondary details {
   white-space: normal;
 }
 .secondary summary {
-  font: 600 15px "Plus Jakarta Sans";
+  font: 600 16px "Twiggy Digits", "Atkinson Hyperlegible Next";
   cursor: pointer;
 }
 @media (max-width: 500px) {
