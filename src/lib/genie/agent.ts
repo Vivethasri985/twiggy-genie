@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { connect, Emit } from "./client";
 import { Problem } from "../commerce/rules";
 import type { outputs } from "../mcp/tools";
-import { localIntent, type Intent } from "./intent";
+import { localIntent, showVerb, type Intent } from "./intent";
 
 type Call = Awaited<ReturnType<typeof connect>>["call"];
 type Cart = z.output<typeof outputs.view_cart>["cart"];
@@ -134,7 +134,7 @@ export async function agent(
   const readOnly =
     /^(?:is |are |what |how |can you show |which |do you |tell me |(?:please )?(?:show|list|browse|find|compare) |(?:more|other) options\b|change restaurant\b)|\?|\b(?:options|suggestions|do not add|don't add)\b/i.test(
       text,
-    );
+    ) || showVerb.test(text);
   const single =
     !cart.items.length &&
     !multi &&

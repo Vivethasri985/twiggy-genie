@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 import { eq, and, sql } from "drizzle-orm";
 import { db, schema } from "../../db";
 import { Problem } from "../commerce/rules";
-import { localIntent, interpret } from "./intent";
+import { hinglish, localIntent, interpret } from "./intent";
 import { agent, type Limits, type Memory } from "./agent";
 import { connect, type Emit } from "./client";
 
@@ -194,8 +194,10 @@ export async function turn(
         "Your latest order from " + order.restaurant.name + " was cancelled.",
       );
     }
+    // Hinglish is rewritten to English for the instant routes only.
+    const said = hinglish(text);
     const usual = /^(?:order |get me )?(?:my |the |your )?usual[.!]?$/i.test(
-      text,
+      said,
     );
     if (usual && cart.items.length)
       return say("Your cart already has items. Clear it before reordering?");
@@ -203,7 +205,7 @@ export async function turn(
     let prepared;
     const ordinal =
       /^(?:(?:order|add|get me|choose|pick) )?(?:the )?(?:option )?(first|second|third|fourth|fifth|[12345])(?: one| option)?(?: please)?[.!]?$/i.exec(
-        text,
+        said,
       );
     const extended = /^Allow (\d{1,4}) min for more options$/i.exec(text);
     if (
@@ -216,15 +218,15 @@ export async function turn(
     const browse =
       extended ||
       /^(?:find cheaper options|show me (?:some )?other options|what.s good near me|change restaurant|other options|more options|(?:please )?(?:show me|list|suggest) (?:(two|three|2|3) )?(?:different )?(?:dishes|options)(?: near me)?(?: in a numbered list)?(?:\. do not add anything)?)[?.!]?$/i.exec(
-        text,
+        said,
       );
     const simpleEdit =
       /^(?:make it (?:\d+|one|two|three|ek|do)|(?:swap|replace)(?: it)? (?:for|with) something (?:less spicy|milder))[.!]?$/i.test(
-        text,
+        said,
       );
     const pair =
       /^(?:please )?(?:order|add|get me) ([a-z0-9 -]+?) (?:and|plus|aur|&) ([a-z0-9 -]+?)(?: together)?[.!]?$/i.exec(
-        text,
+        said,
       );
     let added = false;
     const extra = {
@@ -447,8 +449,8 @@ export async function turn(
               ? Math.min(cart.total - 1, limits?.budget ?? Infinity)
               : (v.budget ?? limits?.budget ?? undefined),
           max_eta_minutes: v.minutes ?? limits?.minutes ?? undefined,
-          min_spice: limits?.minSpice ?? undefined,
-          max_spice: limits?.maxSpice ?? undefined,
+          min_spice: v.minSpice ?? limits?.minSpice ?? undefined,
+          max_spice: v.maxSpice ?? limits?.maxSpice ?? undefined,
         });
         if (explanation) return say(explanation);
         const options = results
