@@ -56,12 +56,11 @@ export function GenieMascot({
         />
       )}
       {mood === "success" && (
-        <path
-          className="stars"
-          stroke="none"
-          fill="var(--turmeric)"
-          d="M100 3l4 12 12 4-12 4-4 12-4-12-12-4 12-4ZM15 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"
-        />
+        <g className="stars" stroke="none" fill="var(--turmeric)">
+          <circle cx="100" cy="19" r="6" />
+          <circle cx="112" cy="36" r="3" />
+          <circle cx="15" cy="33" r="5" />
+        </g>
       )}
       {mood === "tracking" && (
         <g>

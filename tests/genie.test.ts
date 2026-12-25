@@ -132,20 +132,18 @@ it("keeps the first quota response even if the deadline interrupts retry", async
   const timeout = vi
     .spyOn(AbortSignal, "timeout")
     .mockImplementation((ms) => realTimeout(ms === 30000 ? 100 : ms));
-  const provider = vi
-    .spyOn(globalThis, "fetch")
-    .mockImplementation(async () =>
-      Response.json(
-        {
-          error: {
-            code: 429,
-            status: "RESOURCE_EXHAUSTED",
-            message: "private details",
-          },
+  const provider = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+    Response.json(
+      {
+        error: {
+          code: 429,
+          status: "RESOURCE_EXHAUSTED",
+          message: "private details",
         },
-        { status: 429 },
-      ),
-    );
+      },
+      { status: 429 },
+    ),
+  );
   const log = vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "stub");
   try {
@@ -360,4 +358,38 @@ it("recognizes conversational approvals but still requires a current key", async
   expect((await send("sure, go ahead", p.key)).calls).toContain("place_order");
   expect((await send("where's my food?")).calls).toContain("track_order");
   expect((await send("actually cancel it")).calls).toContain("cancel_order");
+});
+it("answers a dish missing from the city without calling the model", async () => {
+  const { token } = await evaluation({
+    city: "Pune",
+    diet: "veg",
+    allergens: [],
+    budget: 5000,
+  });
+  const id = await bearer("Bearer " + token);
+  users.push(id);
+  const provider = vi
+    .spyOn(globalThis, "fetch")
+    .mockRejectedValue(new Error("Unexpected provider call"));
+  vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "stub");
+  try {
+    let message = "";
+    let fallback: unknown;
+    const calls: string[] = [];
+    const started = Date.now();
+    await turn(id, { text: "order 10 paneer biryanis for the office" }, (e) => {
+      if (e.fallback) fallback = e.fallback;
+      if (typeof e.text === "string") message += e.text;
+      if (e.trace) calls.push((e.trace as { name: string }).name);
+    });
+    expect(provider).not.toHaveBeenCalled();
+    expect(fallback).toBeUndefined();
+    expect(message).toContain("couldn’t find paneer biryani");
+    expect(message).not.toContain("quick search");
+    expect(calls).not.toContain("add_to_cart");
+    expect(Date.now() - started).toBeLessThan(5000);
+  } finally {
+    provider.mockRestore();
+    vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "");
+  }
 });
