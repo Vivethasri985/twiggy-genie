@@ -1,5 +1,9 @@
 # Open Kitchen review
 
+## Local verification at 18092a1
+
+`pnpm lint` and `pnpm typecheck` passed. `pnpm test` passed all 70 tests across seven files, including the new checks for consecutive empty searches and quota errors during retries. Browser and hosted results below belong to earlier runs.
+
 The local production build used disposable PostgreSQL and the offline router. The screenshots show real catalogue prices, tool results and simulated orders from test accounts. The address in checkout is the fixture for the test city. X-Ray excludes delivery addresses and approval data.
 
 ## Screen comparisons
