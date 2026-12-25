@@ -1,3 +1,4 @@
+import { genieSearch } from "./search";
 import { dishSummary, quickSearchNotice } from "../ui/copy";
 import { formatINR, formatReply } from "../ui/currency";
 import { present, restrictions } from "./events";
@@ -62,15 +63,12 @@ export async function turn(
   });
   const next: State = { limits: prior.limits };
   const [profile] = await db
-    .select({
-      diet: schema.profile.diet,
-      allergens: schema.profile.allergens,
-      city: schema.profile.city,
-    })
+    .select()
     .from(schema.profile)
     .where(eq(schema.profile.userId, userId));
   const client = await connect(userId, emit);
   const { call, close, seen } = client;
+  const search = genieSearch(call, profile);
   const current = () => restrictions(next.limits, profile);
   const showOptions = () => {
     const items = (next.options ?? []).flatMap((o) => {
@@ -277,9 +275,9 @@ export async function turn(
         return say(
           "Which two dishes should I look for together, and what restrictions apply?",
         );
-      const matches = await Promise.all(
+      const searches = await Promise.all(
         parts.map(async (p) => {
-          const { results } = await call("search_restaurants", {
+          return search({
             ...extra,
             query: p.query,
             limit: 25,
@@ -287,11 +285,15 @@ export async function turn(
             max_spice: limits?.maxSpice ?? undefined,
             max_eta_minutes: limits?.minutes ?? undefined,
           });
-          return results
-            .filter((r) => !cart.restaurant || r.id === cart.restaurant.id)
-            .flatMap((r) => r.matching_dishes)
-            .filter((d) => d.name.toLowerCase().includes(p.query));
         }),
+      );
+      for (const hit of searches)
+        if (hit.explanation) return say(hit.explanation);
+      const matches = searches.map(({ results }, index) =>
+        results
+          .filter((r) => !cart.restaurant || r.id === cart.restaurant.id)
+          .flatMap((r) => r.matching_dishes)
+          .filter((d) => d.name.toLowerCase().includes(parts[index].query)),
       );
       const [a, b] = parts.map((p) => p.quantity ?? 1);
       const choice = matches[0]
@@ -371,6 +373,7 @@ export async function turn(
         cart.items.length ? limits : undefined,
         call,
         emit,
+        search,
       );
       if (step.failed && step.canFallback && !step.changed && !step.preview) {
         say(quickSearchNotice + "\n");
@@ -435,7 +438,7 @@ export async function turn(
       } else if (browse) v = { ...localIntent(""), action: "browse" };
       else v = interpret(text);
       if (v.action === "browse") {
-        const { results } = await call("search_restaurants", {
+        const { results, explanation } = await search({
           query: v.query,
           diet: limits?.diet ?? undefined,
           avoid_allergens: limits?.avoid,
@@ -447,6 +450,7 @@ export async function turn(
           min_spice: limits?.minSpice ?? undefined,
           max_spice: limits?.maxSpice ?? undefined,
         });
+        if (explanation) return say(explanation);
         const options = results
           .filter((r) => r.id !== cart.restaurant?.id)
           .map((r) => r.matching_dishes[0])
@@ -565,18 +569,16 @@ export async function turn(
             return say(
               "That leaves no room in your budget. Which item would you like to change?",
             );
-          const { results, applied_constraints } = await call(
-            "search_restaurants",
-            {
-              ...constraints,
-              query: v.query,
-              min_spice: limits.minSpice ?? undefined,
-              max_spice: limits.maxSpice ?? undefined,
-              max_price: price,
-              max_eta_minutes: limits.minutes ?? undefined,
-              limit: 25,
-            },
-          );
+          const { results, applied_constraints, explanation } = await search({
+            ...constraints,
+            query: v.query,
+            min_spice: limits.minSpice ?? undefined,
+            max_spice: limits.maxSpice ?? undefined,
+            max_price: price,
+            max_eta_minutes: limits.minutes ?? undefined,
+            limit: 25,
+          });
+          if (explanation) return say(explanation);
           const d = results
             .filter((r) => !cart.restaurant || cart.restaurant.id === r.id)
             .flatMap((r) => r.matching_dishes)

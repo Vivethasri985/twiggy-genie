@@ -1,3 +1,4 @@
+import type { genieSearch } from "./search";
 import { streamText, stepCountIs, tool } from "ai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { z } from "zod";
@@ -62,6 +63,7 @@ export async function agent(
   old: Limits | undefined,
   call: Call,
   emit: Emit,
+  search: ReturnType<typeof genieSearch>,
 ) {
   const local = localIntent(text);
   const rank = ["nonveg", "eggetarian", "veg", "jain"];
@@ -94,6 +96,7 @@ export async function agent(
   let count = 0;
   const multi = /\b(?:and|aur|plus|with)\b|[+&]/i.test(text);
   const searches = new Set<string>();
+  let explanation: string | undefined;
   let unavailable = false;
   let mutationAttempted = false;
   const deadline = AbortSignal.timeout(30_000);
@@ -145,6 +148,7 @@ export async function agent(
         exhausted() ||
         ++count > 14 ||
         preview ||
+        explanation ||
         selected
       )
         return { error: "Stop here." };
@@ -256,21 +260,23 @@ export async function agent(
               error: "Already searched. Use existing results or clarify.",
             };
           searches.add(key);
-          const { results, applied_constraints } = await call(
-            "search_restaurants",
-            {
-              ...v,
-              query,
-              ...extra,
-              min_spice: limits.minSpice ?? v.min_spice,
-              max_spice: limits.maxSpice ?? v.max_spice,
-              max_price: limits.budget ?? v.max_price,
-              max_eta_minutes: limits.minutes ?? v.max_eta_minutes,
-              limit: 8,
-            },
-          );
+          const {
+            results,
+            applied_constraints,
+            explanation: reason,
+          } = await search({
+            ...v,
+            query,
+            ...extra,
+            min_spice: limits.minSpice ?? v.min_spice,
+            max_spice: limits.maxSpice ?? v.max_spice,
+            max_price: limits.budget ?? v.max_price,
+            max_eta_minutes: limits.minutes ?? v.max_eta_minutes,
+            limit: 8,
+          });
           if (!results.some((r) => r.eligible_dish_count > 0))
             emptySearches = previousEmpty + 1;
+          if (!changed) explanation = reason;
           unavailable = !results.length;
           if (
             single &&
@@ -399,6 +405,7 @@ export async function agent(
       exhausted,
       () =>
         !!preview ||
+        !!explanation ||
         !!selected ||
         (changed && !multi) ||
         (unavailable && !multi && !changed && !readOnly),
@@ -420,7 +427,17 @@ export async function agent(
       firstFailure ??= classify(error, deadline.aborted);
       failed = true;
     },
-    onStepFinish: ({ usage }) => {
+    onStepFinish: ({ usage, performance, stepNumber }) => {
+      console.info("Genie step", {
+        step: stepNumber + 1,
+        modelMs: Math.round(performance.responseTimeMs),
+        toolMs: Math.round(
+          Object.values(performance.toolExecutionMs).reduce(
+            (sum, ms) => sum + ms,
+            0,
+          ),
+        ),
+      });
       emit({
         usage: {
           inputTokens: usage.inputTokens,
@@ -488,6 +505,6 @@ export async function agent(
     changed,
     failed,
     canFallback,
-    message: message.trim(),
+    message: explanation ?? message.trim(),
   };
 }
