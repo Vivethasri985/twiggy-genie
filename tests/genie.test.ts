@@ -14,9 +14,9 @@ afterAll(async () => {
   if (users.length)
     await db.delete(schema.user).where(inArray(schema.user.id, users));
 });
-async function chat(budget = 500) {
+async function chat(budget = 500, city = "Bengaluru") {
   const { token } = await evaluation({
-    city: "Bengaluru",
+    city,
     diet: "veg",
     allergens: ["peanut"],
     budget,
@@ -406,4 +406,18 @@ it("still sends allergen conflicts to the model so the guardrail stays visible",
     provider.mockRestore();
     vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "");
   }
+});
+
+it("explains the excluded peanut in Bengaluru lemon rice", async () => {
+  const { send } = await chat();
+  const { message, calls } = await send("order lemon rice");
+  expect(message).toContain("Lemon Rice at Sweet Corner 85 lists peanut");
+  expect(message).toMatch(/peanut\?$/);
+  expect(calls).not.toContain("add_to_cart");
+});
+it("explains why chicken biryani is excluded for a vegetarian", async () => {
+  const { send } = await chat(500, "Hyderabad");
+  const { message, calls } = await send("order chicken biryani");
+  expect(message).toMatch(/Chicken Biryani.* at .+ isn't vegetarian.*\?$/);
+  expect(calls).not.toContain("add_to_cart");
 });
