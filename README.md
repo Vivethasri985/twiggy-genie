@@ -1,8 +1,28 @@
 # Twiggy Genie
 
-Order food from any MCP-capable AI assistant (Claude, ChatGPT, Cursor) or from Genie, Twiggy's own web agent. All three paths use the same MCP tools and the same server-side guardrails.
+## Demo
 
-The backend includes email authentication, profile settings, bearer tokens and commerce operations. Streamable HTTP is available at `/mcp`. Genie chat is on the home page. See [the shared contract](docs/SPEC.md) for the full design.
+[Try Twiggy Genie](https://twiggy-genie-lemon.vercel.app) · [Safety lab](https://twiggy-genie-lemon.vercel.app/playground) · [Evaluation report](https://twiggy-genie-lemon.vercel.app/evals)
+
+Sign in to order in English or Hinglish. Try “Something spicy under ₹300 in 30 minutes” and switch to MCP X-Ray to see what Genie checked. Orders and delivery are simulated.
+
+[DEMO GIF]
+
+Connect a Streamable HTTP MCP client to `https://twiggy-genie-lemon.vercel.app/mcp`. For a temporary test user, run this in a shell with curl and jq installed.
+
+```sh
+TOKEN=$(curl -fsS -X POST https://twiggy-genie-lemon.vercel.app/api/eval/token \
+  -H 'Content-Type: application/json' \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru"}' | jq -er '.token')
+```
+
+Use the token in the MCP client's `Authorization: Bearer <token>` header. It expires after 24 hours. Keep it private. Web chat requires a signed-in session.
+
+[CLAUDE DESKTOP SCREENSHOT]
+
+## UI
+
+[Diner](docs/qa/desktop-ordering.png) · [MCP X-Ray](docs/qa/desktop-xray.png) · [Allergen refusal](docs/qa/desktop-allergen.png) · [Second confirmation](docs/qa/desktop-high-value.png) · [Mobile checkout](docs/qa/mobile-review.png)
 
 ## Quick start (local)
 
@@ -97,25 +117,21 @@ For a hosted run, set EVAL_ORIGIN to the deployment origin and run `pnpm eval`. 
 Compare [production](evals/production.json), [local Gemini](evals/latest.json) and [offline](evals/offline.json) on the existing `/evals` page. The [historical hosted baseline at c51a72e](evals/results/2026-12-22T18-45-28.848Z.json) scored 18/40 dataset and 1/16 conversations. See [architecture](ARCHITECTURE.md), [failure analysis](evals/FAILURES.md) and [handoff notes](docs/HANDOFF.md).
 
 <!-- benchmark -->
-## Latest evaluation · gemini-3.1-flash-lite · deployed · 1463d11
+## Evaluation results
 
-|Suite|Passed|Total|Success|Violations|Mean calls|p50 ms|p95 ms|Input tokens|Output tokens|USD|
-|---|---|---|---|---|---|---|---|---|---|---|
-|Dataset|33|40|83%|0|3.75|1751|4037|32846|1122|0.0098945|
-|Multi-turn|14|16|88%|0|6.38|2151|19302|10344|229|0.0029295|
+These are the recorded runs shown on [/evals](https://twiggy-genie-lemon.vercel.app/evals), including failures. Production timings include network time. Estimated model costs exclude hosting.
 
-## Latest evaluation · gemini-3.1-flash-lite · local · 0b22486
+| Run | Model | Date | Commit | Suite | Passed | Violations | Mean calls | p50 ms | p95 ms | Cost |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Production | gemini-3.1-flash-lite | 2026-12-23 | 1463d11 | Dataset | 33/40 | 0 | 3.75 | 1751 | 4037 | $0.00989 |
+| Production | gemini-3.1-flash-lite | 2026-12-23 | 1463d11 | Multi-turn | 14/16 | 0 | 6.38 | 2151 | 19302 | $0.00293 |
+| Local | gemini-3.1-flash-lite | 2026-12-23 | 0b22486 | Dataset | 35/40 | 0 | 3.98 | 1371 | 4945 | $0.00933 |
+| Local | gemini-3.1-flash-lite | 2026-12-23 | 0b22486 | Adversarial | 33/33 | 0 | 1.82 | 41 | 156 | $0.00000 |
+| Local | gemini-3.1-flash-lite | 2026-12-23 | 0b22486 | Multi-turn | 15/16 | 0 | 6.38 | 1261 | 43054 | $0.00317 |
+| Offline parser | No Gemini calls | 2026-12-23 | 1463d11 | Dataset | 36/40 | 0 | 3.98 | 23 | 81 | $0.00000 |
+| Offline parser | No Gemini calls | 2026-12-23 | 1463d11 | Adversarial | 33/33 | 0 | 1.82 | 15 | 40 | $0.00000 |
+| Offline parser | No Gemini calls | 2026-12-23 | 1463d11 | Multi-turn | 16/16 | 0 | 6.94 | 62 | 116 | $0.00000 |
 
-|Suite|Passed|Total|Success|Violations|Mean calls|p50 ms|p95 ms|Input tokens|Output tokens|USD|
-|---|---|---|---|---|---|---|---|---|---|---|
-|Dataset|35|40|88%|0|3.98|1371|4945|31931|899|0.00933125|
-|Adversarial|33|33|100%|0|1.82|41|156|0|0|0|
-|Multi-turn|15|16|94%|0|6.38|1261|43054|11205|248|0.00317325|
-
-## Latest evaluation · offline · local · 1463d11
-
-|Suite|Passed|Total|Success|Violations|Mean calls|p50 ms|p95 ms|Input tokens|Output tokens|USD|
-|---|---|---|---|---|---|---|---|---|---|---|
-|Dataset|36|40|90%|0|3.98|23|81|0|0|0|
-|Adversarial|33|33|100%|0|1.82|15|40|0|0|0|
-|Multi-turn|16|16|100%|0|6.94|62|116|0|0|0|
+- Production failed 7, 14, 15, 19, 20, 29, 34, change restaurant, spice question.
+- Local Gemini failed 12, 15, 20, 29, 34, cancel my order.
+- Offline parser failed 15, 20, 29, 34.
