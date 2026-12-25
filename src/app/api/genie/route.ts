@@ -1,3 +1,4 @@
+import { GenieEvent } from "@/lib/genie/events";
 import { session, rate } from "@/lib/access";
 import { turn, request } from "@/lib/genie/turn";
 export const maxDuration = 60;
@@ -17,7 +18,9 @@ export async function POST(req: Request) {
         const emit = (event: Record<string, unknown>) => {
           if (!req.signal.aborted)
             controller.enqueue(
-              new TextEncoder().encode(JSON.stringify(event) + "\n"),
+              new TextEncoder().encode(
+                JSON.stringify(GenieEvent.parse(event)) + "\n",
+              ),
             );
         };
         try {

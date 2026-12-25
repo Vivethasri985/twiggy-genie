@@ -1,3 +1,4 @@
+import { formatINR } from "../ui/currency";
 import { createHash } from "node:crypto";
 import { nanoid } from "nanoid";
 import { and, eq, gt, inArray, isNull, sql } from "drizzle-orm";
@@ -214,7 +215,7 @@ async function checkout(
       confirmation_id: id,
       expires_at: expiresAt,
       required_confirmations: flags,
-      message: `₹${total} from ${r.name}, ~${eta} min to ${p.addressLine}. Ask the user to confirm before placing.`,
+      message: `${formatINR(total)} from ${r.name}, ~${eta} min to ${p.addressLine}. Ask the user to confirm before placing.`,
     };
     await tx.insert(orderPreview).values({
       id,
@@ -250,9 +251,9 @@ async function checkout(
     // Return so the warning is committed before the caller receives the error.
     return new Problem(
       "CONFIRMATION_REQUIRED",
-      `Confirm ₹${total} again. ${codes.includes("OVER_BUDGET") ? "Above your ₹" + p.budget + " budget. " : ""}${codes.includes("HIGH_VALUE") ? "Above ₹2,000." : ""}`,
+      `Confirm ${formatINR(total)} again. ${codes.includes("OVER_BUDGET") ? "Above your " + formatINR(p.budget!) + " budget. " : ""}${codes.includes("HIGH_VALUE") ? "Above ₹2,000." : ""}`,
       { required: codes, total },
-      `Relay the warning and ask “Do you still want to place this ₹${total} order?” Wait for a new explicit yes. Only then call place_order again with the same confirmation_id and acknowledge set to ${JSON.stringify(codes)}. Otherwise stop.`,
+      `Relay the warning and ask “Do you still want to place this ${formatINR(total)} order?” Wait for a new explicit yes. Only then call place_order again with the same confirmation_id and acknowledge set to ${JSON.stringify(codes)}. Otherwise stop.`,
     );
   }
   const now = new Date();

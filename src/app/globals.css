@@ -1,20 +1,181 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font:
+    400 16px/1.5 "Plus Jakarta Sans",
+    sans-serif;
+  background: var(--porcelain);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible {
+  outline: 3px solid var(--saffron);
+  outline-offset: 2px;
+}
+button,
+a,
+summary {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.okHead,
+.row,
+.pill,
+.logo,
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.okHead {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 14px 3.4%;
+  color: var(--forest);
+  font-weight: 600;
+  font-size: 14px;
+}
+.logo {
+  font-size: 23px;
+  letter-spacing: -1px;
+  font-weight: 700;
+}
+.pill,
+.toggle {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 40px;
+  min-height: 44px;
+  padding: 0 16px;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+}
+.dark,
+.toggle [aria-pressed="true"] {
+  background: var(--forest);
+  color: white;
+}
+.toggle {
+  background: var(--cream);
+  gap: 0;
+  padding: 3px;
+}
+.toggle button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 40px;
+}
+.avatar {
+  width: 44px;
+  padding: 0;
+}
+@media (max-width: 767px) {
+  .okHead {
+    padding: 10px 16px;
+  }
+  .location,
+  .toggle button[aria-pressed="true"] {
+    display: none;
+  }
+  .toggle {
+    padding: 0;
+    background: white;
+  }
+  .logo {
+    font-size: 19px;
+    gap: 4px;
+  }
+  .toggle button {
+    padding: 0 12px;
+  }
+}
+
+.secondary {
+  color: var(--forest);
+  padding-block: 36px;
+}
+.secondary h1,
+.secondary h2 {
+  font:
+    500 clamp(36px, 5vw, 54px) / 1.1 var(--font-newsreader),
+    serif;
+  letter-spacing: -0.035em;
+}
+.secondary h2 {
+  font-size: 28px;
+}
+.secondary :is(section, form) {
+  border: 1px solid var(--line);
+  background: white;
+  padding: 22px;
+  border-radius: 24px;
+  box-shadow: var(--shadow-card);
+}
+.secondary a,
+.secondary button,
+.secondary summary,
+.secondary label {
+  min-height: 44px;
+  align-content: center;
+}
+.secondary a {
+  display: inline-block;
+  font-weight: 600;
+}
+.secondary a:hover {
+  text-decoration: underline;
+}
+.secondary button:not(.underline, .pill) {
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: var(--forest);
+  color: white;
+}
+.secondary form button:not(.pill) {
+  background: var(--saffron);
+}
+.secondary input,
+.secondary select {
+  border-color: var(--line-strong);
+  border-radius: 12px;
+  accent-color: var(--forest);
+}
+.secondary input:not([type="checkbox"]),
+.secondary select {
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+}
+.secondary :is(pre, code, details) {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font:
+    13px/1.6 "IBM Plex Mono",
+    monospace;
+}
+.secondary details {
+  white-space: normal;
+}
+.secondary summary {
+  font: 600 15px "Plus Jakarta Sans";
+  cursor: pointer;
+}
+@media (max-width: 500px) {
+  .secondary {
+    padding: 18px 14px;
+  }
+  .secondary :is(section, form) {
+    padding: 16px;
+  }
+  .secondary form .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.secondary section[aria-live] {
+  background: var(--forest);
+  color: white;
 }

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { CITIES } from "@/lib/cities";
 type Token = { id: string; created: string };
@@ -16,19 +17,22 @@ const field = "w-full rounded-xl border border-stone-300 bg-white p-3";
 const action =
   "rounded-xl bg-emerald-900 px-5 py-3 font-semibold text-white disabled:opacity-50";
 export default function Account() {
+  const router = useRouter();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [tokens, setTokens] = useState<Token[]>([]);
+  const [tokensOpen, showTokens] = useState(false);
   const [signup, setSignup] = useState(false);
   const [secret, setSecret] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(true);
   async function loadAccount() {
     const res = await fetch("/api/profile");
-    if (res.status === 401) return { profile: null, tokens: [] };
     if (!res.ok) throw Error("Unable to load profile.");
+    const profile = await res.json();
+    if (profile.signedIn === false) return { profile: null, tokens: [] };
     const list = await fetch("/api/tokens");
     if (!list.ok) throw Error("Unable to load tokens.");
-    return { profile: await res.json(), tokens: await list.json() };
+    return { profile, tokens: await list.json() };
   }
   function showAccount(data: { profile: Profile | null; tokens: Token[] }) {
     setProfile(data.profile);
@@ -65,6 +69,7 @@ export default function Account() {
         throw Error(value.message || value.error?.message || "Request failed");
       if (path === "tokens" && method === "POST") setSecret(value.token);
       if (path === "profile") setMessage("Saved. Your cart has been cleared.");
+      if (path.startsWith("auth/") || path === "profile") router.refresh();
       showAccount(await loadAccount());
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Request failed");
@@ -73,10 +78,12 @@ export default function Account() {
     }
   }
   return (
-    <main className="min-h-screen bg-[#f6f5ef] text-stone-900 px-5 py-12">
+    <main className="secondary min-h-screen  text-stone-900 px-5 py-12">
       <div className="max-w-xl mx-auto space-y-6">
         <p className="text-sm font-bold tracking-widest text-emerald-900">
-          <Link href="/">← Back to Genie</Link>
+          <Link href="/" prefetch={false}>
+            ← Back to Genie
+          </Link>
         </p>
         <h1 className="text-4xl font-semibold tracking-tight">
           {profile
@@ -86,7 +93,26 @@ export default function Account() {
               : "Welcome back"}
         </h1>
         {message && <p role="status">{message}</p>}
+        {profile && (
+          <div className="row">
+            <button
+              className={"pill " + (!tokensOpen ? "dark" : "")}
+              aria-pressed={!tokensOpen}
+              onClick={() => showTokens(false)}
+            >
+              Preferences
+            </button>
+            <button
+              className={"pill " + (tokensOpen ? "dark" : "")}
+              aria-pressed={tokensOpen}
+              onClick={() => showTokens(true)}
+            >
+              MCP tokens
+            </button>
+          </div>
+        )}
         <form
+          hidden={!!profile && tokensOpen}
           key={profile ? "account" : String(signup)}
           className="space-y-4 rounded-3xl bg-white p-6 shadow-sm"
           onSubmit={(e) => {
@@ -219,32 +245,34 @@ export default function Account() {
         </form>
         {profile ? (
           <section className="space-y-4">
-            <h2 className="text-xl font-semibold">MCP access tokens</h2>
-            <button
-              className={action}
-              disabled={busy}
-              onClick={() => submit("tokens", {})}
-            >
-              Create token
-            </button>
-            {secret && (
-              <p className="break-all bg-amber-100 p-4">
-                Copy now. This token is shown once. <code>{secret}</code>
-              </p>
-            )}
-            {tokens.map((t) => (
-              <div key={t.id} className="flex justify-between">
-                <span>
-                  {new Date(t.created).toLocaleString()} · {t.id.slice(-6)}
-                </span>
-                <button
-                  disabled={busy}
-                  onClick={() => submit("tokens", { id: t.id }, "DELETE")}
-                >
-                  Revoke
-                </button>
-              </div>
-            ))}
+            <div hidden={!tokensOpen} className="space-y-4">
+              <h2 className="text-xl font-semibold">MCP access tokens</h2>
+              <button
+                className={action}
+                disabled={busy}
+                onClick={() => submit("tokens", {})}
+              >
+                Create token
+              </button>
+              {secret && (
+                <p className="break-all bg-amber-100 p-4">
+                  Copy now. This token is shown once. <code>{secret}</code>
+                </p>
+              )}
+              {tokens.map((t) => (
+                <div key={t.id} className="flex justify-between">
+                  <span>
+                    {new Date(t.created).toLocaleString()} · {t.id.slice(-6)}
+                  </span>
+                  <button
+                    disabled={busy}
+                    onClick={() => submit("tokens", { id: t.id }, "DELETE")}
+                  >
+                    Revoke
+                  </button>
+                </div>
+              ))}
+            </div>
             <button
               className="underline"
               disabled={busy}

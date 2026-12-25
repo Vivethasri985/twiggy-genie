@@ -498,7 +498,7 @@ it("guides external clients through a combined warning without skipping approval
   );
   const { error } = await res.json();
   expect(error.code).toBe("CONFIRMATION_REQUIRED");
-  expect(error.suggestion).toContain("₹2340");
+  expect(error.suggestion).toContain("₹2,340");
   expect(error.suggestion).toMatch(
     /explicit yes.*place_order.*same confirmation_id.*acknowledge.*OVER_BUDGET.*HIGH_VALUE/,
   );

@@ -17,8 +17,10 @@ type SpeechWindow = Window & {
 };
 export function Dictate({
   onDraft,
+  onListening,
   disabled,
 }: {
+  onListening?: (active: boolean) => void;
   onDraft: (value: string) => void;
   disabled: boolean;
 }) {
@@ -30,6 +32,9 @@ export function Dictate({
     },
     [],
   );
+  useEffect(() => {
+    onListening?.(status === "Listening…");
+  }, [status, onListening]);
   function listen() {
     if (active.current) {
       active.current.abort();
