@@ -1,3 +1,4 @@
+import { quickSearchNotice } from "@/lib/ui/copy";
 import { formatINR } from "@/lib/ui/currency";
 import { useTracking, OrderTimeline } from "./OrderTimeline";
 import { mood } from "@/lib/ui/mood";
@@ -59,7 +60,8 @@ const Turn = memo(function Turn({
           ) : pick ? null : (
             <p className="reply">{m.reply}</p>
           )}
-          {m.fallback && <p>Basic search · Gemini unavailable</p>}
+          {(fits || blocks.length > 0) &&
+            m.reply.startsWith(quickSearchNotice) && <p>{quickSearchNotice}</p>}
           {pick && (
             <DishRecommendation
               first={first}

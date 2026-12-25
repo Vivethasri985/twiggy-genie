@@ -1,4 +1,4 @@
-import { dishSummary } from "../ui/copy";
+import { dishSummary, quickSearchNotice } from "../ui/copy";
 import { formatINR, formatReply } from "../ui/currency";
 import { present, restrictions } from "./events";
 import { z } from "zod";
@@ -315,7 +315,7 @@ export async function turn(
         emit,
       );
       if (step.failed && step.canFallback && !step.changed && !step.preview) {
-        say("Gemini unavailable. Using basic search.\n");
+        say(quickSearchNotice + "\n");
       } else {
         next.limits = limits = step.limits;
         if (!step.preview && !step.failed) {

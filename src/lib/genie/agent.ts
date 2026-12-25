@@ -1,5 +1,5 @@
 import { streamText, stepCountIs, tool } from "ai";
-import { google } from "@ai-sdk/google";
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { z } from "zod";
 import type { connect, Emit } from "./client";
 import { Problem } from "../commerce/rules";
@@ -14,6 +14,28 @@ export type Limits = Pick<
   Intent,
   "budget" | "minutes" | "diet" | "avoid" | "minSpice" | "maxSpice"
 >;
+type Failure = "quota" | "timeout" | "error";
+function classify(error: unknown, expired: boolean): Failure {
+  const e = error as {
+    statusCode?: number;
+    name?: string;
+    message?: string;
+    status?: string;
+  };
+  if (
+    e?.statusCode === 429 ||
+    e?.status === "RESOURCE_EXHAUSTED" ||
+    /\bRESOURCE_EXHAUSTED\b/.test(e?.message ?? "")
+  )
+    return "quota";
+  return expired ||
+    e?.name === "TimeoutError" ||
+    e?.statusCode === 408 ||
+    e?.statusCode === 504
+    ? "timeout"
+    : "error";
+}
+
 const dishId = z.string().max(32);
 const portions = z.number().int().min(1).max(20);
 const money = z.number().int().positive();
@@ -74,8 +96,36 @@ export async function agent(
   const searches = new Set<string>();
   let unavailable = false;
   let mutationAttempted = false;
-  const deadline = AbortSignal.timeout(18_000);
-  let failure = "provider";
+  const deadline = AbortSignal.timeout(30_000);
+  let firstFailure: Failure | undefined;
+  // The SDK may retry a 429 and then abort before reporting it to onError.
+  const google = createGoogleGenerativeAI({
+    async fetch(input, init) {
+      try {
+        const response = await fetch(input, init);
+        if (!response.ok && !firstFailure) {
+          const statusCode = response.status;
+          const data =
+            statusCode === 429
+              ? null
+              : await response
+                  .clone()
+                  .json()
+                  .catch(() => null);
+          firstFailure ??= classify(
+            { statusCode, status: data?.error?.status },
+            deadline.aborted,
+          );
+        }
+        return response;
+      } catch (error) {
+        firstFailure ??= classify(error, deadline.aborted);
+        throw error;
+      }
+    },
+  });
+  let emptySearches = 0;
+  const exhausted = () => emptySearches >= 2;
   let selected: Dish | undefined;
 
   const readOnly =
@@ -88,12 +138,21 @@ export async function agent(
     !readOnly &&
     local.action === "find" &&
     !/\b(?:not|or|instead|except|skip|don't|cancel|remove|from)\b/i.test(text);
-  function serial<T>(fn: () => Promise<T>) {
+  function serial<T>(fn: (previousEmpty: number) => Promise<T>) {
     const task = queue.then(async () => {
-      if (deadline.aborted || ++count > 14 || preview || selected)
+      if (
+        deadline.aborted ||
+        exhausted() ||
+        ++count > 14 ||
+        preview ||
+        selected
+      )
         return { error: "Stop here." };
+      // Only consecutive completed searches count, including calls in the same step.
+      const previousEmpty = emptySearches;
+      emptySearches = 0;
       try {
-        return await fn();
+        return await fn(previousEmpty);
       } catch (err) {
         if (err instanceof Problem) return { error: err.code };
         throw err;
@@ -184,7 +243,7 @@ export async function agent(
         max_eta_minutes: money.optional(),
       }),
       execute: (v) =>
-        serial(async () => {
+        serial(async (previousEmpty) => {
           const query = localIntent(v.query)
             .query.replace(
               /\b(?:options|dishes|dish|nearby|popular|any|best|near|snacks?)\b/gi,
@@ -210,6 +269,8 @@ export async function agent(
               limit: 8,
             },
           );
+          if (!results.some((r) => r.eligible_dish_count > 0))
+            emptySearches = previousEmpty + 1;
           unavailable = !results.length;
           if (
             single &&
@@ -256,8 +317,19 @@ export async function agent(
     get_menu: tool({
       inputSchema: z.object({ restaurant_id: dishId }),
       execute: (v) =>
-        serial(async () => {
+        serial(async (previousEmpty) => {
           const r = await call("get_menu", { ...extra, ...v });
+          if (
+            !r.dishes.some(
+              (d) =>
+                !d.blocked_reason &&
+                d.price <= (limits.budget ?? Infinity) &&
+                d.eta_minutes <= (limits.minutes ?? Infinity) &&
+                d.spice_level >= (limits.minSpice ?? 0) &&
+                d.spice_level <= (limits.maxSpice ?? 5),
+            )
+          )
+            emptySearches = previousEmpty + 1;
           return r.dishes.map(remember);
         }),
     }),
@@ -324,6 +396,7 @@ export async function agent(
     system,
     stopWhen: [
       stepCountIs(6),
+      exhausted,
       () =>
         !!preview ||
         !!selected ||
@@ -344,9 +417,7 @@ export async function agent(
       },
     ],
     onError: ({ error }) => {
-      const code = (error as { statusCode?: number })?.statusCode;
-      if (code === 429) failure = "quota";
-      else if (code === 404) failure = "model unavailable";
+      firstFailure ??= classify(error, deadline.aborted);
       failed = true;
     },
     onStepFinish: ({ usage }) => {
@@ -362,28 +433,50 @@ export async function agent(
     for await (const part of result.fullStream) {
       if (part.type === "start-step") message = "";
       if (part.type === "text-delta") message += part.text;
-      if (part.type === "abort") failure = "timeout";
+      if (part.type === "abort") firstFailure ??= "timeout";
+      if (part.type === "error")
+        firstFailure ??= classify(part.error, deadline.aborted);
       if (part.type === "error" || part.type === "abort") failed = true;
     }
   } catch (error) {
-    if (!deadline.aborted && !failed) throw error;
+    firstFailure ??= classify(error, deadline.aborted);
     failed = true;
   }
   await queue;
   if (deadline.aborted) {
     failed = true;
-    failure = "timeout";
+    firstFailure ??= "timeout";
   }
   if (!failed && selected && !changed && !preview) {
     const result = await edit("add_to_cart", selected.id, local.quantity ?? 1);
     if ("error" in result)
       message = "That exceeds your limits. Try another dish?";
   }
-  if (failed) emit({ fallback: failure });
+  if (failed) {
+    const fallback = firstFailure ?? "error";
+    console.warn("Genie fallback", { fallback });
+    emit({ fallback });
+  }
   if (changed && !preview && cart.items.length && !failed) await review();
-  if (unavailable && !changed && !failed && !message.trim())
+  if (
+    !changed &&
+    !preview &&
+    !failed &&
+    (exhausted() || (unavailable && !message.trim()))
+  ) {
+    const adjustable = [
+      limits.minutes != null && "time",
+      limits.budget != null && "budget",
+      (limits.minSpice != null || limits.maxSpice != null) && "spice",
+    ].filter(Boolean);
     message =
-      "I couldn’t find a match with your restrictions. Would you like to see available alternatives?";
+      "I couldn’t find a match under your current limits. " +
+      (adjustable.length
+        ? "Would you like to relax a chat limit (" +
+          adjustable.join(", ") +
+          ")?"
+        : "Would you like to try another dish with the same restrictions?");
+  }
   const canFallback =
     !mutationAttempted &&
     !readOnly &&
