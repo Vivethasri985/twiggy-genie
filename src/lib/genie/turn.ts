@@ -1,3 +1,4 @@
+import { dishSummary } from "../ui/copy";
 import { formatINR, formatReply } from "../ui/currency";
 import { present, restrictions } from "./events";
 import { z } from "zod";
@@ -539,16 +540,7 @@ export async function turn(
             dish_id: d.id,
             quantity,
           });
-          say(
-            d.name +
-              " · " +
-              d.veg_type +
-              " · spice " +
-              d.spice_level +
-              "/5 · ★ " +
-              d.rating +
-              "\n",
-          );
+          say(dishSummary(d) + "\n");
         }
         next.limits = limits;
       }

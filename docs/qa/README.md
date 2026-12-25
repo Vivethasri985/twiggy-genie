@@ -28,7 +28,20 @@ Responsive checks at [360](width-360.png), [390](width-390.png), [430](width-430
 - Browser checks cover checkout, refusal, second confirmation, cancellation, trace privacy, view switching, dialog keyboard focus, reduced motion, expired preview recovery, empty state, tray loading and failure, anonymous profile reads, protected writes and the server-rendered landing hero. Axe checks landing, ordering and review for serious and critical findings.
 - The mobile keyboard check uses a focused input and a shortened viewport. Physical keyboards, device insets, microphones, speech synthesis and screen readers still need device testing. These checks did not use hosted services or a live model.
 
-## Pre-merge results
+## Landing optimisation after e91b672
+
+Three mobile Lighthouse 12.8.2 runs per local production build, each in a fresh headless Chrome process. The guest landing screen was checked on each run. The earlier single-run numbers below remain for comparison.
+
+| Build | Performance | Accessibility | Best practices | LCP (s) | CLS | Script transfer (bytes) |
+| --- | --- | --- | --- | --- | --- | --- |
+| e91b672 | 80, 79, 80 | 100, 100, 100 | 100, 100, 100 | 3.498, 3.809, 3.727 | 0, 0, 0.0375 | 205,963 each |
+| Optimised | 95, 96, 96 | 100, 100, 100 | 100, 100, 100 | 2.734, 2.670, 2.681 | 0.0279 each | 156,755 each |
+
+Median performance increased from 80 to 96. Median LCP decreased from 3.727 to 2.681 seconds. Median CLS increased from zero to 0.0279. Browser requests confirmed that the guest page did not fetch the signed-in workspace chunk. HTTP Link headers preloaded the two Newsreader 500 Latin WOFF2 files from @fontsource/newsreader 5.3.1 with [SIL OFL license](../../src/app/fonts/LICENSE).
+
+All 68 unit and integration tests and seven browser scenarios passed. The checkout tests now cover the guest draft across signup, the in-card summary and amber high-value notice. No hosted Gemini cases ran because the preview automation secret was unavailable.
+
+## Pre-merge results at e91b672
 
 All seven Chromium tests passed. Axe found zero serious or critical issues on landing, ordering and checkout review at both desktop and mobile widths. The tests check the centre of every follow-up with document.elementFromPoint at 360, 390 and 430 pixels without scrolling each button into view. See [360px](mobile-ordering-360.png) and [390px](mobile-ordering-390.png).
 

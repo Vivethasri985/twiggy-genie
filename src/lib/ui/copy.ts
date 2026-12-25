@@ -1,4 +1,4 @@
-import type { Ticket } from "../genie/events";
+import type { Ticket, DishCard } from "../genie/events";
 const summaries: Record<string, string> = {
   view_cart: "Read your tray.",
   get_menu: "Checked the restaurant menu.",
@@ -20,12 +20,20 @@ export function describe(t: Ticket, city: string) {
   if (t.outcome === "blocked") return "Blocked by server";
   if (t.outcome === "failed") return "Didn't complete";
   if (t.name === "search_restaurants")
-    return (
-      "Searched " +
-      city +
-      " with your limits. " +
-      t.status +
-      " matched."
-    );
+    return "Searched " + city + " with your limits. " + t.status + " matched.";
   return summaries[t.name] ?? t.status;
+}
+
+export function dishSummary(
+  d: Pick<DishCard, "name" | "veg_type" | "spice_level" | "rating">,
+) {
+  return (
+    d.name +
+    " · " +
+    d.veg_type +
+    " · spice " +
+    d.spice_level +
+    "/5 · ★ " +
+    d.rating
+  );
 }

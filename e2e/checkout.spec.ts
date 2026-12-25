@@ -39,8 +39,13 @@ test("landing hero renders without JavaScript", async ({ browser }) => {
 test("checkout with an intervening refusal", async ({ page: p }) => {
   await p.goto("/");
   await expect(p.getByText(/Talk to Genie/)).toBeVisible();
+  await p.getByRole("button", { name: "A little heat under ₹300" }).click();
+  await expect(p.getByLabel("Message Genie")).toHaveValue(intent);
+  await p.getByRole("button", { name: "Send message" }).click();
+  await p.waitForURL("**/settings/tokens");
 
   await signup(p);
+  await expect(p.getByLabel("Message Genie")).toHaveValue(intent);
   await expect(p.getByLabel("Edit preferences", { exact: true })).toBeVisible();
   await send(p, intent);
   await expect(
@@ -227,6 +232,10 @@ for (const mobile of [false, true]) {
         .click();
       await expect(p.locator(".timeline")).toContainText("Cancelled");
       await send(p, "Order 10 masala dosa");
+      const pick = p.locator("article").last();
+      await expect(pick.locator(".dish .dishSummary")).toContainText("₹2,720");
+      await expect(pick.locator(".reply")).toHaveCount(0);
+      await expect(pick).not.toContainText("· veg · spice");
       await review.click();
       await place.click();
       await expect(p.locator(".ticket.awaiting").first()).toContainText(
@@ -237,6 +246,10 @@ for (const mobile of [false, true]) {
       );
       await review.click();
       await expect(dialog).toContainText("Above ₹2,000");
+      await expect(dialog.locator(".warning")).toHaveCSS(
+        "background-color",
+        "rgb(253, 241, 220)",
+      );
       await shots("high-value");
       await dialog.getByRole("button", { name: /Confirm ₹.* again/ }).click();
       await expect(p.locator(".timeline")).toContainText("Placed");

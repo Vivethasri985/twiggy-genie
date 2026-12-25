@@ -1,3 +1,4 @@
+import { dishSummary } from "@/lib/ui/copy";
 import { formatINR } from "@/lib/ui/currency";
 import { Clock3 } from "lucide-react";
 import type { DishCard } from "@/lib/genie/events";
@@ -28,11 +29,15 @@ function WhyThisPick({ dish }: { dish: DishCard }) {
 }
 export function DishRecommendation({
   dish: d,
+  summary,
   first,
 }: {
   dish: DishCard;
   first: boolean;
+  summary: string;
 }) {
+  // The card already presents the exact catalogue attributes. Keep the rest of the reply.
+  const details = summary.replace(dishSummary(d) + "\n", "").trim();
   return (
     <section className="dish">
       <FoodPhoto first={first} name={d.name} />
@@ -54,6 +59,7 @@ export function DishRecommendation({
           <span>Spice {d.spice_level}/5</span>
         </div>
         <WhyThisPick dish={d} />
+        {details && <p className="dishSummary">{details}</p>}
       </div>
     </section>
   );

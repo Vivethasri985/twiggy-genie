@@ -1,14 +1,30 @@
 import { useSyncExternalStore } from "react";
 import { ArrowUp } from "lucide-react";
 import { Dictate } from "@/app/voice";
-import type { Kitchen } from "./useKitchen";
 const compact = "(width < 400px)";
 function observeWidth(update: () => void) {
   const query = window.matchMedia(compact);
   query.addEventListener("change", update);
   return () => query.removeEventListener("change", update);
 }
-export function Composer({ k }: { k: Kitchen }) {
+type ComposerProps = {
+  input: string;
+  setInput: (text: string) => void;
+  setListening: (active: boolean) => void;
+  send: (text: string) => void;
+  busy?: boolean;
+  loading?: boolean;
+  signedIn?: boolean;
+};
+export function Composer({
+  input,
+  setInput,
+  setListening,
+  send,
+  busy = false,
+  loading = false,
+  signedIn = false,
+}: ComposerProps) {
   const narrow = useSyncExternalStore(
     observeWidth,
     () => window.matchMedia(compact).matches,
@@ -19,7 +35,7 @@ export function Composer({ k }: { k: Kitchen }) {
       className="compose"
       onSubmit={(e) => {
         e.preventDefault();
-        void k.send(k.input);
+        void send(input);
       }}
     >
       <input
@@ -27,22 +43,18 @@ export function Composer({ k }: { k: Kitchen }) {
         placeholder={
           narrow
             ? "Ask Genie…"
-            : k.account
+            : signedIn
               ? "Ask Genie in English or Hinglish"
               : "Something spicy, veg, under ₹300 in 30 min"
         }
         maxLength={500}
-        value={k.input}
-        onChange={(e) => k.setInput(e.target.value)}
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
       />
-      <Dictate
-        onListening={k.setListening}
-        disabled={k.busy}
-        onDraft={k.setInput}
-      />
+      <Dictate onListening={setListening} disabled={busy} onDraft={setInput} />
       <button
         className="send"
-        disabled={k.busy || k.loading}
+        disabled={busy || loading}
         aria-label="Send message"
       >
         <ArrowUp size={22} />

@@ -38,7 +38,7 @@ aside {
 .kitchen :is(h1, h2, h3),
 .review h2 {
   font:
-    500 clamp(32px, 3.4vw, 44px) / 1.07 Newsreader,
+    500 clamp(32px, 3.4vw, 44px) / 1.07 var(--font-newsreader),
     serif;
   color: var(--forest);
   letter-spacing: -0.035em;
@@ -62,6 +62,13 @@ aside {
   gap: 14px;
   color: var(--ink-2);
 }
+.dishSummary {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+}
+.dishSummary,
 .reply {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -444,7 +451,14 @@ a.pill:hover {
   color: var(--forest);
   font-weight: 700;
 }
-.review .warning,
+.review .warning {
+  color: var(--pending);
+  background: var(--pending-bg);
+  border: 1px solid var(--turmeric);
+  padding: 10px;
+  border-radius: 12px;
+}
+
 [role="alert"] {
   color: var(--warn-fg);
   background: var(--warn-bg);
@@ -837,7 +851,7 @@ a.pill:hover {
 }
 .pendingLoad {
   margin: auto;
-  font: 500 32px Newsreader;
+  font: 500 32px var(--font-newsreader);
   color: var(--forest);
 }
 .landing {

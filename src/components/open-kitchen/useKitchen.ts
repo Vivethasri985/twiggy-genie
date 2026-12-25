@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import type { Account } from "./AppShell";
 import {
   GenieEvent,
@@ -24,10 +23,9 @@ export type Send = (
   extra?: boolean,
   clear?: Clear,
 ) => Promise<void>;
-export function useKitchen(account: Account | null) {
+export function useKitchen(account: Account) {
   const [listening, setListening] = useState(false);
-  const router = useRouter();
-  const [loading, setLoading] = useState(!!account);
+  const [loading, setLoading] = useState(true);
   const [cart, setCart] = useState<Cart>(),
     [messages, setMessages] = useState<Message[]>([]);
   const [limits, setLimits] = useState<Restrictions>(),
@@ -45,7 +43,6 @@ export function useKitchen(account: Account | null) {
     let active = true;
     (async () => {
       setInput(sessionStorage.getItem("draft") ?? "");
-      if (!account) return;
       const res = await fetch("/api/commerce/view_cart", {
         method: "POST",
         body: "{}",
@@ -75,11 +72,6 @@ export function useKitchen(account: Account | null) {
     async (text, extra = false, clear) => {
       text = text.trim();
       if (!text || lock.current || loading) return;
-      if (!account) {
-        sessionStorage.setItem("draft", text);
-        router.push("/settings/tokens");
-        return;
-      }
       const old = key.current;
       invalidate();
       lock.current = true;
@@ -158,7 +150,7 @@ export function useKitchen(account: Account | null) {
         setClearing(undefined);
       }
     },
-    [account, loading, router, invalidate],
+    [loading, invalidate],
   );
   return {
     listening,

@@ -3,7 +3,10 @@ import { ShieldCheck, ReceiptText, SlidersHorizontal } from "lucide-react";
 import { AppShell } from "./AppShell";
 import { GenieMascot } from "./GenieMascot";
 import { Composer } from "./Composer";
-import type { Kitchen } from "./useKitchen";
+import { useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
+const subscribe = () => () => {};
+const getDraft = () => sessionStorage.getItem("draft") ?? "";
 export function Illustration({ listening }: { listening: boolean }) {
   return (
     <div className="art">
@@ -53,14 +56,21 @@ export function Illustration({ listening }: { listening: boolean }) {
   );
 }
 export function Landing({
-  k,
   hero,
   endpoint,
 }: {
   endpoint?: string;
-  k: Kitchen;
   hero: React.ReactNode;
 }) {
+  const router = useRouter();
+  const [listening, setListening] = useState(false);
+  const [input, setInput] = useState<string>();
+  const draft = useSyncExternalStore(subscribe, getDraft, () => "");
+  function send(text: string) {
+    if (!text.trim()) return;
+    sessionStorage.setItem("draft", text.trim());
+    router.push("/settings/tokens");
+  }
   return (
     <main className="kitchen landing">
       <AppShell account={null}>
@@ -73,8 +83,12 @@ export function Landing({
         <section className="hero">
           <div>
             {hero}
-            <Composer k={k} />
-            {k.notice && <p role="alert">{k.notice}</p>}
+            <Composer
+              input={input ?? draft}
+              setInput={setInput}
+              setListening={setListening}
+              send={send}
+            />
             <div className="actions row">
               {[
                 "A little heat under ₹300",
@@ -84,7 +98,7 @@ export function Landing({
                 <button
                   key={s}
                   onClick={() => {
-                    k.setInput(
+                    setInput(
                       i ? s : "Something spicy under ₹300 in 30 minutes",
                     );
                     document.querySelector("input")?.focus();
@@ -95,7 +109,7 @@ export function Landing({
               ))}
             </div>
           </div>
-          <Illustration listening={k.listening} />
+          <Illustration listening={listening} />
         </section>
         <section id="how">
           {(

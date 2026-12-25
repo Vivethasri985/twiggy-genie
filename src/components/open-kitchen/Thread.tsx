@@ -56,11 +56,17 @@ const Turn = memo(function Turn({
               </h2>
               <p>Here’s why I picked it.</p>
             </>
-          ) : (
+          ) : pick ? null : (
             <p className="reply">{m.reply}</p>
           )}
           {m.fallback && <p>Basic search · Gemini unavailable</p>}
-          {pick && <DishRecommendation first={first} dish={pick} />}
+          {pick && (
+            <DishRecommendation
+              first={first}
+              dish={pick}
+              summary={fits || blocks.length ? "" : m.reply}
+            />
+          )}
           {m.dishes?.role === "options" &&
             m.dishes.items.map((d, i) => (
               <div className="option row" key={d.id}>

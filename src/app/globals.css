@@ -1,19 +1,4 @@
 @import "tailwindcss";
-@font-face {
-  font-family: Newsreader;
-  src: url("@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2")
-    format("woff2");
-  font-weight: 200 800;
-  font-display: swap;
-}
-@font-face {
-  font-family: Newsreader;
-  src: url("@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2")
-    format("woff2");
-  font-weight: 200 800;
-  font-style: italic;
-  font-display: swap;
-}
 body {
   font:
     400 16px/1.5 "Plus Jakarta Sans",
@@ -114,7 +99,9 @@ button:disabled {
 }
 .secondary h1,
 .secondary h2 {
-  font: 500 clamp(36px, 5vw, 54px) / 1.1 Newsreader;
+  font:
+    500 clamp(36px, 5vw, 54px) / 1.1 var(--font-newsreader),
+    serif;
   letter-spacing: -0.035em;
 }
 .secondary h2 {
