@@ -1,4 +1,6 @@
 import type { Ticket, DishCard } from "../genie/events";
+export const quickSearchNotice =
+  "Switched to quick search to keep things moving.";
 const summaries: Record<string, string> = {
   view_cart: "Read your tray.",
   get_menu: "Checked the restaurant menu.",
