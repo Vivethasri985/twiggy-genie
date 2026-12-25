@@ -393,3 +393,17 @@ it("answers a dish missing from the city without calling the model", async () =>
     vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "");
   }
 });
+it("still sends allergen conflicts to the model so the guardrail stays visible", async () => {
+  const { send } = await chat();
+  const provider = vi
+    .spyOn(globalThis, "fetch")
+    .mockRejectedValue(new Error("provider unavailable"));
+  vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "stub");
+  try {
+    await send("order lemon rice");
+    expect(provider).toHaveBeenCalled();
+  } finally {
+    provider.mockRestore();
+    vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "");
+  }
+});

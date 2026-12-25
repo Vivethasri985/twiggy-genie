@@ -3,10 +3,9 @@ import { formatINR, formatReply } from "../ui/currency";
 import { present, restrictions } from "./events";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
-import { eq, and } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 import { db, schema } from "../../db";
 import { Problem } from "../commerce/rules";
-import { commerce } from "../commerce";
 import { localIntent, interpret } from "./intent";
 import { agent, type Limits, type Memory } from "./agent";
 import { connect, type Emit } from "./client";
@@ -63,7 +62,11 @@ export async function turn(
   });
   const next: State = { limits: prior.limits };
   const [profile] = await db
-    .select({ diet: schema.profile.diet, allergens: schema.profile.allergens })
+    .select({
+      diet: schema.profile.diet,
+      allergens: schema.profile.allergens,
+      city: schema.profile.city,
+    })
     .from(schema.profile)
     .where(eq(schema.profile.userId, userId));
   const client = await connect(userId, emit);
@@ -312,34 +315,46 @@ export async function turn(
       });
       added = true;
     }
-    // A named dish that no open restaurant in the user's city offers under
-    // their hard restrictions has a certain answer: skip the model.
+    // A named dish that no restaurant in the user's city sells at all has a
+    // certain answer: skip the model. Diet and allergen conflicts still go to
+    // the model so the server's guardrail (and its card) stays visible.
     const probe = localIntent(text);
+    const terms = probe.query.split(" ").filter((w) => w.length > 1);
     const absent =
       !!process.env.GOOGLE_GENERATIVE_AI_API_KEY &&
+      !!profile?.city &&
       !added &&
       !browse &&
       !simpleEdit &&
       !usual &&
       !cart.items.length &&
       probe.action === "find" &&
-      probe.query.length > 2 &&
+      terms.length > 0 &&
       /^(?:please )?(?:order|get me|i want|i'd like|add)\b/i.test(text) &&
       !/\b(?:and|aur|plus|or|not|instead|except|something|anything)\b|[+&?]/i.test(
         text,
       ) &&
-      // Internal read-only check, not a tool call; the offline path below
+      // Internal read-only lookup, not a tool call; the offline path below
       // then performs the visible search_restaurants call.
       !(
-        (await commerce(userId, "search_restaurants", {
-          query: probe.query,
-          diet: probe.diet ?? extra.diet,
-          avoid_allergens: [
-            ...new Set([...(extra.avoid_allergens ?? []), ...probe.avoid]),
-          ],
-          limit: 1,
-        })) as { results: unknown[] }
-      ).results.length;
+        await db
+          .select({ id: schema.dish.id })
+          .from(schema.dish)
+          .innerJoin(
+            schema.restaurant,
+            eq(schema.dish.restaurantId, schema.restaurant.id),
+          )
+          .where(
+            and(
+              eq(schema.restaurant.city, profile.city),
+              ...terms.map(
+                (t) =>
+                  sql`${schema.dish.name} || ' ' || ${schema.restaurant.name} || ' ' || ${schema.restaurant.cuisine} ilike ${"%" + t + "%"}`,
+              ),
+            ),
+          )
+          .limit(1)
+      ).length;
     if (
       process.env.GOOGLE_GENERATIVE_AI_API_KEY &&
       !absent &&
