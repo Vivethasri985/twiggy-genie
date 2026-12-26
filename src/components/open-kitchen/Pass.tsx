@@ -27,7 +27,7 @@ export function ViewToggle({
   }
   return (
     <div className="toggle">
-      {["Diner", "MCP X-Ray"].map((label, i) => (
+      {["Customer", "MCP X-Ray"].map((label, i) => (
         <button
           key={label}
           aria-pressed={xray === !!i}

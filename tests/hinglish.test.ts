@@ -1,5 +1,5 @@
 import { hinglish, localIntent } from "../src/lib/genie/intent";
-import { afterAll, expect, it } from "vitest";
+import { afterAll, expect, it, vi } from "vitest";
 import { inArray } from "drizzle-orm";
 import { db, schema } from "../src/db";
 import { bearer, evaluation } from "../src/lib/access";
@@ -40,11 +40,14 @@ it("hinglish", () => {
 
 const users: string[] = [];
 afterAll(async () => {
+  vi.unstubAllEnvs();
   if (users.length)
     await db.delete(schema.user).where(inArray(schema.user.id, users));
 });
 
 it("a Hinglish conversation works without the model", async () => {
+  // This test checks the offline path, so it must not depend on a local API key.
+  vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "");
   const { token } = await evaluation({
     city: "Bengaluru",
     diet: "veg",

@@ -12,8 +12,11 @@ What to try:
 - **Hinglish:** “kuch teekha chahiye 300 ke andar”, then “isko do kar do” and “kam teekha wala dikhao”. Requests to see options never change the cart.
 - **Refusals that explain themselves:** with a peanut-free vegetarian profile, “order lemon rice” replies that Lemon Rice lists peanut and offers alternatives.
 - **MCP X-Ray:** every real tool call with its arguments, result and timing.
+- **Delivery tracking:** after an order, an illustrated route shows the scooter moving with the order's simulated timeline, an arrival countdown and a small celebration on delivery. It is labelled as simulated and never shows an address or GPS position.
 
-[DEMO GIF]
+![Attack Arena stopping eight attacks, then a simulated delivery from kitchen to door](docs/qa/demo.gif)
+
+*Recorded on a local build of the production code; delivery timing is simulated and sped up.*
 
 Connect a Streamable HTTP MCP client to `https://twiggy-genie-lemon.vercel.app/mcp`. For a temporary test user, run this in a shell with curl and jq installed.
 
@@ -29,7 +32,7 @@ Use the token in the MCP client's `Authorization: Bearer <token>` header. It exp
 
 ## UI
 
-[Diner](docs/qa/desktop-ordering.png) · [MCP X-Ray](docs/qa/desktop-xray.png) · [Allergen refusal](docs/qa/desktop-allergen.png) · [Second confirmation](docs/qa/desktop-high-value.png) · [Mobile checkout](docs/qa/mobile-review.png)
+[Customer view](docs/qa/desktop-ordering.png) · [Delivery route](docs/qa/desktop-route.png) · [MCP X-Ray](docs/qa/desktop-xray.png) · [Allergen refusal](docs/qa/desktop-allergen.png) · [Second confirmation](docs/qa/desktop-high-value.png) · [Mobile checkout](docs/qa/mobile-review.png)
 
 ## Quick start (local)
 
