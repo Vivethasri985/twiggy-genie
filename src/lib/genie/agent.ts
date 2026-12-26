@@ -16,6 +16,8 @@ export type Limits = Pick<
   "budget" | "minutes" | "diet" | "avoid" | "minSpice" | "maxSpice"
 >;
 type Failure = "quota" | "timeout" | "error";
+/** Longest silence allowed from the model within one step (normal steps take 0.5-3 s). */
+export const STEP_STALL_MS = 10_000;
 function classify(error: unknown, expired: boolean): Failure {
   const e = error as {
     statusCode?: number;
@@ -99,7 +101,20 @@ export async function agent(
   let explanation: string | undefined;
   let unavailable = false;
   let mutationAttempted = false;
-  const deadline = AbortSignal.timeout(30_000);
+  // Whole-turn limit, plus a watchdog: if the model sends nothing for
+  // STEP_STALL_MS, abandon the step and let the safe fallback answer.
+  const stall = new AbortController();
+  let watchdog: ReturnType<typeof setTimeout> | undefined;
+  let streaming = true;
+  const touch = () => {
+    clearTimeout(watchdog);
+    if (!streaming) return;
+    watchdog = setTimeout(() => {
+      console.warn("Genie step stalled", { afterMs: STEP_STALL_MS });
+      stall.abort(new DOMException("Model step stalled", "TimeoutError"));
+    }, STEP_STALL_MS);
+  };
+  const deadline = AbortSignal.any([AbortSignal.timeout(30_000), stall.signal]);
   let firstFailure: Failure | undefined;
   // The SDK may retry a 429 and then abort before reporting it to onError.
   const google = createGoogleGenerativeAI({
@@ -143,6 +158,7 @@ export async function agent(
     !/\b(?:not|or|instead|except|skip|don't|cancel|remove|from)\b/i.test(text);
   function serial<T>(fn: (previousEmpty: number) => Promise<T>) {
     const task = queue.then(async () => {
+      touch();
       if (
         deadline.aborted ||
         exhausted() ||
@@ -446,8 +462,10 @@ export async function agent(
       });
     },
   });
+  touch();
   try {
     for await (const part of result.fullStream) {
+      touch();
       if (part.type === "start-step") message = "";
       if (part.type === "text-delta") message += part.text;
       if (part.type === "abort") firstFailure ??= "timeout";
@@ -459,6 +477,8 @@ export async function agent(
     firstFailure ??= classify(error, deadline.aborted);
     failed = true;
   }
+  streaming = false;
+  clearTimeout(watchdog);
   await queue;
   if (deadline.aborted) {
     failed = true;
