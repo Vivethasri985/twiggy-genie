@@ -177,9 +177,45 @@ aside {
   color: var(--forest);
 }
 .option {
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
   margin-top: 8px;
   border-radius: 16px;
+  padding: 10px 14px;
+}
+.option:has(.pill) {
+  grid-template-columns: 28px minmax(0, 1fr) auto auto;
+}
+.option .optionNo {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--cream);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.option :is(.optionMain, .optionMeta) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.option .optionMain :is(strong, small) {
+  overflow-wrap: anywhere;
+}
+.option small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.option .optionMeta {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .readReply {
   font-size: 14px;
@@ -295,14 +331,43 @@ a.pill:hover {
   }
 }
 @media (max-width: 767px) {
+  /* Keep the mascot in its own column so replies never wrap under it. */
   .answer {
-    display: block;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 10px;
   }
   .answer > .mascot {
-    float: left;
     height: 34px;
     width: 34px;
-    margin: 0 6px 4px 0;
+  }
+  /* Narrow option cards: price and time go under the restaurant, so the
+     dish name keeps the width and Choose stays a full-size target. */
+  .option,
+  .option:has(.pill) {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+  .option .optionNo {
+    grid-row: 1 / span 2;
+  }
+  .option .optionMain {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .option .optionMeta {
+    grid-column: 2;
+    grid-row: 2;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+    text-align: left;
+  }
+  .option .optionMeta small::before {
+    content: "· ";
+  }
+  .option .pill {
+    grid-column: 3;
+    grid-row: 1 / span 2;
   }
   .dish {
     clear: both;
