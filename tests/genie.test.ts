@@ -421,3 +421,43 @@ it("explains why chicken biryani is excluded for a vegetarian", async () => {
   expect(message).toMatch(/Chicken Biryani.* at .+ isn't vegetarian.*\?$/);
   expect(calls).not.toContain("add_to_cart");
 });
+
+it("abandons a stalled model step quickly instead of waiting for the whole deadline", async () => {
+  const { send } = await chat();
+  const agent = await import("../src/lib/genie/agent");
+  expect(agent.STEP_STALL_MS).toBeLessThanOrEqual(10_000);
+  const realSetTimeout = globalThis.setTimeout;
+  // Run the stall watchdog at 50 ms so the test is fast; keep the 30 s deadline.
+  const timers = vi
+    .spyOn(globalThis, "setTimeout")
+    .mockImplementation(((fn: () => void, ms?: number, ...a: unknown[]) =>
+      realSetTimeout(
+        fn,
+        ms === agent.STEP_STALL_MS ? 50 : ms,
+        ...a,
+      )) as typeof setTimeout);
+  const provider = vi.spyOn(globalThis, "fetch").mockImplementation(
+    async (_, init) =>
+      new Promise<Response>((_, reject) => {
+        const signal = init?.signal;
+        if (!signal || signal.aborted) reject(new Error("aborted"));
+        else
+          signal.addEventListener("abort", () => reject(signal.reason), {
+            once: true,
+          });
+      }),
+  );
+  vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "stub");
+  const started = Date.now();
+  try {
+    const r = await send("order a masala dosa");
+    expect(Date.now() - started).toBeLessThan(5000);
+    expect(r.fallback).toBe("timeout");
+    expect(r.message).toContain("Switched to quick search");
+    expect(r.calls).toContain("preview_order");
+  } finally {
+    timers.mockRestore();
+    provider.mockRestore();
+    vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "");
+  }
+});
