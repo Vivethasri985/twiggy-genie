@@ -550,7 +550,9 @@ a.pill:hover {
   font-size: 27px;
 }
 .pass h2 small {
-  font: 600 14px "Twiggy Digits", "Atkinson Hyperlegible Next";
+  font:
+    600 14px "Twiggy Digits",
+    "Atkinson Hyperlegible Next";
   color: #b6edc9;
 }
 .pass > p {
@@ -1285,7 +1287,9 @@ a.pill:hover {
 }
 .attack .path {
   align-self: flex-start;
-  font: 600 13px/1 "IBM Plex Mono", monospace;
+  font:
+    600 13px/1 "IBM Plex Mono",
+    monospace;
   color: var(--forest);
   background: var(--cream);
   border-radius: 999px;
@@ -1506,5 +1510,177 @@ a.pill:hover {
   .route.out_for_delivery .routeLine,
   .route .cheer {
     animation: none;
+  }
+}
+
+/* ================= Meal ideas, dish facts, chilli meter ================= */
+.mealIdeas {
+  margin-top: 26px;
+  text-align: center;
+}
+.mealIdeas p {
+  color: var(--muted);
+  font-size: 15px;
+}
+.mealIdeas .row {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.mealIdeas button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-weight: 700;
+  color: var(--forest);
+}
+.mealIdeas small {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 13px;
+}
+.chillies {
+  display: inline-flex;
+  gap: 1px;
+  vertical-align: middle;
+}
+.chillies svg {
+  width: 15px;
+  height: 15px;
+  fill: var(--line);
+}
+.chillies svg.on {
+  fill: var(--burnt);
+}
+.dish .facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.dish .facts .dietLabel {
+  font-weight: 700;
+  color: var(--ink);
+}
+.dish .facts .dietLabel.isVeg {
+  color: var(--ok-fg);
+}
+.dish .fit {
+  margin-top: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ok-fg);
+}
+.dish .fit small {
+  font-weight: 500;
+  font-size: 13px;
+}
+
+/* ================= Signature motion ================= */
+/* Live wire: a rail through The Pass. Each real tool call lights a node;
+   a light travels down the rail only while Genie is actually working. */
+.pass ol {
+  position: relative;
+  padding-left: 22px;
+}
+.pass ol:before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: rgba(255, 250, 243, 0.22);
+}
+.pass:has(h2 small) ol:after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--turmeric);
+  box-shadow: 0 0 10px 3px rgba(242, 163, 58, 0.65);
+  animation: wire 1.1s ease-in-out infinite;
+}
+.pass .ticket {
+  position: relative;
+}
+.pass .ticket:before {
+  content: "";
+  position: absolute;
+  left: -20px;
+  top: 16px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cardamom);
+  box-shadow: 0 0 0 3px var(--forest);
+}
+/* Nodes pop only while Genie is working, so opening The Pass or the
+   X-Ray later never replays the animation. */
+.pass:has(h2 small) .ticket:before {
+  animation: node 0.3s 0.1s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.pass .ticket.blocked:before {
+  background: var(--refused);
+}
+.pass .ticket.processing:before {
+  background: var(--turmeric);
+}
+@keyframes wire {
+  from {
+    top: 0;
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  to {
+    top: calc(100% - 10px);
+    opacity: 0;
+  }
+}
+@keyframes node {
+  from {
+    transform: scale(0);
+  }
+}
+/* NOT ADDED: only on a refusal the server confirmed as ALLERGEN_CONFLICT.
+   The stamp sits on the card's top edge, so it never covers the text. */
+.safety[data-code="ALLERGEN_CONFLICT"] {
+  position: relative;
+}
+.safety[data-code="ALLERGEN_CONFLICT"]:after {
+  content: "NOT ADDED";
+  position: absolute;
+  right: 18px;
+  top: -13px;
+  padding: 4px 10px;
+  background: var(--porcelain);
+  border: 2.5px solid var(--refused);
+  border-radius: 6px;
+  color: var(--refused);
+  font:
+    700 13px/1 "Twiggy Digits",
+    "Atkinson Hyperlegible Next",
+    sans-serif;
+  letter-spacing: 0.12em;
+  transform: rotate(-6deg);
+  animation: stamp 0.38s 0.2s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) scale(2.1);
   }
 }

@@ -1,17 +1,36 @@
 import local from "../../../evals/latest.json";
 import offline from "../../../evals/offline.json";
 import hosted from "../../../evals/production.json";
+import first from "../../../evals/results/2026-12-22T18-45-28.848Z.json";
+import second from "../../../evals/results/2026-12-23T04-44-24.389Z.json";
+import rateLimited from "../../../evals/results/2026-12-22T18-27-16.583Z.json";
 import Link from "next/link";
+import { AtAGlance, type Report } from "@/components/evals/AtAGlance";
+
+const excludedRun = rateLimited as Report & { rows: { notes: string }[] };
+
 export default function Evals() {
   return (
     <main className="secondary mx-auto w-full max-w-4xl px-6 py-16 text-emerald-950">
-      <Link href="/">← Genie</Link> · <Link href="/playground">Attack Arena</Link>
+      <Link href="/">← Genie</Link> ·{" "}
+      <Link href="/playground">Attack Arena</Link>
       <h1 className="mt-10 text-4xl font-bold">Evaluation report</h1>
       <p className="mt-5">
         The hosted run includes public network time. Both local runs use
         disposable Postgres. Estimated model costs use reported tokens and
         exclude hosting. Failures are included in the case counts.
       </p>
+      <AtAGlance
+        trend={[first, second, hosted] as Report[]}
+        modes={[
+          { label: "Offline parser (no AI)", r: offline as Report },
+          { label: "Local Gemini", r: local as Report },
+          { label: "Production Gemini", r: hosted as Report },
+        ]}
+        attacksFrom={local as Report}
+        excluded={{ report: excludedRun, rows: excludedRun.rows }}
+      />
+      <h2 className="mt-12 text-2xl font-bold">Full reports</h2>
       {[hosted, local, offline].map((data) => (
         <div key={data.date}>
           <h2 className="my-5 text-2xl font-bold">
