@@ -97,7 +97,11 @@ export default function Workspace({ account }: { account: Account }) {
                     </button>
                   ))}
                 </div>
-                <MealIdeas send={k.send} limits={k.limits} />
+                {/* Only with a loaded, empty tray: the first message then starts a
+                    clean chat, so no unseen limits can change what a chip lists. */}
+                {k.cart && !k.cart.item_count && (
+                  <MealIdeas send={k.send} limits={k.limits} />
+                )}
               </div>
             ) : (
               <Thread k={k} />

@@ -97,6 +97,9 @@ export function useKitchen(account: Account) {
       const update = () =>
         setMessages((ms) => [...ms.slice(0, -1), { ...msg }]);
       try {
+        // Only a page's first send may carry `fresh`, even if it fails.
+        const fresh = !started.current && !clear && !extra && emptyTray.current;
+        started.current = true;
         const res = await fetch("/api/genie", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -105,13 +108,9 @@ export function useKitchen(account: Account) {
             approval: old,
             extra,
             clear: clear ? [clear] : undefined,
-            fresh:
-              !started.current && !clear && !extra && emptyTray.current
-                ? true
-                : undefined,
+            fresh: fresh || undefined,
           }),
         });
-        started.current = true;
         if (!res.ok || !res.body) {
           msg.reply =
             res.status === 429
