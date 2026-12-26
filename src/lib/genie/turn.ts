@@ -21,6 +21,8 @@ export const request = z.strictObject({
     .max(3)
     .optional(),
   extra: z.boolean().optional(),
+  /** First message of a new page with an empty tray: start a clean chat. */
+  fresh: z.boolean().optional(),
 });
 type State = {
   options?: { id: string; restaurant_id: string }[];
@@ -44,7 +46,18 @@ export async function turn(
       .from(table)
       .where(eq(table.userId, userId))
       .for("update");
-    const state = row.state as State;
+    // A new chat drops the last chat's session limits, options and history,
+    // so only the profile and what this chat sets apply. The client sends
+    // this only when its tray is empty; the server checks the tray too.
+    const tray = body.fresh
+      ? await tx
+          .select({ id: schema.cartItem.dishId })
+          .from(schema.cartItem)
+          .innerJoin(schema.cart, eq(schema.cart.id, schema.cartItem.cartId))
+          .where(eq(schema.cart.userId, userId))
+          .limit(1)
+      : [];
+    const state: State = body.fresh && !tray.length ? {} : (row.state as State);
     if (state.limits)
       for (const key of body.clear ?? []) {
         if (key === "spice")

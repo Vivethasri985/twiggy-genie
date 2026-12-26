@@ -38,7 +38,15 @@ export function useKitchen(account: Account) {
     expires?: string;
   }>();
   const key = useRef<string | undefined>(undefined),
-    lock = useRef(false);
+    lock = useRef(false),
+    // A new page starts a new chat: the first message with an empty tray
+    // asks the server to drop the previous chat's limits and history, so
+    // nothing applies that the screen doesn't show.
+    started = useRef(false),
+    emptyTray = useRef(true);
+  useEffect(() => {
+    emptyTray.current = !cart?.items.length;
+  }, [cart]);
   useEffect(() => {
     let active = true;
     (async () => {
@@ -97,8 +105,13 @@ export function useKitchen(account: Account) {
             approval: old,
             extra,
             clear: clear ? [clear] : undefined,
+            fresh:
+              !started.current && !clear && !extra && emptyTray.current
+                ? true
+                : undefined,
           }),
         });
+        started.current = true;
         if (!res.ok || !res.body) {
           msg.reply =
             res.status === 429

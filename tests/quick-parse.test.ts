@@ -8,6 +8,7 @@ describe("quick search keeps only the dish words", () => {
     ["add paneer tikka to the tray", "paneer tikka"],
     ["Order 2 masala dosa", "masala dosa"],
     ["best biryani under 300", "biryani"],
+    ["Something spicy with paneer under 300", "paneer"],
   ])("%s", (text, query) => {
     expect(localIntent(text).query).toBe(query);
   });

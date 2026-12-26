@@ -97,7 +97,7 @@ export default function Workspace({ account }: { account: Account }) {
                     </button>
                   ))}
                 </div>
-                <MealIdeas send={k.send} />
+                <MealIdeas send={k.send} limits={k.limits} />
               </div>
             ) : (
               <Thread k={k} />
