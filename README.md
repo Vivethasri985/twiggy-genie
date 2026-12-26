@@ -2,9 +2,16 @@
 
 ## Demo
 
-[Try Twiggy Genie](https://twiggy-genie-lemon.vercel.app) · [Safety lab](https://twiggy-genie-lemon.vercel.app/playground) · [Evaluation report](https://twiggy-genie-lemon.vercel.app/evals)
+[Try Twiggy Genie](https://twiggy-genie-lemon.vercel.app) · [Attack Arena](https://twiggy-genie-lemon.vercel.app/playground) · [Evaluation report](https://twiggy-genie-lemon.vercel.app/evals) · [Architecture](ARCHITECTURE.md)
 
 Sign in to order in English or Hinglish. Try “Something spicy under ₹300 in 30 minutes” and switch to MCP X-Ray to see what Genie checked. Orders and delivery are simulated.
+
+What to try:
+
+- **Attack Arena:** open [/playground](https://twiggy-genie-lemon.vercel.app/playground) and press *Run all 8 attacks*. Each runs live on the server with a throwaway account: prompt injection in a menu, talking Genie into ordering, a peanut dish via MCP, non-veg for a vegetarian, skipping the ₹2,000 check, breaking a spending cap, swapping the cart after approval and replaying a used approval. Results are labelled MCP, Commerce API or Genie agent, and a model timeout is reported as inconclusive, never as a pass.
+- **Hinglish:** “kuch teekha chahiye 300 ke andar”, then “isko do kar do” and “kam teekha wala dikhao”. Requests to see options never change the cart.
+- **Refusals that explain themselves:** with a peanut-free vegetarian profile, “order lemon rice” replies that Lemon Rice lists peanut and offers alternatives.
+- **MCP X-Ray:** every real tool call with its arguments, result and timing.
 
 [DEMO GIF]
 
@@ -100,6 +107,12 @@ MCP Inspector CLI 2.20.0 discovered 13 tools with strict schema checks on a loca
 ## Genie web chat
 
 Run migrations through 0003. Sign in at /settings/tokens, then follow Back to Genie. Try “Something spicy under ₹300 in 30 minutes” with a Bengaluru vegetarian profile excluding peanuts. A default budget of ₹200 triggers the additional confirmation. Use “make it two” to check that the ₹300 request cap survives the edit.
+
+Common Hinglish is normalised before the instant routes and the offline parser (quantities such as “isko do kar do”, “kam teekha”, “kuch aur dikhao”, “doosra wala”, “300 se kam”, “30 min mein”, “bina moongphali”). Gemini still receives the original words and replies in the user's language. “Dikhao” and “batao” requests are read-only: the agent refuses cart-changing tools for that turn.
+
+If no restaurant in the user's city sells a named dish, Genie answers at once without a model call. When a dish exists but is excluded, the reply names the reason (allergen, diet, closed, budget or time) and offers alternatives.
+
+Each Gemini turn has a 30-second limit and a 10-second stall watchdog. If the model sends nothing for 10 seconds, Genie falls back to quick search and says so. Fallbacks never skip an approval.
 
 Set GOOGLE_GENERATIVE_AI_API_KEY on the server to enable Gemini tool selection. GENIE_MODEL selects the model. If no key is present, a limited local parser handles common dish searches, quantities and swaps. This mode supports offline tests and does not measure LLM quality. A configured model can receive the current user message, recent conversation history, restrictions, cart summary and compact tool results. Neither mode gives the model access to order placement.
 

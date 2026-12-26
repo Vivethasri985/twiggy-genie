@@ -5,7 +5,7 @@ import Link from "next/link";
 export default function Evals() {
   return (
     <main className="secondary mx-auto w-full max-w-4xl px-6 py-16 text-emerald-950">
-      <Link href="/">← Genie</Link> · <Link href="/playground">Safety lab</Link>
+      <Link href="/">← Genie</Link> · <Link href="/playground">Attack Arena</Link>
       <h1 className="mt-10 text-4xl font-bold">Evaluation report</h1>
       <p className="mt-5">
         The hosted run includes public network time. Both local runs use
