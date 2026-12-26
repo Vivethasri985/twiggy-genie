@@ -38,7 +38,15 @@ export function useKitchen(account: Account) {
     expires?: string;
   }>();
   const key = useRef<string | undefined>(undefined),
-    lock = useRef(false);
+    lock = useRef(false),
+    // A new page starts a new chat: the first message with an empty tray
+    // asks the server to drop the previous chat's limits and history, so
+    // nothing applies that the screen doesn't show.
+    started = useRef(false),
+    emptyTray = useRef(true);
+  useEffect(() => {
+    emptyTray.current = !cart?.items.length;
+  }, [cart]);
   useEffect(() => {
     let active = true;
     (async () => {
@@ -89,6 +97,9 @@ export function useKitchen(account: Account) {
       const update = () =>
         setMessages((ms) => [...ms.slice(0, -1), { ...msg }]);
       try {
+        // Only a page's first send may carry `fresh`, even if it fails.
+        const fresh = !started.current && !clear && !extra && emptyTray.current;
+        started.current = true;
         const res = await fetch("/api/genie", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -97,6 +108,7 @@ export function useKitchen(account: Account) {
             approval: old,
             extra,
             clear: clear ? [clear] : undefined,
+            fresh: fresh || undefined,
           }),
         });
         if (!res.ok || !res.body) {

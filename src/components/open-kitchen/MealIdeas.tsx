@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { Restrictions } from "@/lib/genie/events";
 
 /** Meal windows in Indian Standard Time, with dish words the catalogue really uses. */
 const MEALS = [
@@ -63,10 +64,25 @@ export function mealAt(minutes: number) {
  * read-only search under the user's own profile, and sends a browse request
  * ("Show me dosa options") that lists dishes without changing the cart.
  */
-export function MealIdeas({ send }: { send: (text: string) => void }) {
+export function MealIdeas({
+  send,
+  limits,
+}: {
+  send: (text: string) => void;
+  /** Session limits (budget, time, spice); the chip's browse applies them too. */
+  limits?: Restrictions;
+}) {
   const [meal] = useState(() => mealAt(istMinutes()));
   const [ideas, setIdeas] = useState<{ word: string; count: number }[]>();
 
+  // Count only what tapping the chip would list: the same session limits.
+  const filters = {
+    max_price: limits?.budget ?? undefined,
+    max_eta_minutes: limits?.minutes ?? undefined,
+    min_spice: limits?.minSpice ?? undefined,
+    max_spice: limits?.maxSpice ?? undefined,
+  };
+  const key = JSON.stringify(filters);
   useEffect(() => {
     let live = true;
     (async () => {
@@ -77,7 +93,7 @@ export function MealIdeas({ send }: { send: (text: string) => void }) {
           const res = await fetch("/api/commerce/search_restaurants", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ query: word, limit: 25 }),
+            body: JSON.stringify({ query: word, limit: 25, ...filters }),
           });
           if (!res.ok) continue;
           const data = (await res.json()) as {
@@ -101,7 +117,9 @@ export function MealIdeas({ send }: { send: (text: string) => void }) {
     return () => {
       live = false;
     };
-  }, [meal]);
+    // `key` stands for `filters`, so the check reruns when a limit changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [meal, key]);
 
   if (!ideas?.length) return null;
   return (
