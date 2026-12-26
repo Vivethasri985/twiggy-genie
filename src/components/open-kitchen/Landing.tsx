@@ -77,7 +77,7 @@ export function Landing({
     <main className="kitchen landing">
       <AppShell account={null}>
         <Link href="#how">How it works</Link>
-        <Link href="/playground">Safety lab</Link>
+        <Link href="/playground">Attack Arena</Link>
         <Link href="/evals">Evaluations</Link>
         <Link href="#mcp">Use MCP</Link>
       </AppShell>
@@ -154,8 +154,9 @@ export function Landing({
           </Link>
         </footer>
         <nav className="smallNav">
-          <Link href="/playground">Safety lab</Link>
+          <Link href="/playground">Attack Arena</Link>
           <Link href="/evals">Evaluations</Link>
+          <a href="https://github.com/Vivethasri985/twiggy-genie">GitHub</a>
         </nav>
       </div>
     </main>
