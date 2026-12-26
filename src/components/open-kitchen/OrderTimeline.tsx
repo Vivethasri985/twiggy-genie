@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { tracking, type Tracking } from "@/lib/genie/events";
 import type { Send } from "./useKitchen";
+import { RouteCard } from "./RouteCard";
 const labels = {
   PLACED: "Placed",
   ACCEPTED: "Accepted",
@@ -14,10 +15,13 @@ const clock = (s: string) =>
     hour: "numeric",
     minute: "2-digit",
   });
+/** Consecutive tracking failures before showing "Paused". */
+export const MAX_FAILURES = 4;
 export function useTracking(latest?: Tracking) {
   const [data, setData] = useState<Tracking>(),
     [state, setState] = useState("Connecting"),
     [attempt, refresh] = useState(0);
+  const failures = useRef(0);
   const [stamp, setStamp] = useState("");
   const order =
     data?.id === latest?.id &&
@@ -34,22 +38,36 @@ export function useTracking(latest?: Tracking) {
     const stream = new EventSource(
       "/api/tracking?id=" + encodeURIComponent(id),
     );
+    // The server ends each stream after 45 s, so reconnect quietly and only
+    // show "Paused" after repeated failures without any update in between.
+    let retry: ReturnType<typeof setTimeout> | undefined;
     const pause = () => {
       stream.close();
       setState("Paused");
+    };
+    // Every problem (dropped stream, "unavailable", unreadable update) gets
+    // the same bounded retry: the 4th failure in a row pauses.
+    const reconnect = () => {
+      stream.close();
+      if (++failures.current >= MAX_FAILURES) return pause();
+      retry = setTimeout(() => refresh((x) => x + 1), 1500);
     };
     stream.onopen = () => setState("Live");
     stream.onmessage = (e) => {
       try {
         const value = tracking.parse(JSON.parse(e.data));
         if (value.id === id) setData(value);
+        failures.current = 0;
       } catch {
-        pause();
+        reconnect();
       }
     };
-    stream.addEventListener("unavailable", pause);
-    stream.onerror = pause;
-    return () => stream.close();
+    stream.addEventListener("unavailable", reconnect);
+    stream.onerror = reconnect;
+    return () => {
+      clearTimeout(retry);
+      stream.close();
+    };
   }, [id, done, attempt]);
   useEffect(() => {
     if (latest?.status !== "PLACED") return;
@@ -65,6 +83,7 @@ export function useTracking(latest?: Tracking) {
     state: done ? "Finished" : state,
     success: !!order && order.id === stamp && order.status === "PLACED",
     retry: () => {
+      failures.current = 0;
       setState("Connecting");
       refresh((x) => x + 1);
     },
@@ -94,6 +113,7 @@ export function OrderTimeline({
       {o.status !== "CANCELLED" && (
         <p>Estimated by {clock(o.estimated_delivery_at)} · simulated</p>
       )}
+      <RouteCard order={o} live={state} />
       <ol>
         {steps.map((step) => {
           const at = o.timeline.find((t) => t.status === step)?.at;

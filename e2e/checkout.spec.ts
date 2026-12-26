@@ -186,7 +186,7 @@ for (const mobile of [false, true]) {
         "ALLERGEN_CONFLICT",
       );
       if (mobile) await p.keyboard.press("Escape");
-      await p.getByRole("button", { name: "Diner", exact: true }).click();
+      await p.getByRole("button", { name: "Customer", exact: true }).click();
       const review = mobile
         ? p.locator(".bar")
         : p.getByRole("button", { name: "Review order", exact: true });
