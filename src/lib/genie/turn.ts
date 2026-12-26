@@ -217,7 +217,7 @@ export async function turn(
     }
     const browse =
       extended ||
-      /^(?:find cheaper options|show me (?:some )?other options|what.s good near me|change restaurant|other options|more options|(?:please )?(?:show me|list|suggest) (?:(two|three|2|3) )?(?:different )?(?:dishes|options)(?: near me)?(?: in a numbered list)?(?:\. do not add anything)?)[?.!]?$/i.exec(
+      /^(?:find cheaper options|show me (?:some )?other options|what.s good near me|change restaurant|other options|more options|(?:please )?(?:show me|list|suggest) (?:(two|three|2|3) )?(?:different )?(?:dishes|options)(?: near me)?(?: in a numbered list)?(?:\. do not add anything)?|show me (?:some )?([a-z][a-z ]{1,30}?) options)[?.!]?$/i.exec(
         said,
       );
     const simpleEdit =
@@ -437,7 +437,10 @@ export async function turn(
           quantity: line.quantity,
         });
         v = { ...localIntent(""), action: "clarify" };
-      } else if (browse) v = { ...localIntent(""), action: "browse" };
+      } else if (browse)
+        // "Show me dosa options" (meal ideas) browses that dish; other browse
+        // phrases list any eligible dishes.
+        v = { ...localIntent(browse[2] ?? ""), action: "browse" };
       else v = interpret(text);
       if (v.action === "browse") {
         const { results, explanation } = await search({
@@ -455,7 +458,14 @@ export async function turn(
         if (explanation) return say(explanation);
         const options = results
           .filter((r) => r.id !== cart.restaurant?.id)
-          .map((r) => r.matching_dishes[0])
+          .map((r) =>
+            browse?.[2]
+              ? r.matching_dishes.find((d) =>
+                  d.name.toLowerCase().includes(browse[2].toLowerCase()),
+                )
+              : r.matching_dishes[0],
+          )
+          .filter((d): d is NonNullable<typeof d> => !!d)
           .filter((d, i, all) => all.findIndex((x) => x.name === d.name) === i)
           .slice(0, /^(?:two|2)$/i.test(browse?.[1] ?? "") ? 2 : 3);
         next.options = options.map(({ id, restaurant_id }) => ({

@@ -66,6 +66,7 @@ const Turn = memo(function Turn({
             <DishRecommendation
               first={first}
               dish={pick}
+              limits={limits}
               summary={fits || blocks.length ? "" : m.reply}
             />
           )}

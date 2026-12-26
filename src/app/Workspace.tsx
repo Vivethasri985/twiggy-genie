@@ -1,6 +1,7 @@
 "use client";
 import { formatINR } from "@/lib/ui/currency";
 import { Illustration } from "@/components/open-kitchen/Landing";
+import { MealIdeas } from "@/components/open-kitchen/MealIdeas";
 import { ConstraintBar } from "@/components/open-kitchen/ConstraintBar";
 import { Pass, ViewToggle } from "@/components/open-kitchen/Pass";
 import { Tray, Sheet } from "@/components/open-kitchen/Tray";
@@ -96,6 +97,7 @@ export default function Workspace({ account }: { account: Account }) {
                     </button>
                   ))}
                 </div>
+                <MealIdeas send={k.send} />
               </div>
             ) : (
               <Thread k={k} />

@@ -35,7 +35,7 @@ export function SafetyIntervention({
               " limit."
             : "Your tray can only contain dishes from one available restaurant in your city.";
   return (
-    <section role="status" className="safety">
+    <section role="status" className="safety" data-code={t.status}>
       <b className="row">
         <ShieldAlert size={20} />
         {budget
