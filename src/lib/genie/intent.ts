@@ -124,8 +124,10 @@ export function localIntent(input: string): Intent {
     ?.replaceAll(",", "");
   const minutes = s.match(/(\d+)\s*min/)?.[1];
   const units = s.match(
-    /(?:make it|order|get me|for|quantity|^)(?:\s+)?(\d+|one|two|three|ek|do)\b(?!\s*min)/,
+    /(?:make it|order|add|get me|for|quantity|^)(?:\s+)?(\d+|one|two|three|ek|do)\b(?!\s*min)/,
   )?.[1];
+  // "Add 0 dosa" is not an order: ask instead of falling back to one portion.
+  const none = units !== undefined && /^0+$/.test(units);
   const counts: Record<string, number> = {
     one: 1,
     two: 2,
@@ -171,19 +173,25 @@ export function localIntent(input: string): Intent {
     .trim();
   const swap = /\bswap|replace|less spicy/.test(s);
   // Hinglish "dikhao/batao" asks to see options: never change the cart.
-  const look = showVerb.test(input) && !orderVerb.test(input);
+  // English "show me / list / suggest …" asks to see options too.
+  const look =
+    (showVerb.test(input) ||
+      /^(?:please )?(?:show|list|suggest|what are|what's|whats)\b/.test(s)) &&
+    !orderVerb.test(input);
   return {
-    action: look
-      ? "browse"
-      : swap
-        ? "swap"
-        : /make it|quantity/.test(s)
-          ? "quantity"
-          : query || diet || spicy || mild || avoid.length
-            ? "find"
-            : "clarify",
+    action: none
+      ? "clarify"
+      : look
+        ? "browse"
+        : swap
+          ? "swap"
+          : /make it|quantity/.test(s)
+            ? "quantity"
+            : query || diet || spicy || mild || avoid.length
+              ? "find"
+              : "clarify",
     query,
-    quantity: units ? (counts[units] ?? Number(units)) : null,
+    quantity: units && !none ? (counts[units] ?? Number(units)) : null,
     budget: amount ? Number(amount) : null,
     minutes: minutes ? Number(minutes) : null,
     minSpice: spicy ? 4 : null,

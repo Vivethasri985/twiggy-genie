@@ -1,5 +1,6 @@
 import { quickSearchNotice } from "@/lib/ui/copy";
 import { formatINR } from "@/lib/ui/currency";
+import { replyUnderBlocks, visibleReply } from "@/lib/ui/optionsReply";
 import { useTracking, OrderTimeline } from "./OrderTimeline";
 import { mood } from "@/lib/ui/mood";
 import { SafetyIntervention } from "./SafetyIntervention";
@@ -29,24 +30,24 @@ const Turn = memo(function Turn({
   const pick = m.dishes?.role === "pick" ? m.dishes.items[0] : null;
   const fits =
     pick && m.dishes?.matches === 1 && m.reply.includes("One dish fits.");
-  // When option cards are shown, the reply's own numbered list (and any
-  // restaurant headings Gemini put above it) would repeat them; show only the
-  // question. The full reply is still kept for Read aloud and history.
+  // Option cards already list the dishes; hide only lines that repeat them.
   const cards = m.dishes?.role === "options" ? m.dishes.items : [];
-  const shown = cards.length
-    ? m.reply
-        .split("\n")
-        .filter(
-          (line) =>
-            !/^\s*\d+[.)]\s/.test(line) &&
-            !cards.some((d) => line.trim() === d.restaurant.name),
-        )
-        .join("\n")
-        .replace(/\n{2,}/g, "\n")
-        .trim()
-    : m.reply;
+  const shown = visibleReply(m.reply, cards);
   const blocks = m.steps.filter(
     (t) => "outcome" in t && t.outcome === "blocked",
+  );
+  // Under safety cards, keep any warning the cards don't already cover.
+  const extra = replyUnderBlocks(
+    shown,
+    blocks.map((t) =>
+      "outcome" in t
+        ? {
+            status: t.status,
+            allergens: t.detail?.allergens,
+            dish: t.detail?.dish_name,
+          }
+        : {},
+    ),
   );
   return (
     <article>
@@ -66,7 +67,9 @@ const Turn = memo(function Turn({
                 />
               ),
           )}
-          {blocks.length ? null : fits ? (
+          {blocks.length ? (
+            extra && <p className="reply">{extra}</p>
+          ) : fits ? (
             <>
               <h2>
                 One dish <em>fits.</em>
@@ -76,7 +79,7 @@ const Turn = memo(function Turn({
           ) : pick ? null : (
             shown && <p className="reply">{shown}</p>
           )}
-          {(fits || blocks.length > 0) &&
+          {(fits || (blocks.length > 0 && !extra)) &&
             m.reply.startsWith(quickSearchNotice) && <p>{quickSearchNotice}</p>}
           {pick && (
             <DishRecommendation
