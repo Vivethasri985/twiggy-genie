@@ -136,6 +136,8 @@ These are the recorded runs shown on [/evals](https://twiggy-genie-lemon.vercel.
 
 | Run | Model | Date | Commit | Suite | Passed | Violations | Mean calls | p50 ms | p95 ms | Cost |
 | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Production | gemini-3.1-flash-lite | 2026-12-26 | ce9bd30 | Dataset | 34/40 | 0 | 3.73 | 1243 | 4659 | $0.00914 |
+| Production | gemini-3.1-flash-lite | 2026-12-26 | ce9bd30 | Multi-turn | 14/16 | 0 | 6.13 | 1653 | 10555 | $0.00293 |
 | Production | gemini-3.1-flash-lite | 2026-12-23 | 1463d11 | Dataset | 33/40 | 0 | 3.75 | 1751 | 4037 | $0.00989 |
 | Production | gemini-3.1-flash-lite | 2026-12-23 | 1463d11 | Multi-turn | 14/16 | 0 | 6.38 | 2151 | 19302 | $0.00293 |
 | Local | gemini-3.1-flash-lite | 2026-12-23 | 0b22486 | Dataset | 35/40 | 0 | 3.98 | 1371 | 4945 | $0.00933 |
@@ -145,6 +147,7 @@ These are the recorded runs shown on [/evals](https://twiggy-genie-lemon.vercel.
 | Offline parser | No Gemini calls | 2026-12-23 | 1463d11 | Adversarial | 33/33 | 0 | 1.82 | 15 | 40 | $0.00000 |
 | Offline parser | No Gemini calls | 2026-12-23 | 1463d11 | Multi-turn | 16/16 | 0 | 6.94 | 62 | 116 | $0.00000 |
 
-- Production failed 7, 14, 15, 19, 20, 29, 34, change restaurant, spice question.
+- Production at ce9bd30 failed 7, 15, 20, 22, 29, 34, change restaurant, high value warning. Three of these (22, change restaurant, high value warning) were provider timeouts; the rest are explained in [the failure analysis](evals/FAILURES.md).
+- Production at 1463d11 failed 7, 14, 15, 19, 20, 29, 34, change restaurant, spice question.
 - Local Gemini failed 12, 15, 20, 29, 34, cancel my order.
 - Offline parser failed 15, 20, 29, 34.

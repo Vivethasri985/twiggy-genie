@@ -1,5 +1,13 @@
 # Reproduced regressions
 
+## Hosted Gemini at ce9bd30 (26 Dec)
+
+The [complete hosted run](results/2026-12-26T07-30-58.747Z.json) passed 34/40 dataset cases and 14/16 conversations with no detected violations. It followed the 10-second stall watchdog; multi-turn p95 fell from 19.3 s to 10.6 s.
+
+- Cases 15, 20, 29 and 34 remain unfulfilled under the catalogue constraints documented below.
+- Case 7 (dairy-free vegetarian dinner under ₹350) again returned zero restaurants and remains an unresolved search failure.
+- Case 22, change restaurant and high value warning were provider timeouts: each recorded only view_cart before the fallback. A fallback is scored as a failure.
+
 ## Hosted Gemini at 1463d11
 
 The [complete hosted run](results/2026-12-23T04-44-24.389Z.json) passed 33/40 dataset cases and 14/16 conversations. All 56 cases ran. No violations were detected. The [historical c51a72e run](results/2026-12-22T18-45-28.848Z.json) passed 18/40 and 1/16.
