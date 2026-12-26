@@ -161,7 +161,7 @@ export function localIntent(input: string): Intent {
     .replace(/(peanut|dairy|tree nut|gluten|soy|shellfish|egg)[- ]free/g, " ")
     .replace(/spice house (\d+)/g, "spicehouse$1")
     .replace(
-      /\b(order|get|me|some|please|a|an|the|for|from|that|arrives?|in|i|am|m|want|to|under|below|within|up|budget|maximum|max|less|than|minutes?|mins?|rs|one|two|three|ek|do|chahiye|kuch|teekha|tikha|food|something|nice|vegetarian|veg|jain|eggetarian|spicy|mild|light|show|options?|dishes|lunch|dinner|breakfast|whatever|they|recommend|office|\d+)\b/g,
+      /\b(order|get|me|some|please|a|an|the|for|from|that|arrives?|in|i|am|m|want|to|under|below|within|up|budget|maximum|max|less|than|minutes?|mins?|rs|one|two|three|ek|do|chahiye|kuch|teekha|tikha|food|something|nice|vegetarian|veg|jain|eggetarian|spicy|mild|light|show|options?|dishes|lunch|dinner|breakfast|whatever|they|recommend|office|add|my|cart|tray|basket|pick|best|choose|\d+)\b/g,
       " ",
     )
     .replace(/[^a-z0-9 ]/g, " ")
