@@ -29,6 +29,22 @@ const Turn = memo(function Turn({
   const pick = m.dishes?.role === "pick" ? m.dishes.items[0] : null;
   const fits =
     pick && m.dishes?.matches === 1 && m.reply.includes("One dish fits.");
+  // When option cards are shown, the reply's own numbered list (and any
+  // restaurant headings Gemini put above it) would repeat them; show only the
+  // question. The full reply is still kept for Read aloud and history.
+  const cards = m.dishes?.role === "options" ? m.dishes.items : [];
+  const shown = cards.length
+    ? m.reply
+        .split("\n")
+        .filter(
+          (line) =>
+            !/^\s*\d+[.)]\s/.test(line) &&
+            !cards.some((d) => line.trim() === d.restaurant.name),
+        )
+        .join("\n")
+        .replace(/\n{2,}/g, "\n")
+        .trim()
+    : m.reply;
   const blocks = m.steps.filter(
     (t) => "outcome" in t && t.outcome === "blocked",
   );
@@ -58,7 +74,7 @@ const Turn = memo(function Turn({
               <p>Here’s why I picked it.</p>
             </>
           ) : pick ? null : (
-            <p className="reply">{m.reply}</p>
+            shown && <p className="reply">{shown}</p>
           )}
           {(fits || blocks.length > 0) &&
             m.reply.startsWith(quickSearchNotice) && <p>{quickSearchNotice}</p>}
@@ -72,10 +88,15 @@ const Turn = memo(function Turn({
           )}
           {m.dishes?.role === "options" &&
             m.dishes.items.map((d, i) => (
-              <div className="option row" key={d.id}>
-                <span>
-                  {i + 1}. {d.name} · {d.restaurant.name} · {formatINR(d.price)}{" "}
-                  · ~{d.eta_minutes} min
+              <div className="option" key={d.id}>
+                <span className="optionNo">{i + 1}</span>
+                <span className="optionMain">
+                  <strong>{d.name}</strong>
+                  <small>{d.restaurant.name}</small>
+                </span>
+                <span className="optionMeta">
+                  <strong>{formatINR(d.price)}</strong>
+                  <small>~{d.eta_minutes} min</small>
                 </span>
                 {active && (
                   <button
