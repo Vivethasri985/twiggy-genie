@@ -38,6 +38,42 @@ describe("parseGroup", () => {
       "Guest 4",
     ]);
   });
+  it("handles Codex's review cases", () => {
+    const one = (t: string) => parseGroup(t)!.members[0];
+    expect(
+      one("group order for 2: Riya has a dairy allergy, me").avoid,
+    ).toEqual(["dairy"]);
+    expect(
+      one("group order for 2: Riya is eggetarian without egg; me"),
+    ).toMatchObject({
+      diet: "eggetarian",
+      avoid: ["egg"],
+    });
+    expect(one("group order for 2: Arjun vegetarian no chicken, me").diet).toBe(
+      "veg",
+    );
+    expect(one("group order for 2: Arjun wants chicken, me").diet).toBe(
+      "nonveg",
+    );
+    const veg = parseGroup(
+      "group order for 3 vegetarians: Riya, Arjun no dairy, me",
+    )!;
+    expect(veg.members.map((m) => m.diet)).toEqual(["veg", "veg", "veg"]);
+    expect(veg.members[1].avoid).toEqual(["dairy"]);
+    const all = parseGroup("group order for 2: Riya, me, all jain")!;
+    expect(all.members.map((m) => m.diet)).toEqual(["jain", "jain"]);
+    expect(parseGroup("group order for 2: Riya, me, budget: 200")!.budget).toBe(
+      200,
+    );
+    expect(
+      parseGroup(
+        "group order for 3 within 30 minutes, 600 total: Riya, Arjun, me",
+      ),
+    ).toMatchObject({ minutes: 30, budget: 600 });
+    expect(parseGroup("Table for 2 pm tomorrow")).toBeNull();
+    expect(parseGroup("table for 4")).toBeNull();
+    expect(parseGroup("table for 4 at 8")).toBeNull();
+  });
   it("ignores ordinary requests, including the eval dataset's", () => {
     for (const t of [
       "Chicken biryani for two in Delhi",
@@ -78,6 +114,35 @@ describe("plan", () => {
     );
     expect(p.total).toBeLessThanOrEqual(300);
     expect(new Set(p.seats.map((s) => s.dish.id)).size).toBe(2);
+  });
+  it("never seats a dish slower than the time asked for", () => {
+    const quick = { ...parseGroup("group order for 2 in 25 min: Asha, Ravi")! };
+    const slow = { ...dish("S", 100, 5), eta_minutes: 35 };
+    const fast = { ...dish("F", 120, 4), eta_minutes: 25 };
+    const [p] = plan(
+      [
+        {
+          restaurant: { id: "R1", name: "One", rating: 4 },
+          menus: [
+            [slow, fast],
+            [slow, fast],
+          ],
+        },
+      ],
+      quick,
+    );
+    expect(p.eta_minutes).toBeLessThanOrEqual(25);
+    expect(
+      plan(
+        [
+          {
+            restaurant: { id: "R1", name: "One", rating: 4 },
+            menus: [[slow], [fast]],
+          },
+        ],
+        quick,
+      ),
+    ).toEqual([]);
   });
   it("skips a kitchen where someone has nothing to eat", () => {
     expect(
@@ -170,6 +235,22 @@ describe("group order turn (offline)", () => {
     expect(added.reply).toContain("nothing is ordered until you confirm");
     const items = await tray(id);
     expect(items.reduce((s, i) => s + i.quantity, 0)).toBe(3);
+    // A plan is never added on top of an existing tray (its total would be wrong).
+    await ask(
+      id,
+      "Group order for 3: Riya is Jain, Arjun no dairy, I eat anything, ₹600 total",
+    );
+    const again = await ask(id, "Add the group order");
+    expect(again.reply).toMatch(/Your tray already has items|no group plan yet/);
+    expect((await tray(id)).reduce((s, i) => s + i.quantity, 0)).toBe(3);
+    const low = await ask(id, "clear my cart");
+    void low;
+    const tight = await ask(
+      id,
+      "Group order for 3: Riya, Arjun, me, budget: 200",
+    );
+    if (tight.group) expect(tight.group.total).toBeLessThanOrEqual(200);
+    else expect(tight.reply).toContain("couldn't seat");
     const orders = await db
       .select()
       .from(schema.order)

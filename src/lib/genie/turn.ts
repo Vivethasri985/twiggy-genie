@@ -340,9 +340,10 @@ export async function turn(
       if (!g)
         return say("There's no group plan yet. Ask for a group order first.");
       const p = g.plans[g.at];
-      if (cart.items.length && cart.restaurant?.id !== p.restaurant.id)
+      // The plan's total and budget assume an empty tray.
+      if (cart.items.length)
         return say(
-          "Your tray has items from another restaurant. Say “clear my cart” first.",
+          "Your tray already has items, so the group plan's total would be wrong. Say “clear my cart” first, then add the group order.",
         );
       // Recheck each person's dish against their own limits on the server,
       // then add the whole table. The tray itself is checked against the
