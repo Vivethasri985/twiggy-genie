@@ -111,7 +111,17 @@ export function parseGroup(text: string): GroupRequest | null {
     )
     .map((x) => x.replace(/^[\s:,.\-–—]+|[\s.]+$/g, "").trim())
     .filter((x) => /[a-z]/.test(x));
-  const everyone = /^(?:all|everyone|everybody|all of us|we(?:'re| are)?)\b/;
+  // A clause with no name ("no gluten" in "Riya no dairy, no gluten, Arun
+  // is Jain") belongs to the person before it.
+  const clause =
+    /^(?:no|not|without|also|plus|and|but|allergic|allergy|avoids?|can't|cannot|veg|vegetarian|jain|eggetarian|non[- ]?veg|spicy|mild|less|extra|nut|nuts|dairy|gluten|soy|egg|eggs|peanuts?|shellfish)\b/;
+  for (let i = segments.length - 1; i > 0; i--)
+    if (clause.test(segments[i])) {
+      segments[i - 1] += " " + segments[i];
+      segments.splice(i, 1);
+    }
+  const everyone =
+    /^(?:all|both|everyone|everybody|all of us|both of us|we(?:'re| are)?)\b/;
   for (const x of segments.filter((x) => everyone.test(x))) shared += " " + x;
   const common = member(shared);
   const members = segments
@@ -132,7 +142,7 @@ function member(segment: string): Member {
   const self = /^(?:i|i'm|i am|me|myself)\b/.test(segment);
   const named = /^([a-z][a-z.'-]{1,20})\b/.exec(segment)?.[1];
   const stop =
-    /^(?:no|one|someone|somebody|veg|vegetarian|vegetarians|jain|non|nonveg|eggetarian|spicy|mild|anything|everything|guest|allergic|avoid|avoids|all|everyone)$/;
+    /^(?:no|one|someone|somebody|veg|vegetarian|vegetarians|jain|non|nonveg|eggetarian|spicy|mild|anything|everything|guest|allergic|avoid|avoids|all|both|everyone)$/;
   const name = self
     ? "You"
     : named && !stop.test(named)

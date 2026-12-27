@@ -3,6 +3,7 @@ import { eq, inArray } from "drizzle-orm";
 import { db, schema } from "../src/db";
 import { bearer, evaluation } from "../src/lib/access";
 import { turn } from "../src/lib/genie/turn";
+import { connect } from "../src/lib/genie/client";
 import { parseGroup, plan } from "../src/lib/genie/group";
 import type { GroupPlan } from "../src/lib/genie/events";
 
@@ -70,6 +71,15 @@ describe("parseGroup", () => {
         "group order for 3 within 30 minutes, 600 total: Riya, Arjun, me",
       ),
     ).toMatchObject({ minutes: 30, budget: 600 });
+    const both = parseGroup("Group order for 2: both vegetarian")!;
+    expect(both.members.map((m) => m.diet)).toEqual(["veg", "veg"]);
+    const mixed = parseGroup(
+      "group order for 2: Riya no dairy, no gluten, Arun is Jain",
+    )!;
+    expect(mixed.members).toMatchObject([
+      { name: "Riya", avoid: ["dairy", "gluten"] },
+      { name: "Arun", diet: "jain" },
+    ]);
     expect(parseGroup("Table for 2 pm tomorrow")).toBeNull();
     expect(parseGroup("table for 4")).toBeNull();
     expect(parseGroup("table for 4 at 8")).toBeNull();
@@ -241,10 +251,30 @@ describe("group order turn (offline)", () => {
       "Group order for 3: Riya is Jain, Arjun no dairy, I eat anything, ₹600 total",
     );
     const again = await ask(id, "Add the group order");
-    expect(again.reply).toMatch(/Your tray already has items|no group plan yet/);
+    expect(again.reply).toMatch(
+      /Your tray already has items|no group plan yet/,
+    );
     expect((await tray(id)).reduce((s, i) => s + i.quantity, 0)).toBe(3);
-    const low = await ask(id, "clear my cart");
-    void low;
+    // Following the refusal's own advice works: clear, then add the plan.
+    await ask(id, "clear my cart");
+    const planned = await ask(
+      id,
+      "Group order for 3: Riya is Jain, Arjun no dairy, I eat anything, ₹600 total",
+    );
+    expect(planned.group).toBeDefined();
+    // Something lands in the tray outside this chat (e.g. another tab).
+    const elsewhere = await connect(id, () => {});
+    await elsewhere.call("add_to_cart", {
+      dish_id: planned.group!.seats[0].dish.id,
+      quantity: 1,
+    });
+    await elsewhere.close();
+    const blocked = await ask(id, "Add the group order");
+    expect(blocked.reply).toContain("Your tray already has items");
+    await ask(id, "clear my cart");
+    const retried = await ask(id, "Add the group order");
+    expect(retried.reply).toContain("nothing is ordered until you confirm");
+    await ask(id, "clear my cart");
     const tight = await ask(
       id,
       "Group order for 3: Riya, Arjun, me, budget: 200",
