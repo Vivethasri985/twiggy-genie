@@ -28,10 +28,11 @@ function Bar({
   result?: { pass: number; total: number };
 }) {
   return (
-    <div className="grid grid-cols-[10.5rem_1fr_3.5rem] items-center gap-3 text-sm">
+    // Phones: label and score on one line, a full-width bar underneath.
+    <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 text-sm sm:grid-cols-[10.5rem_1fr_3.5rem]">
       <span>{label}</span>
       <span
-        className="h-3 overflow-hidden rounded-full bg-emerald-900/10"
+        className="order-last col-span-2 h-3 overflow-hidden rounded-full bg-emerald-900/10 sm:order-none sm:col-span-1"
         aria-hidden="true"
       >
         {result && result.total > 0 && (
@@ -93,12 +94,25 @@ export function AtAGlance({
             : "Some runs are incomplete or differ in size; compare the counts, not the bars."}
         </figcaption>
         <ol className="space-y-5">
-          {trend.map((r) => {
+          {trend.map((r, i) => {
+            const latest = i === trend.length - 1;
             const d = suite(r, "Dataset"),
               m = suite(r, "Multi-turn");
             const violations = (d?.violations ?? 0) + (m?.violations ?? 0);
             return (
-              <li key={r.commit + r.date}>
+              <li
+                key={r.commit + r.date}
+                className={
+                  latest
+                    ? "-mx-3 rounded-xl border border-emerald-700/25 bg-emerald-50 p-3"
+                    : undefined
+                }
+              >
+                {latest && (
+                  <p className="mb-1 text-xs font-bold tracking-wider text-emerald-800 uppercase">
+                    Latest hosted run
+                  </p>
+                )}
                 <p className="mb-2 text-sm">
                   <strong>{day(r)}</strong> · commit {r.commit.slice(0, 7)} ·{" "}
                   <span className="font-semibold text-emerald-800">

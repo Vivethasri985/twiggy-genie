@@ -1211,6 +1211,11 @@ a.pill:hover {
   .prefs {
     mask-image: linear-gradient(to left, transparent, black 20px);
     padding-right: 24px;
+    gap: 6px;
+  }
+  .prefs a,
+  .prefs button {
+    padding: 0 8px;
   }
   .profileFull {
     display: none;
