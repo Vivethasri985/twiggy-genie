@@ -49,6 +49,30 @@ Tested on 27 Dec 2026 with Claude Desktop on Windows against production, through
 
 The prompt never mentioned peanuts. The server applied the profile's allergen exclusion on its own, which Claude noticed in its answer: the same guardrails hold whichever client connects.
 
+## Test logins
+
+Sign-up is open and needs no email verification. Open [/settings/tokens](https://twiggy-genie-lemon.vercel.app/settings/tokens), choose *Create an account*, use any email and a password of at least 10 characters, then pick a diet, allergens and city. For a ₹2,000 second-confirmation demo, keep the default budget empty and add a few dishes. For MCP clients, the curl command above issues a 24-hour test user with a vegetarian, peanut-free Bengaluru profile. No shared password is published.
+
+## Feature status
+
+| Feature | Status |
+| --- | --- |
+| Commerce API and MCP server (13 tools, Streamable HTTP, bearer tokens) | Working, tested with MCP Inspector and Claude Desktop |
+| Diet, allergen, spend-cap and time limits enforced on the server | Working, covered by 33 adversarial cases and the Attack Arena |
+| Confirmation ID bound to the cart, single use, 5-minute expiry, second confirmation over ₹2,000 | Working |
+| Genie web chat in English and Hinglish, option cards, MCP X-Ray | Working |
+| Group order planner for 2 to 6 people with per-person limits | Working, nothing is added until *Add all to tray* |
+| Voice input | Works in browsers with speech recognition (Chrome, Edge) |
+| Payment and delivery | Simulated: no real payment, tracking is sped up and never shows an address |
+| Known gaps | 34/40 dataset cases on production; misses are listed in [evals/FAILURES.md](evals/FAILURES.md). The chat transcript lives in the browser tab |
+
+## AI usage log
+
+- **Runtime:** Gemini `gemini-3.1-flash-lite` reads the request and chooses MCP tools. It never sees or creates the confirmation ID and cannot place an order. Without a key, an offline parser takes its place.
+- **Building:** Claude (Anthropic) was my pair programmer. It drafted and tested changes as patches, which I reviewed, applied, pushed and merged through pull requests.
+- **Review:** OpenAI Codex reviewed each pull request for logic and layout. Its findings, such as a peanut allergy slipping through a group order, were fixed before merging.
+- **What stayed in code, not the model:** restrictions, cart checks, prices, approval and order placement. Evaluation runs are recorded in [evals](evals) and the table below.
+
 ## UI
 
 [Customer view](docs/qa/desktop-ordering.png) · [Delivery route](docs/qa/desktop-route.png) · [MCP X-Ray](docs/qa/desktop-xray.png) · [Allergen refusal](docs/qa/desktop-allergen.png) · [Second confirmation](docs/qa/desktop-high-value.png) · [Mobile checkout](docs/qa/mobile-review.png)
