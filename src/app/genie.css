@@ -1785,6 +1785,7 @@ a.pill:hover {
 .groupTable h3 span {
   font-size: 18px;
   color: var(--ink-2);
+  overflow-wrap: anywhere;
 }
 .groupMeta {
   margin: 6px 0 0;
@@ -1867,6 +1868,9 @@ a.pill:hover {
   padding: 0 18px 12px;
   color: var(--muted);
   font-size: 14px;
+}
+.groupActions button {
+  min-height: 44px;
 }
 .groupActions {
   gap: 8px;

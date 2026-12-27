@@ -68,39 +68,63 @@ const allergenLabel: Record<string, string> = {
   shellfish: "Shellfish",
 };
 
+const rank: Diet[] = ["nonveg", "eggetarian", "veg", "jain"];
+const stricter = (a?: Diet, b?: Diet) =>
+  !a ? b : !b ? a : rank.indexOf(a) >= rank.indexOf(b) ? a : b;
+
 /** Returns null unless the text explicitly asks for a group order. */
 export function parseGroup(text: string): GroupRequest | null {
   const m =
-    /^(?:please )?(?:plan |make |create |start )?(?:a |an )?(?:group order|table|group meal) for (\d+|two|three|four|five|six)(?: people| of us| friends)?\b\s*[:,\-–—]?\s*(.*)$/i.exec(
+    /^(?:please )?(?:plan |make |create |start )?(?:a |an )?(group order|group meal|table) for (\d+|two|three|four|five|six)(?!\s*(?:am|pm|a\.m|p\.m|o'?clock|:\d|tomorrow|today|tonight|at\b))(?: people| of us| friends)?\b\s*(.*)$/i.exec(
       text.trim(),
     );
   if (!m) return null;
-  const size = words[m[1].toLowerCase()] ?? Number(m[1]);
+  const size = words[m[2].toLowerCase()] ?? Number(m[2]);
   if (!Number.isInteger(size) || size < 2 || size > 6) return null;
-  let rest = m[2].toLowerCase();
+  let rest = m[3].toLowerCase();
+  // "Table for 4" alone reads like a booking; plan only with details given.
+  if (m[1].toLowerCase() === "table" && !/[a-z]{2}/.test(rest)) return null;
+  // Time first, so "within 30 minutes" is never read as a ₹30 budget.
+  const time =
+    /(?:in|within|under|by)\s*(\d{1,3})\s*(?:min|mins|minutes)\b/.exec(rest);
+  const minutes = time ? Number(time[1]) : undefined;
+  if (time) rest = rest.replace(time[0], " ");
   const money =
-    /(?:₹|rs\.?\s*|inr\s*)?(\d{2,5})\s*(?:₹|rs|rupees)?\s*(?:total|in total|budget|max|altogether)|(?:under|within|budget(?: of)?|max|total(?: of)?)\s*(?:₹|rs\.?\s*)?(\d{2,5})/.exec(
+    /(?:₹|rs\.?\s*|inr\s*)?(\d{2,5})\s*(?:₹|rs|rupees)?\s*(?:total|in total|budget|max|altogether)\b|(?:under|within|budget(?: of)?|max|total(?: of)?)\s*[:=]?\s*(?:₹|rs\.?\s*)?(\d{2,5})(?!\s*(?:min|mins|minutes)\b)/.exec(
       rest,
     );
   const budget = money ? Number(money[1] ?? money[2]) : undefined;
   if (money) rest = rest.replace(money[0], " ");
-  const time = /(?:in|within|under)\s*(\d{1,3})\s*(?:min|mins|minutes)\b/.exec(
-    rest,
-  );
-  const minutes = time ? Number(time[1]) : undefined;
-  if (time) rest = rest.replace(time[0], " ");
+  // Text before a colon ("for 3 vegetarians: ...") and "all/everyone ..."
+  // phrases apply to every person.
+  let shared = "";
+  const colon = rest.indexOf(":");
+  if (colon >= 0) {
+    shared = rest.slice(0, colon);
+    rest = rest.slice(colon + 1);
+  }
   // Split people on commas, semicolons, "+" and an "and" that starts a new
   // person ("and Kabir", "and I"), not "vegetarian and spicy".
-  const members = rest
+  const segments = rest
     .split(
-      /\s*(?:[;,:+]|\band\b(?=\s+(?:i\b|me\b|my\b|[a-z]+\s+(?:is|eats?|wants?|likes?|has|no|can't|cannot|avoids?|allergic|prefers?)\b)))\s*/,
+      /\s*(?:[;,+]|\band\b(?=\s+(?:i\b|me\b|my\b|[a-z]+\s+(?:is|eats?|wants?|likes?|has|no|can't|cannot|avoids?|allergic|prefers?)\b)))\s*/,
     )
-    .map((s) => s.replace(/^[\s:,.\-–—]+|[\s.]+$/g, "").trim())
-    .filter((s) => /[a-z]/.test(s))
+    .map((x) => x.replace(/^[\s:,.\-–—]+|[\s.]+$/g, "").trim())
+    .filter((x) => /[a-z]/.test(x));
+  const everyone = /^(?:all|everyone|everybody|all of us|we(?:'re| are)?)\b/;
+  for (const x of segments.filter((x) => everyone.test(x))) shared += " " + x;
+  const common = member(shared);
+  const members = segments
+    .filter((x) => !everyone.test(x))
     .slice(0, size)
     .map(member);
   for (let i = members.length; i < size; i++)
     members.push({ name: "Guest " + (i + 1), avoid: [] });
+  for (const x of members) {
+    x.diet = stricter(x.diet, common.diet);
+    x.avoid = [...new Set([...x.avoid, ...common.avoid])];
+    x.spice ??= common.spice;
+  }
   return { size, members, budget, minutes };
 }
 
@@ -108,28 +132,35 @@ function member(segment: string): Member {
   const self = /^(?:i|i'm|i am|me|myself)\b/.test(segment);
   const named = /^([a-z][a-z.'-]{1,20})\b/.exec(segment)?.[1];
   const stop =
-    /^(?:no|one|someone|somebody|veg|vegetarian|jain|non|nonveg|eggetarian|spicy|mild|anything|everything|guest|allergic|avoid|avoids)$/;
+    /^(?:no|one|someone|somebody|veg|vegetarian|vegetarians|jain|non|nonveg|eggetarian|spicy|mild|anything|everything|guest|allergic|avoid|avoids|all|everyone)$/;
   const name = self
     ? "You"
     : named && !stop.test(named)
       ? named[0].toUpperCase() + named.slice(1)
       : "Guest";
   const s = segment;
+  // "no chicken" or "vegetarian, no chicken" is not a non-veg request.
+  const meat =
+    /(?<!\b(?:no|not|without|avoid|avoids|hates?|skip)\s)\b(?:chicken|meat|mutton|fish|prawns?)\b/;
   const diet: Diet | undefined = /\bjain\b/.test(s)
     ? "jain"
-    : /\bnon[- ]?veg|\beats? (?:anything|everything)|\bchicken|\bmeat/.test(s)
-      ? "nonveg"
+    : /\bveg(?:etarians?)?\b(?<!non[- ]?veg)|\bpure veg/.test(s) &&
+        !/\bnon[- ]?veg/.test(s)
+      ? "veg"
       : /\beggetarian|\beats? eggs?\b/.test(s)
         ? "eggetarian"
-        : /\bveg(?:etarian)?\b/.test(s)
-          ? "veg"
+        : /\bnon[- ]?veg|\beats? (?:anything|everything)/.test(s) ||
+            meat.test(s)
+          ? "nonveg"
           : undefined;
   // Allergens only when the segment says to avoid them.
   const avoid: string[] = [];
-  if (/\b(?:no|without|avoid|avoids|allergic|free|intolerant)\b/.test(s))
-    for (const [re, key] of allergenWords)
-      if (re.test(s) && !(key === "egg" && diet === "eggetarian"))
-        avoid.push(key);
+  if (
+    /\b(?:no|without|avoid|avoids|allerg\w*|free|intolerant|can't (?:have|eat)|cannot (?:have|eat))\b/.test(
+      s,
+    )
+  )
+    for (const [re, key] of allergenWords) if (re.test(s)) avoid.push(key);
   const spice = /\b(?:mild|not spicy|no spice|less spicy)\b/.test(s)
     ? "mild"
     : /\b(?:spicy|teekha|hot)\b/.test(s)
@@ -179,7 +210,16 @@ const score = (d: MenuDish) => d.rating * 100 - d.price / 4;
  */
 export function plan(kitchens: Kitchen[], req: GroupRequest): Plan[] {
   const plans: Plan[] = [];
-  for (const k of kitchens) {
+  for (const original of kitchens) {
+    // Every seat must arrive within the time asked for.
+    const k = req.minutes
+      ? {
+          ...original,
+          menus: original.menus.map((menu) =>
+            menu.filter((d) => d.eta_minutes <= req.minutes!),
+          ),
+        }
+      : original;
     if (k.menus.some((menu) => menu.length === 0)) continue;
     const used = new Set<string>();
     const picks = k.menus.map((menu) => {
