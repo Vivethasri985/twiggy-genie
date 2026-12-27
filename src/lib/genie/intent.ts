@@ -49,6 +49,9 @@ export function hinglish(input: string) {
       .replace(/\b(?:kam|less)\s+(?:teekha|tikha|mirchi)\b/g, "less spicy")
       .replace(/\b(?:teekha|tikha)\s+(?:nahi|mat|na)\b|\bhalka\b/g, "mild")
       .replace(/\b(?:mirchi|masaledar|chatpata)\b/g, "spicy")
+      // "kuch meetha" -> the catalogue's Desserts cuisine. English "sweet" is
+      // left alone: it is part of names such as "Sweet Corner 85".
+      .replace(/\b(?:meetha|meethi|meetho|mitha|mithai|mithaai)\b/g, "dessert")
       // "aur options dikhao", "kuch aur dikhao" -> show me other options
       .replace(
         /^(?:(?:kuch|koi)\s+)?(?:aur|doosre|dusre|other)\s+(?:options?\s+|dishes\s+)?(?:dikhao|dikha do|batao|dikhaiye)[.!?]?$/,

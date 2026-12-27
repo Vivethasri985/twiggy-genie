@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localIntent } from "@/lib/genie/intent";
+import { interpret, localIntent } from "@/lib/genie/intent";
 import { formatReply } from "@/lib/ui/currency";
 
 describe("quick search keeps only the dish words", () => {
@@ -18,6 +18,16 @@ describe("quick search keeps only the dish words", () => {
       action: "clarify",
       query: "",
     });
+  });
+});
+
+describe("Hinglish sweets", () => {
+  it("reads meetha as dessert, keeps the budget, leaves 'sweet' names alone", () => {
+    expect(interpret("Kuch meetha, 150 ke andar")).toMatchObject({
+      query: "dessert",
+      budget: 150,
+    });
+    expect(interpret("Sweet Corner 85 dosa").query).toContain("sweet");
   });
 });
 
