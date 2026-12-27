@@ -85,7 +85,10 @@ export default function Workspace({ account }: { account: Account }) {
                 <h1>
                   What are you <em>craving today?</em>
                 </h1>
-                <p>Tell me your taste, budget and timing.</p>
+                <p>
+                  Tell me what you&apos;re craving, your budget and when you
+                  want it.
+                </p>
                 <div className="actions row">
                   {[
                     "Something spicy under ₹300 in 30 minutes",

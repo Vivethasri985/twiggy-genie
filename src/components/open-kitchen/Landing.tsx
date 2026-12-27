@@ -151,7 +151,7 @@ export function Landing({
               [
                 ShieldCheck,
                 "Never orders without you",
-                "Review every order before placing it. Orders above ₹2,000 ask twice.",
+                "Review every order before placing it. Orders over ₹2,000 need a second confirmation.",
               ],
             ] as const
           ).map(([Icon, heading, body]) => (
@@ -164,7 +164,7 @@ export function Landing({
         </section>
         <footer id="mcp">
           <div>
-            <h2>Order from any AI assistant</h2>
+            <h2>Order from any MCP-compatible assistant</h2>
             <p>
               Built on the open Model Context Protocol. Tested with MCP
               Inspector and Claude Desktop.

@@ -218,12 +218,12 @@ export function describe(m: Member) {
         : m.diet === "eggetarian"
           ? "Eggetarian"
           : m.diet === "nonveg"
-            ? "Eats anything"
+            ? "No additional restrictions"
             : "",
     ...m.avoid.map((a) => "no " + allergenLabel[a].toLowerCase()),
     m.spice ?? "",
   ].filter(Boolean);
-  return parts.length ? parts.join(" · ") : "No limits given";
+  return parts.length ? parts.join(" · ") : "No additional restrictions";
 }
 
 function reasons(m: Member, d: MenuDish): string[] {

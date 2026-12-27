@@ -169,7 +169,11 @@ export default function Account() {
                   minLength={10}
                   type="password"
                   name="password"
+                  aria-describedby="password-hint"
                 />
+                <span id="password-hint" className="text-sm">
+                  At least 10 characters.
+                </span>
               </label>
             </>
           )}
@@ -195,8 +199,17 @@ export default function Account() {
                     defaultValue={profile?.diet}
                     className={field}
                   >
-                    {["veg", "jain", "eggetarian", "nonveg"].map((c) => (
-                      <option key={c}>{c}</option>
+                    {(
+                      [
+                        ["veg", "Vegetarian"],
+                        ["jain", "Jain"],
+                        ["eggetarian", "Eggetarian"],
+                        ["nonveg", "Non-vegetarian"],
+                      ] as const
+                    ).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
                     ))}
                   </select>
                 </label>
@@ -229,14 +242,16 @@ export default function Account() {
                   name="address"
                   defaultValue={profile?.addressLine}
                   className={field}
-                  placeholder="Defaults to city centre"
+                  placeholder="Optional"
+                  aria-describedby="address-hint"
                 />
               </label>
-              <p className="text-sm">
-                Delivery estimates use your city centre.
+              <p id="address-hint" className="text-sm">
+                Delivery times are estimated from your city centre, so no exact
+                address is needed.
               </p>
               <label className="block">
-                Default budget (₹)
+                Default budget (₹, optional)
                 <input
                   type="number"
                   min="1"
