@@ -15,3 +15,14 @@ The following local crops are from [Unsplash](https://unsplash.com/license) unde
 - fried — [@krizphoto](https://unsplash.com/photos/fried-rice-with-peas-and-carrots-rQX9eVpSFz8)
 - chicken — [@perspectievstudio](https://unsplash.com/photos/a-bowl-of-food-sitting-on-top-of-a-table-zRZxs9tDha0)
 - dal — [@vdphotography](https://unsplash.com/photos/sliced-orange-fruit-beside-white-ceramic-bowl-with-green-soup-iEJ3GhgO3jY)
+
+The following local crops are from [Pexels](https://www.pexels.com/license/) under the Pexels License (free to use, attribution not required). Each was checked to show the dish it is used for.
+
+- custard — Mustafa Akın, [Creamy custard with fresh pomegranate seeds](https://www.pexels.com/photo/creamy-custard-with-fresh-pomegranate-seeds-40288986/)
+- brownie — Murilo Fonseca, [Chocolate brownies on a plate](https://www.pexels.com/photo/chocolate-brownies-on-a-plate-15409088/)
+- pavbhaji — Saveurs Secretes, [Pav bhaji on a steel tray](https://www.pexels.com/photo/cooked-food-on-stainless-steel-tray-7625089/)
+- vadapav — Aditya Mara, [A vada pav lunchbox](https://www.pexels.com/photo/a-vada-pav-lunchbox-17433353/)
+- panipuri — Shahbaz Ansari, [Panipuri on a plate](https://www.pexels.com/photo/a-close-up-shot-of-panipuri-on-a-plate-13063312/)
+- paratha — Jack Baghel, [Paratha with curd and pickle](https://www.pexels.com/photo/indian-flatbread-with-tomato-and-cream-on-a-plate-20408462/)
+- chillipaneer — Kunal Lakhotia, [Indo-Chinese chilli paneer](https://www.pexels.com/photo/spicy-indo-chinese-chili-paneer-on-plate-29631468/)
+- manchurian — Kunal Lakhotia, [Indo-Chinese Manchurian balls](https://www.pexels.com/photo/delicious-plate-of-indo-chinese-manchurian-balls-28674530/)
