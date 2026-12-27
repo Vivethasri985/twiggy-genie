@@ -10,6 +10,16 @@ import { Problem } from "../commerce/rules";
 import { hinglish, localIntent, interpret } from "./intent";
 import { agent, type Limits, type Memory } from "./agent";
 import { connect, type Emit } from "./client";
+import {
+  describe,
+  limitsKey,
+  parseGroup,
+  plan as planGroup,
+  type Kitchen,
+  type MenuDish,
+  type Plan,
+} from "./group";
+import type { GroupPlan } from "./events";
 
 const { genieState: table } = schema;
 export const request = z.strictObject({
@@ -29,6 +39,13 @@ type State = {
   history?: Memory[];
   limits?: Limits;
   pending?: { id: string; key: string; codes: string[]; second: boolean };
+  /** A group plan waiting for "Add all to tray"; never added on its own. */
+  group?: {
+    plans: Plan[];
+    at: number;
+    budget: number | null;
+    checked: number;
+  };
 };
 export async function turn(
   userId: string,
@@ -97,6 +114,45 @@ export async function turn(
     text = formatReply(text);
     reply += text;
     emit({ text });
+  };
+  const showGroup = (g: NonNullable<State["group"]>) => {
+    const p = g.plans[g.at];
+    const event: GroupPlan = {
+      restaurant: p.restaurant,
+      seats: p.seats.map((x) => ({
+        name: x.member.name,
+        wants: describe(x.member),
+        dish: {
+          id: x.dish.id,
+          name: x.dish.name,
+          price: x.dish.price,
+          spice_level: x.dish.spice_level,
+          veg_type: x.dish.veg_type,
+          allergens: x.dish.allergens,
+        },
+        reasons: x.reasons,
+      })),
+      total: p.total,
+      budget: g.budget,
+      eta_minutes: p.eta_minutes,
+      kitchens_checked: g.checked,
+      alternatives: g.plans.length - 1,
+    };
+    emit({ group: event });
+    return say(
+      "Table for " +
+        p.seats.length +
+        " at " +
+        p.restaurant.name +
+        ": " +
+        p.seats.map((x) => x.member.name + " gets " + x.dish.name).join(", ") +
+        ". " +
+        formatINR(p.total) +
+        (g.budget ? " of your " + formatINR(g.budget) : "") +
+        ", about " +
+        p.eta_minutes +
+        " min. Nothing is in your tray yet.",
+    );
   };
   const history = prior.history ?? [];
   try {
@@ -206,6 +262,151 @@ export async function turn(
       return say(
         "Your latest order from " + order.restaurant.name + " was cancelled.",
       );
+    }
+    // Group orders: an explicit "Group order for N: ..." request only.
+    const groupAsk = parseGroup(hinglish(text));
+    if (groupAsk) {
+      if (cart.items.length)
+        return say(
+          "Group orders start from an empty tray. Say “clear my cart” first, then ask again.",
+        );
+      // With a budget, only kitchens that have dishes near each person's share.
+      const share = groupAsk.budget
+        ? Math.ceil((groupAsk.budget / groupAsk.size) * 1.2)
+        : undefined;
+      const found = await call("search_restaurants", {
+        limit: 8,
+        ...(share ? { max_price: share } : {}),
+        ...(groupAsk.minutes ? { max_eta_minutes: groupAsk.minutes } : {}),
+      });
+      // People with the same limits share one menu call per kitchen.
+      const keys = [...new Set(groupAsk.members.map(limitsKey))];
+      const kitchens: Kitchen[] = [];
+      let feasible = 0;
+      for (const r of found.results.filter((x) => x.is_open).slice(0, 5)) {
+        const byKey = new Map<string, MenuDish[]>();
+        for (const key of keys) {
+          const m = groupAsk.members.find((x) => limitsKey(x) === key)!;
+          const menu = await call("get_menu", {
+            restaurant_id: r.id,
+            ...(m.diet ? { diet: m.diet } : {}),
+            ...(m.avoid.length ? { avoid_allergens: m.avoid } : {}),
+            ...(m.spice === "spicy" ? { min_spice: 3 } : {}),
+            ...(m.spice === "mild" ? { max_spice: 2 } : {}),
+          });
+          byKey.set(key, menu.dishes);
+        }
+        kitchens.push({
+          restaurant: { id: r.id, name: r.name, rating: r.rating },
+          menus: groupAsk.members.map((m) => byKey.get(limitsKey(m)) ?? []),
+        });
+        // Two good tables are enough: one to show, one for "another kitchen".
+        if (planGroup(kitchens.slice(-1), groupAsk).length && ++feasible >= 2)
+          break;
+      }
+      const plans = planGroup(kitchens, groupAsk);
+      if (!plans.length) {
+        const loose = planGroup(kitchens, { ...groupAsk, budget: undefined });
+        const cheapest = loose.sort((a, b) => a.total - b.total)[0];
+        return say(
+          "I couldn't seat all " +
+            groupAsk.size +
+            " at one open kitchen" +
+            (groupAsk.budget ? " within " + formatINR(groupAsk.budget) : "") +
+            "." +
+            (cheapest
+              ? " The closest is " +
+                cheapest.restaurant.name +
+                " at " +
+                formatINR(cheapest.total) +
+                ". Want me to plan with a higher budget?"
+              : " Someone's limits rule out every menu I checked. Want to loosen one person's limits?"),
+        );
+      }
+      next.group = {
+        plans,
+        at: 0,
+        budget: groupAsk.budget ?? null,
+        checked: kitchens.length,
+      };
+      return showGroup(next.group);
+    }
+    if (
+      /^(?:add|order|put) (?:the |this |our )?group (?:order|meal|plan)(?: to (?:my |the )?(?:tray|cart))?[.!]?$|^add (?:it )?all to (?:my |the )?(?:tray|cart)[.!]?$/i.test(
+        text,
+      )
+    ) {
+      const g = prior.group;
+      if (!g)
+        return say("There's no group plan yet. Ask for a group order first.");
+      const p = g.plans[g.at];
+      if (cart.items.length && cart.restaurant?.id !== p.restaurant.id)
+        return say(
+          "Your tray has items from another restaurant. Say “clear my cart” first.",
+        );
+      // Recheck each person's dish against their own limits on the server,
+      // then add the whole table. The tray itself is checked against the
+      // account profile, so one person's limits never block another's dish.
+      const keys = [...new Set(p.seats.map((x) => limitsKey(x.member)))];
+      for (const key of keys) {
+        const m = p.seats.find((x) => limitsKey(x.member) === key)!.member;
+        const menu = await call("get_menu", {
+          restaurant_id: p.restaurant.id,
+          ...(m.diet ? { diet: m.diet } : {}),
+          ...(m.avoid.length ? { avoid_allergens: m.avoid } : {}),
+          ...(m.spice === "spicy" ? { min_spice: 3 } : {}),
+          ...(m.spice === "mild" ? { max_spice: 2 } : {}),
+        });
+        const ok = new Set(menu.dishes.map((d) => d.id));
+        const gone = p.seats.find(
+          (x) => limitsKey(x.member) === key && !ok.has(x.dish.id),
+        );
+        if (gone)
+          return say(
+            gone.dish.name +
+              " no longer fits " +
+              gone.member.name +
+              "'s limits, so I added nothing. Ask for the group order again.",
+          );
+      }
+      const counts = new Map<string, number>();
+      for (const x of p.seats)
+        counts.set(x.dish.id, (counts.get(x.dish.id) ?? 0) + 1);
+      const [[firstId, firstQty], ...more] = [...counts];
+      await call("add_to_cart", {
+        dish_id: firstId,
+        quantity: firstQty,
+        ...(more.length
+          ? {
+              additional_items: more.map(([dish_id, quantity]) => ({
+                dish_id,
+                quantity,
+              })),
+            }
+          : {}),
+      });
+      return say(
+        "Added " +
+          p.seats.length +
+          " dishes from " +
+          p.restaurant.name +
+          ", one for each person. Review your tray when you're ready; nothing is ordered until you confirm.",
+      );
+    }
+    if (
+      prior.group &&
+      /^(?:try |show (?:me )?)?(?:another|a different|the next|next) (?:kitchen|restaurant)(?: for the group)?[.!?]?$/i.test(
+        text,
+      )
+    ) {
+      const g = prior.group;
+      next.group = g;
+      if (g.plans.length < 2)
+        return say(
+          "That was the only kitchen that could seat everyone. Want to change the budget or someone's limits?",
+        );
+      next.group = { ...g, at: (g.at + 1) % g.plans.length };
+      return showGroup(next.group);
     }
     // Hinglish is rewritten to English for the instant routes only.
     const said = hinglish(text);

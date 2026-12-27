@@ -6,6 +6,7 @@ import {
   type Restrictions,
   type Ticket,
   type Dishes,
+  type GroupPlan,
   type Tracking,
 } from "@/lib/genie/events";
 export type Message = {
@@ -15,6 +16,7 @@ export type Message = {
   steps: Ticket[];
   order?: Tracking;
   dishes?: Dishes;
+  group?: GroupPlan;
   fallback?: string;
 };
 export type Clear = "minutes" | "budget" | "spice";
@@ -140,6 +142,7 @@ export function useKitchen(account: Account) {
               );
             if ("text" in e) msg.reply += e.text;
             if ("dishes" in e) msg.dishes = e.dishes;
+            if ("group" in e) msg.group = e.group;
             if ("limits" in e) setLimits(e.limits);
             if ("fallback" in e) msg.fallback = e.fallback;
             if ("approval" in e) {

@@ -1,6 +1,7 @@
 import { quickSearchNotice } from "@/lib/ui/copy";
 import { formatINR } from "@/lib/ui/currency";
 import { replyUnderBlocks, visibleReply } from "@/lib/ui/optionsReply";
+import { GroupTable } from "./GroupTable";
 import { useTracking, OrderTimeline } from "./OrderTimeline";
 import { mood } from "@/lib/ui/mood";
 import { SafetyIntervention } from "./SafetyIntervention";
@@ -32,7 +33,8 @@ const Turn = memo(function Turn({
     pick && m.dishes?.matches === 1 && m.reply.includes("One dish fits.");
   // Option cards already list the dishes; hide only lines that repeat them.
   const cards = m.dishes?.role === "options" ? m.dishes.items : [];
-  const shown = visibleReply(m.reply, cards);
+  // A group card says everything its reply says; the reply stays for Read aloud.
+  const shown = m.group ? "" : visibleReply(m.reply, cards);
   const blocks = m.steps.filter(
     (t) => "outcome" in t && t.outcome === "blocked",
   );
@@ -89,6 +91,7 @@ const Turn = memo(function Turn({
               summary={fits || blocks.length ? "" : m.reply}
             />
           )}
+          {m.group && <GroupTable plan={m.group} send={send} active={active} />}
           {m.dishes?.role === "options" &&
             m.dishes.items.map((d, i) => (
               <div className="option" key={d.id}>
