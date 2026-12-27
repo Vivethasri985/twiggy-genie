@@ -76,7 +76,20 @@ export function Landing({
   return (
     <main className="kitchen landing">
       <AppShell account={null}>
-        <Link href="#how">How it works</Link>
+        <a
+          href="#how"
+          onClick={() => {
+            // On tall screens the cards are already in view, so mark them
+            // briefly to show where the link went (restart if clicked again).
+            const how = document.getElementById("how");
+            if (!how) return;
+            how.classList.remove("here");
+            void how.offsetWidth;
+            how.classList.add("here");
+          }}
+        >
+          How it works
+        </a>
         <Link href="/playground">Attack Arena</Link>
         <Link href="/evals">Evaluations</Link>
         <Link href="#mcp">Use MCP</Link>
@@ -154,7 +167,7 @@ export function Landing({
             <h2>Order from any AI assistant</h2>
             <p>
               Built on the open Model Context Protocol. Tested with MCP
-              Inspector.
+              Inspector and Claude Desktop.
             </p>
           </div>
           <code>{endpoint}</code>
