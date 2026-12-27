@@ -239,6 +239,8 @@ export async function turn(
     if (/^clear( my)? cart$/i.test(text)) {
       await call("clear_cart");
       next.limits = undefined;
+      // A pending group plan survives clearing the tray, as its message says.
+      next.group = prior.group;
       return say("Your cart is empty. What would you like instead?");
     }
     if (/^(track|where is|where.s my food|status)/i.test(text)) {
@@ -340,7 +342,9 @@ export async function turn(
       if (!g)
         return say("There's no group plan yet. Ask for a group order first.");
       const p = g.plans[g.at];
-      // The plan's total and budget assume an empty tray.
+      // The plan's total and budget assume an empty tray. Keep the plan so
+      // "clear my cart" then "add the group order" works.
+      next.group = g;
       if (cart.items.length)
         return say(
           "Your tray already has items, so the group plan's total would be wrong. Say “clear my cart” first, then add the group order.",
@@ -386,6 +390,7 @@ export async function turn(
             }
           : {}),
       });
+      next.group = undefined;
       return say(
         "Added " +
           p.seats.length +
