@@ -24,7 +24,7 @@ export function GroupTable({
       aria-label={"Table for " + plan.seats.length}
     >
       <header>
-        <p className="kicker">Group order · nothing added yet</p>
+        <p className="kicker">Group order · suggested table</p>
         <h3>
           Table for {plan.seats.length} <span>at {plan.restaurant.name}</span>
         </h3>
@@ -89,6 +89,11 @@ export function GroupTable({
         {plan.kitchens_checked === 1 ? "kitchen" : "kitchens"}: the server
         filtered each person&apos;s menu by their limits and your profile.
       </p>
+      {active && (
+        <p className="groupNote">
+          Nothing is in your tray until you tap Add all.
+        </p>
+      )}
       {active && (
         <div className="row groupActions">
           <button

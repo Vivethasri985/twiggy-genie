@@ -30,9 +30,9 @@ export default async function Home() {
           <em>Order with confidence.</em>
         </h1>
         <p>
-          Tell Genie your taste, budget and timing in English or Hinglish. It
-          shows every check it makes, explains every pick, and never places an
-          order without you.
+          Tell Genie what you&apos;re craving, your budget and when you want it,
+          in English or Hinglish. It shows every check it makes, explains every
+          pick, and never places an order without you.
         </p>
       </Kitchen>
     );

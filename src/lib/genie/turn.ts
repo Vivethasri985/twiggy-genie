@@ -145,7 +145,14 @@ export async function turn(
         " at " +
         p.restaurant.name +
         ": " +
-        p.seats.map((x) => x.member.name + " gets " + x.dish.name).join(", ") +
+        p.seats
+          .map(
+            (x) =>
+              (x.member.name === "You"
+                ? "you get "
+                : x.member.name + " gets ") + x.dish.name,
+          )
+          .join(", ") +
         ". " +
         formatINR(p.total) +
         (g.budget ? " of your " + formatINR(g.budget) : "") +
