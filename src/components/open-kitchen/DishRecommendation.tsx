@@ -9,18 +9,17 @@ function WhyThisPick({ dish }: { dish: DishCard }) {
   return (
     <div className="reasons">
       {dish.reasons.map((r, i) =>
-        r.kind === "spice" ? null : (
+        // Spice has the chilli meter and diet has its own label on the card.
+        r.kind === "spice" || r.kind === "diet" ? null : (
           <span key={i}>
             ✓{" "}
-            {r.kind === "diet"
-              ? r.label
-              : r.kind === "allergen_not_listed"
-                ? title(r.allergen) + " not listed"
-                : r.kind === "under_budget"
-                  ? formatINR(r.amount) + " under budget"
-                  : r.kind === "under_time"
-                    ? r.minutes + " min under your limit"
-                    : "Open now"}
+            {r.kind === "allergen_not_listed"
+              ? title(r.allergen) + " not listed"
+              : r.kind === "under_budget"
+                ? formatINR(r.amount) + " under budget"
+                : r.kind === "under_time"
+                  ? r.minutes + " min under your limit"
+                  : "Open now"}
           </span>
         ),
       )}
@@ -106,7 +105,9 @@ export function DishRecommendation({
           <ChilliMeter level={d.spice_level} />
         </div>
         <p className="facts">
-          <span className={d.veg_type === "veg" ? "dietLabel isVeg" : "dietLabel"}>
+          <span
+            className={d.veg_type === "veg" ? "dietLabel isVeg" : "dietLabel"}
+          >
             {dietLabel(d)}
           </span>
           <span>

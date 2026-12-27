@@ -80,6 +80,15 @@ export function Landing({
         <Link href="/playground">Attack Arena</Link>
         <Link href="/evals">Evaluations</Link>
         <Link href="#mcp">Use MCP</Link>
+        <a
+          href="https://github.com/Vivethasri985/twiggy-genie"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub
+          <span aria-hidden="true"> ↗</span>
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
       </AppShell>
       <div className="landingBody">
         <section className="hero">
