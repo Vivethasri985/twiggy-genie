@@ -28,7 +28,26 @@ TOKEN=$(curl -fsS -X POST https://twiggy-genie-lemon.vercel.app/api/eval/token \
 
 Use the token in the MCP client's `Authorization: Bearer <token>` header. It expires after 24 hours. Keep it private. Web chat requires a signed-in session.
 
-[CLAUDE DESKTOP SCREENSHOT]
+### Claude Desktop
+
+Tested on 27 Dec 2026 with Claude Desktop on Windows against production, through [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) (needs Node.js). Add this to `claude_desktop_config.json` (Settings → Developer → Edit Config; the Microsoft Store build keeps it under `%LOCALAPPDATA%\Packages\Claude_*\LocalCache\Roaming\Claude`), put your token after `Bearer `, then fully quit and reopen Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "twiggy": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://twiggy-genie-lemon.vercel.app/mcp",
+               "--header", "Authorization:${TWIGGY_AUTH}"],
+      "env": { "TWIGGY_AUTH": "Bearer <token>" }
+    }
+  }
+}
+```
+
+![Claude Desktop calling Twiggy's search_restaurants: veg, spicy, under ₹300 in Bengaluru, with peanut dishes left out by the server from the profile](docs/qa/claude-desktop.png)
+
+The prompt never mentioned peanuts. The server applied the profile's allergen exclusion on its own, which Claude noticed in its answer: the same guardrails hold whichever client connects.
 
 ## UI
 
@@ -105,7 +124,7 @@ Use a dedicated Neon database. With its connection string in DATABASE_URL, run `
 
 ### Local verification record
 
-MCP Inspector CLI 2.20.0 discovered 13 tools with strict schema checks on a local production build. Its search returned R085 / D2114 for the example above. The SDK check passed with form replies routed to a second local Next.js process sharing Postgres. The production Inspector CLI also discovered all 13 tools and returned D2114. Claude Desktop verification is still pending. For browser direct mode allow the exact Inspector origin in MCP_ALLOWED_ORIGINS. Prefer Inspector proxy mode or CLI when cross-origin preflight is unavailable.
+MCP Inspector CLI 2.20.0 discovered 13 tools with strict schema checks on a local production build. Its search returned R085 / D2114 for the example above. The SDK check passed with form replies routed to a second local Next.js process sharing Postgres. The production Inspector CLI also discovered all 13 tools and returned D2114. Claude Desktop on Windows was verified against production on 27 Dec 2026 (see above). For browser direct mode allow the exact Inspector origin in MCP_ALLOWED_ORIGINS. Prefer Inspector proxy mode or CLI when cross-origin preflight is unavailable.
 
 ## Genie web chat
 
