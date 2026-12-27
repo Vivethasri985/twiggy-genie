@@ -171,7 +171,7 @@ export function Landing({
             </p>
           </div>
           <code>{endpoint}</code>
-          <Link href="/settings/tokens" className="pill dark">
+          <Link href="/settings/tokens?tab=tokens" className="pill dark">
             Get a token
           </Link>
         </footer>

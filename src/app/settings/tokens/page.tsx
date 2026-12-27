@@ -38,11 +38,15 @@ export default function Account() {
     setProfile(data.profile);
     setTokens(data.tokens);
   }
+  const forTokens = () =>
+    new URLSearchParams(window.location.search).get("tab") === "tokens";
   useEffect(() => {
     let active = true;
     loadAccount()
       .then((data) => {
-        if (active) showAccount(data);
+        if (!active) return;
+        showAccount(data);
+        if (forTokens()) showTokens(true);
       })
       .catch(() => {
         if (active) setMessage("Could not load your account.");
@@ -69,8 +73,16 @@ export default function Account() {
         throw Error(value.message || value.error?.message || "Request failed");
       if (path === "tokens" && method === "POST") setSecret(value.token);
       if (path === "profile") setMessage("Saved. Your cart has been cleared.");
+      // Sign-up already asked for the preferences, so go straight to Genie
+      // (a typed draft is kept). "Get a token" stays here, on the tokens tab.
+      if (path.startsWith("auth/") && !forTokens()) {
+        router.push("/");
+        router.refresh();
+        return;
+      }
       if (path.startsWith("auth/") || path === "profile") router.refresh();
       showAccount(await loadAccount());
+      if (path.startsWith("auth/")) showTokens(true);
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Request failed");
     } finally {
