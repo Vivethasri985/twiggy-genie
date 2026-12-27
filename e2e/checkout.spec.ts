@@ -25,8 +25,8 @@ async function signup(p: Page) {
   await p.locator("[name=diet]").selectOption("veg");
   await p.locator("[value=peanut]").check();
   await p.getByRole("button", { name: "Create account" }).click();
-  await expect(p.getByText("Sign out")).toBeVisible();
-  await p.getByText(/Back to Genie/).click();
+  // Sign-up goes straight back to Genie: the preferences were just entered.
+  await p.waitForURL((u) => new URL(u).pathname === "/");
   await expect(p.getByLabel("Edit preferences", { exact: true })).toBeVisible();
   await expect(p.getByRole("button", { name: "Send message" })).toBeEnabled();
 }
