@@ -34,6 +34,33 @@ const limits = z.object({
   avoid: strings,
   source: z.object({ budget: source, minutes: source }),
 });
+/** A group order plan: one kitchen, one dish per person, nothing added yet. */
+const group = z.object({
+  restaurant: z.object({ id: text, name: text, rating: z.number() }),
+  seats: z
+    .array(
+      z.object({
+        name: text.max(40),
+        wants: text.max(80),
+        dish: z.object({
+          id: text,
+          name: text,
+          price: n,
+          spice_level: n,
+          veg_type: text,
+          allergens: strings,
+        }),
+        reasons: z.array(text.max(40)),
+      }),
+    )
+    .min(2)
+    .max(6),
+  total: n,
+  budget: n.nullable(),
+  eta_minutes: n,
+  kitchens_checked: n,
+  alternatives: n,
+});
 const start = z.object({ id: text, name: text });
 export const detail = z
   .object({
@@ -78,6 +105,7 @@ export const GenieEvent = z.union([
   z.object({ fallback: text }),
   z.object({ limits }),
   z.object({ dishes }),
+  z.object({ group }),
   z.object({ trace }),
   z.object({ traceStart: start }),
 ]);
@@ -87,6 +115,7 @@ export type Trace = z.infer<typeof trace>;
 export type Ticket = z.infer<typeof start> | Trace;
 export type Restrictions = z.infer<typeof limits>;
 export type Dishes = z.infer<typeof dishes>;
+export type GroupPlan = z.infer<typeof group>;
 export type DishCard = z.infer<typeof card>;
 export type Tracking = z.infer<typeof tracking>;
 export const blocked = new Set([

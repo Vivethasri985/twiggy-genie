@@ -96,6 +96,15 @@ export default function Workspace({ account }: { account: Account }) {
                       {s}
                     </button>
                   ))}
+                  <button
+                    onClick={() =>
+                      k.send(
+                        "Group order for 3: Riya is Jain, Arjun no dairy, I eat anything, ₹600 total",
+                      )
+                    }
+                  >
+                    Group order for 3 friends
+                  </button>
                 </div>
                 {/* Only with a loaded, empty tray: the first message then starts a
                     clean chat, so no unseen limits can change what a chip lists. */}
