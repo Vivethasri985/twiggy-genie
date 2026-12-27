@@ -14,3 +14,35 @@ it("maps known dishes and falls back for unsupported foods", () => {
     }),
   ).toMatchSnapshot();
 });
+
+it("maps the photographed dishes and every category has all four images", async () => {
+  const { existsSync, statSync } = await import("node:fs");
+  const { foods } = await import("../src/lib/ui/food-category");
+  for (const [name, food] of [
+    ["Fruit Custard", "custard"],
+    ["Chocolate Brownie (Large)", "brownie"],
+    ["Pav Bhaji", "pavbhaji"],
+    ["Vada Pav (Special)", "vadapav"],
+    ["Pani Puri", "panipuri"],
+    ["Aloo Paratha", "paratha"],
+    ["Chilli Paneer (Combo)", "chillipaneer"],
+    ["Veg Manchurian", "manchurian"],
+  ])
+    expect(category(name)).toBe(food);
+  // No photo yet: these keep the illustration rather than a wrong picture.
+  for (const name of [
+    "Rasmalai",
+    "Chole Bhature",
+    "Rava Upma",
+    "Paneer Butter Masala",
+  ])
+    expect(category(name)).toBe(
+      name === "Paneer Butter Masala" ? "paneer" : null,
+    );
+  for (const food of Object.keys(foods))
+    for (const size of ["640", "1280", "wide-640", "wide-1280"]) {
+      const file = `public/food/${food}-${size}.webp`;
+      expect(existsSync(file), file).toBe(true);
+      expect(statSync(file).size, file).toBeLessThanOrEqual(120_000);
+    }
+});
