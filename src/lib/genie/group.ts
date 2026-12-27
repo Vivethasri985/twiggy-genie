@@ -11,6 +11,8 @@ export type Member = {
   diet?: Diet;
   avoid: string[];
   spice?: "mild" | "spicy";
+  /** Said "vegan": stored as vegetarian with no dairy and no egg. */
+  vegan?: boolean;
 };
 export type GroupRequest = {
   size: number;
@@ -81,7 +83,8 @@ export function parseGroup(text: string): GroupRequest | null {
   if (!m) return null;
   const size = words[m[2].toLowerCase()] ?? Number(m[2]);
   if (!Number.isInteger(size) || size < 2 || size > 6) return null;
-  let rest = m[3].toLowerCase();
+  // "₹1,200" and "1,200 total" are twelve hundred, not 200.
+  let rest = m[3].toLowerCase().replace(/(\d),(?=\d{2,3}\b)/g, "$1");
   // "Table for 4" alone reads like a booking; plan only with details given.
   if (m[1].toLowerCase() === "table" && !/[a-z]{2}/.test(rest)) return null;
   // Time first, so "within 30 minutes" is never read as a ₹30 budget.
@@ -134,6 +137,7 @@ export function parseGroup(text: string): GroupRequest | null {
     x.diet = stricter(x.diet, common.diet);
     x.avoid = [...new Set([...x.avoid, ...common.avoid])];
     x.spice ??= common.spice;
+    if (common.vegan) x.vegan = true;
   }
   return { size, members, budget, minutes };
 }
@@ -142,7 +146,7 @@ function member(segment: string): Member {
   const self = /^(?:i|i'm|i am|me|myself)\b/.test(segment);
   const named = /^([a-z][a-z.'-]{1,20})\b/.exec(segment)?.[1];
   const stop =
-    /^(?:no|one|someone|somebody|veg|vegetarian|vegetarians|jain|non|nonveg|eggetarian|spicy|mild|anything|everything|guest|allergic|avoid|avoids|all|both|everyone)$/;
+    /^(?:no|one|someone|somebody|veg|vegetarian|vegetarians|jain|non|nonveg|eggetarian|spicy|mild|anything|everything|guest|allergic|avoid|avoids|all|both|everyone|vegan)$/;
   const name = self
     ? "You"
     : named && !stop.test(named)
@@ -163,24 +167,49 @@ function member(segment: string): Member {
             meat.test(s)
           ? "nonveg"
           : undefined;
-  // Allergens only when the segment says to avoid them.
+  // Fail safe: any allergen named for a person is excluded ("peanut
+  // allergy", "allergies to soy", "Riya dairy"), unless they ask for it
+  // ("wants paneer"). Excluding too much is safe; dropping a limit is not.
   const avoid: string[] = [];
-  if (
-    /\b(?:no|without|avoid|avoids|allerg\w*|free|intolerant|can't (?:have|eat)|cannot (?:have|eat))\b/.test(
+  const asksFor =
+    /\b(?:wants?|likes?|loves?|craving|prefers?|would like|in the mood for)\b/.test(
       s,
-    )
-  )
+    ) &&
+    !/\b(?:no|without|avoid|avoids|allerg\w*|free|intolerant|can't|cannot)\b/.test(
+      s,
+    );
+  if (!asksFor)
     for (const [re, key] of allergenWords) if (re.test(s)) avoid.push(key);
+  // Vegan is not in the catalogue; treat it as vegetarian with no dairy
+  // and no egg, and say so on the card.
+  const vegan = /\bvegan\b/.test(s);
+  if (vegan)
+    for (const a of ["dairy", "egg"]) if (!avoid.includes(a)) avoid.push(a);
   const spice = /\b(?:mild|not spicy|no spice|less spicy)\b/.test(s)
     ? "mild"
     : /\b(?:spicy|teekha|hot)\b/.test(s)
       ? "spicy"
       : undefined;
-  return { name, diet, avoid, spice };
+  return {
+    name,
+    diet: vegan ? (diet === "jain" ? "jain" : "veg") : diet,
+    avoid,
+    spice,
+    ...(vegan ? { vegan } : {}),
+  };
 }
 
 /** What a member asked for, in words ("Jain · no dairy"). */
 export function describe(m: Member) {
+  if (m.vegan)
+    return (
+      "Vegan (" +
+      [
+        m.diet === "jain" ? "Jain" : "veg",
+        ...m.avoid.map((a) => "no " + allergenLabel[a].toLowerCase()),
+      ].join(" · ") +
+      ")"
+    );
   const parts = [
     m.diet === "jain"
       ? "Jain"

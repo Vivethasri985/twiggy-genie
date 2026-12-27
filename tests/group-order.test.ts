@@ -4,7 +4,7 @@ import { db, schema } from "../src/db";
 import { bearer, evaluation } from "../src/lib/access";
 import { turn } from "../src/lib/genie/turn";
 import { connect } from "../src/lib/genie/client";
-import { parseGroup, plan } from "../src/lib/genie/group";
+import { describe as wants, parseGroup, plan } from "../src/lib/genie/group";
 import type { GroupPlan } from "../src/lib/genie/events";
 
 describe("parseGroup", () => {
@@ -80,6 +80,37 @@ describe("parseGroup", () => {
       { name: "Riya", avoid: ["dairy", "gluten"] },
       { name: "Arun", diet: "jain" },
     ]);
+    // Final audit: allergy wording, vegan, Indian number separators.
+    const allergy = parseGroup(
+      "Group order for 3: Riya has a peanut allergy, Arjun no dairy, I eat anything, ₹600 total",
+    )!;
+    expect(allergy.members[0].avoid).toEqual(["peanut"]);
+    expect(
+      parseGroup(
+        "Group order for 2: Riya has allergies to soy and gluten, me",
+      )!.members[0].avoid.sort(),
+    ).toEqual(["gluten", "soy"]);
+    expect(
+      parseGroup("group order for 2: Riya dairy, me")!.members[0].avoid,
+    ).toEqual(["dairy"]);
+    expect(
+      parseGroup("group order for 2: Riya wants paneer, me")!.members[0].avoid,
+    ).toEqual([]);
+    const vegan = parseGroup("group order for 2: Arjun is vegan, me")!
+      .members[0];
+    expect(vegan).toMatchObject({ diet: "veg", vegan: true });
+    expect(vegan.avoid.sort()).toEqual(["dairy", "egg"]);
+    expect(wants(vegan)).toBe("Vegan (veg · no dairy · no egg)");
+    expect(
+      parseGroup("group order for 2: Riya, me, ₹1,200 total")!.budget,
+    ).toBe(1200);
+    expect(
+      parseGroup("group order for 2 within 30 minutes: Riya, me"),
+    ).toMatchObject({
+      minutes: 30,
+      budget: undefined,
+      members: [{ name: "Riya" }, { name: "You" }],
+    });
     expect(parseGroup("Table for 2 pm tomorrow")).toBeNull();
     expect(parseGroup("table for 4")).toBeNull();
     expect(parseGroup("table for 4 at 8")).toBeNull();
@@ -281,6 +312,26 @@ describe("group order turn (offline)", () => {
     );
     if (tight.group) expect(tight.group.total).toBeLessThanOrEqual(200);
     else expect(tight.reply).toContain("couldn't seat");
+    // A declared allergy is never seated (the account here does not exclude peanut).
+    const { token: t2 } = await evaluation({
+      city: "Bengaluru",
+      diet: "veg",
+      allergens: [],
+    });
+    const id2 = await bearer("Bearer " + t2);
+    users.push(id2);
+    const pea = await ask(
+      id2,
+      "Group order for 3: Riya has a peanut allergy, Arjun no dairy, I eat anything, ₹600 total",
+    );
+    if (pea.group) {
+      expect(pea.group.seats[0].wants).toBe("no peanut");
+      const seat = await db
+        .select()
+        .from(schema.dish)
+        .where(eq(schema.dish.id, pea.group.seats[0].dish.id));
+      expect(seat[0].allergens).not.toContain("peanut");
+    } else expect(pea.reply).toContain("couldn't seat");
     const orders = await db
       .select()
       .from(schema.order)
