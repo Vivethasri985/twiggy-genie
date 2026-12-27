@@ -12,6 +12,9 @@ What to try:
 - **Hinglish:** “kuch teekha chahiye 300 ke andar”, then “isko do kar do” and “kam teekha wala dikhao”. Requests to see options never change the cart.
 - **Refusals that explain themselves:** with a peanut-free vegetarian profile, “order lemon rice” replies that Lemon Rice lists peanut and offers alternatives.
 - **MCP X-Ray:** every real tool call with its arguments, result and timing.
+- **Group order:** tap *Group order for 3 friends* or type “Group order for 3: Riya is Jain, Arjun no dairy, I eat anything, ₹600 total”. Genie checks up to five kitchens with each person's own limits and suggests one dish per person within the budget and time. Nothing goes in the tray until you tap *Add all to tray*, and *Try another kitchen* shows the next plan.
+- **Option cards with photos:** “Show me gulab jamun options” returns cards with price, kitchen and time. Tap *Choose* to add one. Hinglish sweets such as “kuch meetha” work too.
+- **Voice:** tap the mic to speak your order (Chrome or Edge) and *Read aloud* to hear Genie's reply.
 - **Delivery tracking:** after an order, an illustrated route shows the scooter moving with the order's simulated timeline, an arrival countdown and a small celebration on delivery. It is labelled as simulated and never shows an address or GPS position.
 
 ![Attack Arena stopping eight attacks, then a simulated delivery from kitchen to door](docs/qa/demo.gif)
@@ -75,7 +78,7 @@ Sign-up is open and needs no email verification. Open [/settings/tokens](https:/
 
 ## UI
 
-[Customer view](docs/qa/desktop-ordering.png) · [Delivery route](docs/qa/desktop-route.png) · [MCP X-Ray](docs/qa/desktop-xray.png) · [Allergen refusal](docs/qa/desktop-allergen.png) · [Second confirmation](docs/qa/desktop-high-value.png) · [Mobile checkout](docs/qa/mobile-review.png)
+[Customer view](docs/qa/desktop-ordering.png) · [Delivery route](docs/qa/desktop-route.png) · [MCP X-Ray](docs/qa/desktop-xray.png) · [Allergen refusal](docs/qa/desktop-allergen.png) · [Second confirmation](docs/qa/desktop-high-value.png) · [Mobile checkout](docs/qa/mobile-review.png) · [Group order](docs/qa/group-order.png)
 
 ## Quick start (local)
 
